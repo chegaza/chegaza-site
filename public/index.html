@@ -139,6 +139,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .opt{display:flex;gap:10px;align-items:flex-start;font:400 16px/1.5 var(--f-body);padding:4px 0}.opt input{margin-top:5px;accent-color:var(--accent)}.consent{margin:18px 0 8px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.snote{font:400 14px/1.5 var(--f-body);color:var(--soft)}
 .sbtn{font:700 17px var(--f-body);background:var(--ink);color:var(--bg);border:0;padding:13px 26px;cursor:pointer;margin-top:8px}.sbtn:disabled{opacity:.6}.smsg{font:500 15px var(--f-body);color:var(--accent);min-height:1.4em}
+.sintro{font:400 17px/1.6 var(--f-body);border-inline-start:3px solid var(--accent);padding-inline-start:14px;margin:0 0 8px}
+.fillbtn{display:inline-block;font:600 16px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:9px 16px;text-decoration:none;margin:-14px 0 28px}
 .pg-sub{font:400 15px/1.5 var(--f-body);color:var(--soft);margin:6px 0 0}
 .arows{display:flex;flex-direction:column}.arow{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}.arow:hover b{text-decoration:underline}
 .ano{font:900 30px/1 var(--f-head);color:var(--hair);min-width:64px}.at{flex:1;display:flex;flex-direction:column}.at b{font:700 21px/1.25 var(--f-head)}.at small{font:400 14px var(--f-body);color:var(--soft);margin-top:3px}
@@ -302,20 +304,63 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">ארכיון הכשפים והטקסים · רשומה ${recNo(R)}</span>${R.cls ? `<span class="rcls">${esc(R.cls)}</span>` : ''}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}${R ? recHtml(R) : ''}
+      <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}${R ? recHtml(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">מכירים את המנהג? עזרו להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
       <div class="bd">${bodyHtml(a)}</div>${R ? '<p class="sharebox">מכירים את המנהג הזה בגרסה אחרת, או טקס אחר מהבית? <a href="/?share">ספרו לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
+  }
+  function drawFill(id, host) {
+    const a = ChContent.load().articles.find(x => x.id === id && x.record);
+    if (!a) { host.innerHTML = '<a class="back" href="/">→ לעמוד הראשון</a><p>הרשומה לא נמצאה.</p>'; return; }
+    const R = a.record, miss = REC_F.filter(([k]) => k !== 'witness' && k !== 'collected' && (!R[k] || /^(לא ידוע|להשלמה)/.test(R[k])));
+    document.title = 'השלמה לרשומה ' + recNo(R) + ' · צ׳גזה';
+    host.innerHTML = `<a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a><span class="kick">ארכיון הכשפים והטקסים · השלמה לרשומה ${recNo(R)}</span>
+      <h1>${esc(a.title)}</h1>
+      <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. אם אתם מכירים את המנהג הזה, עזרו לנו להשלים את מה שחסר.</p>
+      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שבאמת היה, ממה שאתם עצמכם מכירים. מלאו רק את מה שאתם יודעים, והשאירו את השאר ריק. מה שלא ידוע, כתבו "לא ידוע".</p>
+      <form id="fillForm" class="sform" novalidate><h2>מה חסר ברשומה</h2>
+      ${miss.map(([k, l]) => `<div class="sf"><label for="f_${k}">${l}</label><small>כרגע ברשומה: ${esc(R[k] || 'ריק')}</small><input type="text" id="f_${k}" data-k="${k}"></div>`).join('')}
+      <div class="sf"><label for="f_how">יש לכם עוד פרטים על אופן הביצוע או על המילים שנאמרות?</label><small>גרסה אחרת של המנהג אצלכם גם חשובה. ציינו מאיזו משפחה או קהילה היא.</small><textarea id="f_how"></textarea></div>
+      <h2>עליכם</h2>
+      <div class="sf"><label for="f_witness">השם שלכם</label><input type="text" id="f_witness"></div>
+      <div class="sf"><label for="f_community">מאיזו קהילה או מסורת משפחתית אתם מכירים את המנהג?</label><input type="text" id="f_community"></div>
+      <div class="sf"><span class="lab">איך לפרסם את השם?</span>
+        <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
+        <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
+        <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
+      <div class="sf"><label for="f_contact">דרך ליצירת קשר</label><small>מייל או טלפון, אם אפשר לחזור אליכם עם שאלות. לא יפורסם.</small><input type="text" id="f_contact"></div>
+      <input type="text" id="f_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="opt consent"><input type="checkbox" id="f_consent"> אני מסכים/ה שצ׳גזה תשמור את ההשלמה, תערוך אותה ותפרסם אותה במגזין לפי הבחירה שלמעלה.</label>
+      <p class="snote">כל השלמה נבדקת לפני שהיא נכנסת לרשומה.</p>
+      <button type="submit" class="sbtn">שליחת ההשלמה</button><p id="fMsg" class="smsg" aria-live="polite"></p></form>`;
+    const form = document.getElementById('fillForm'), msg = document.getElementById('fMsg'), v = k => document.getElementById('f_' + k).value.trim();
+    form.addEventListener('input', () => { msg.textContent = ''; });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fill = {}; form.querySelectorAll('[data-k]').forEach(i => { if (i.value.trim()) fill[i.dataset.k] = i.value.trim(); });
+      if (!Object.keys(fill).length && !v('how')) { msg.textContent = 'מלאו לפחות שדה אחד.'; return; }
+      if (!document.getElementById('f_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
+      const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
+      try {
+        const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ forRecord: a.id, fill, name: 'השלמה לרשומה ' + recNo(R) + ': ' + a.title, how: v('how'), witness: v('witness'), community: v('community'), contact: v('contact'), publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', consent: true, website: v('website') }) });
+        if (r.ok) { form.innerHTML = `<h2>תודה. ההשלמה הגיעה.</h2><p class="deck">נבדוק אותה ונעדכן את הרשומה.</p><a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a>`; return; }
+        msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. נסו שוב מחר.' : 'השליחה לא הצליחה. נסו שוב בעוד רגע.';
+      } catch (err) { msg.textContent = 'אין חיבור כרגע. נסו שוב בעוד רגע.'; }
+      btn.disabled = false;
+    });
   }
   function drawShare() {
     document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
     ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
     document.title = 'שתפו טקס · צ׳גזה';
+    const forId = new URLSearchParams(location.search).get('for');
+    if (forId) { drawFill(forId, host); return; }
     const f = (id, label, help = '', big = false, req = false) => `<div class="sf"><label for="s_${id}">${label}${req ? ' <span class="req">(חובה)</span>' : ''}</label>${help ? `<small>${help}</small>` : ''}${big ? `<textarea id="s_${id}"${req ? ' required' : ''}></textarea>` : `<input type="text" id="s_${id}"${req ? ' required' : ''}>`}</div>`;
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">ארכיון הכשפים והטקסים</span>
       <h1>יש טקס במשפחה שלכם?</h1>
-      <p class="deck">מים אחרי היוצאים לדרך, לחש של סבתא, עשן שמגרש עין רעה. צ׳גזה אוספת טקסים, כשפים ומנהגים כדי שלא ייעלמו. ספרו לנו מה אתם מכירים, ואנחנו נתעד את זה בכבוד ובדיוק.</p>
+      <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. מים אחרי היוצאים לדרך, לחש של סבתא, עשן שמגרש עין רעה: ספרו לנו מה אתם מכירים.</p>
+      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שבאמת היה: מה שראיתם, שמעתם או עשיתם, בלי להשלים ובלי לייפות. מה שלא ידוע לכם, כתבו "לא ידוע". גם זה מידע חשוב.</p>
       <form id="shareForm" class="sform" novalidate>
         <h2>הטקס</h2>
         ${f('name', 'איך קוראים לטקס או למנהג?', 'במילים שלכם.', false, true)}

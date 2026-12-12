@@ -4,6 +4,7 @@ import { json, isAuthed, sameOrigin } from '../../lib/auth.js';
 const FIELDS = { name: 200, orig: 200, how: 6000, words: 3000, lang: 200, purpose: 1500, materials: 1500, when: 1500,
   community: 300, country: 200, learned: 500, practices: 40, witness: 200, publishAs: 40, contact: 300, secret: 3000 };
 const MAX_PER_DAY = 5;
+const REC_KEYS = ['orig', 'purpose', 'community', 'originTestimony', 'originHistoric', 'period', 'materials', 'when', 'learned', 'practices'];
 
 async function sha(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -18,7 +19,11 @@ export async function onRequestPost({ request, env }) {
   if (body.website) return json({ ok: true }); // מלכודת לבוטים
   const t = {};
   for (const [k, max] of Object.entries(FIELDS)) t[k] = String(body[k] ?? '').trim().slice(0, max);
-  if (!t.name || !t.how) return json({ error: 'missing' }, 400);
+  const forRecord = /^[a-z0-9_]{2,40}$/.test(body.forRecord || '') ? body.forRecord : '';
+  const fill = {};
+  if (forRecord && body.fill && typeof body.fill === 'object') for (const k of REC_KEYS) { const v = String(body.fill[k] ?? '').trim().slice(0, 1500); if (v) fill[k] = v; }
+  if (forRecord) { if (!Object.keys(fill).length && !t.how) return json({ error: 'missing' }, 400); }
+  else if (!t.name || !t.how) return json({ error: 'missing' }, 400);
   if (body.consent !== true) return json({ error: 'consent' }, 400);
   if (!['full', 'first', 'anon'].includes(t.publishAs)) t.publishAs = 'anon';
   const ip = request.headers.get('cf-connecting-ip') || 'x', day = new Date().toISOString().slice(0, 10);
@@ -26,7 +31,7 @@ export async function onRequestPost({ request, env }) {
   if (n >= MAX_PER_DAY) return json({ error: 'rate' }, 429);
   await env.CHEGAZA.put(rk, String(n + 1), { expirationTtl: 60 * 60 * 26 });
   const id = Date.now().toString(36) + '-' + crypto.randomUUID().slice(0, 8);
-  await env.CHEGAZA.put('sub:' + id, JSON.stringify({ id, receivedAt: new Date().toISOString(), consent: true, ...t }));
+  await env.CHEGAZA.put('sub:' + id, JSON.stringify({ id, receivedAt: new Date().toISOString(), consent: true, ...t, ...(forRecord ? { forRecord, fill } : {}) }));
   return json({ ok: true });
 }
 
