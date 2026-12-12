@@ -158,6 +158,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .strip .ad #msgBtn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--accent)}
 .strip .ad #msgBtn:disabled{background:transparent;color:var(--soft);box-shadow:none;border:1px solid var(--hair);transform:none}
 @media (max-width:900px){.strip{grid-template-columns:minmax(0,1fr)}.strip .sm{order:-1}.strip .sc{grid-template-columns:1fr 1fr}.strip .card img{aspect-ratio:3/5}}
+.strip #msgText:not(.revealed){display:none}
+.strip #msgText{font:400 clamp(19px,1.8vw,23px)/1.55 var(--f-head);max-width:34ch}
 </style>
 </head>
 <body>
