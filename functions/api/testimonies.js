@@ -2,7 +2,7 @@
 import { json, isAuthed, sameOrigin } from '../../lib/auth.js';
 
 const FIELDS = { name: 200, orig: 200, how: 6000, words: 3000, lang: 200, purpose: 1500, materials: 1500, when: 1500,
-  community: 300, country: 200, learned: 500, practices: 40, witness: 200, publishAs: 40, contact: 300, secret: 3000 };
+  community: 300, country: 200, learned: 500, practices: 40, witness: 200, publishAs: 40, contact: 300, email: 200, secret: 3000 };
 const MAX_PER_DAY = 5;
 const REC_KEYS = ['orig', 'purpose', 'community', 'originTestimony', 'originHistoric', 'period', 'materials', 'when', 'learned', 'practices'];
 
@@ -19,6 +19,8 @@ export async function onRequestPost({ request, env }) {
   if (body.website) return json({ ok: true }); // מלכודת לבוטים
   const t = {};
   for (const [k, max] of Object.entries(FIELDS)) t[k] = String(body[k] ?? '').trim().slice(0, max);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t.email)) return json({ error: 'email' }, 400);
+  t.updates = body.updates === true;
   const forRecord = /^[a-z0-9_]{2,40}$/.test(body.forRecord || '') ? body.forRecord : '';
   const fill = {};
   if (forRecord && body.fill && typeof body.fill === 'object') for (const k of REC_KEYS) { const v = String(body.fill[k] ?? '').trim().slice(0, 1500); if (v) fill[k] = v; }

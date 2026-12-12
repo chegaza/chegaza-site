@@ -124,6 +124,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 <section data-panel="subs" class="single" hidden>
   <h2 style="font:900 30px var(--f-head);margin:0 0 10px">עדויות מגולשים</h2>
   <p class="note">עדויות שנשלחו בטופס "ספרו לנו". שום עדות לא מתפרסמת מעצמה. "יצירת טיוטת רשומה" פותחת רשומת ארכיון בטיוטה, ואת עורכת אותה לפני פרסום. חלק שסומן כאסור לפרסום לא מועתק לטיוטה.</p>
+  <div class="bar" style="margin-bottom:10px"><button type="button" class="btn" id="exportMails">הורדת רשימת המיילים (CSV)</button><span class="toast" id="mailToast" aria-live="polite"></span></div>
   <div id="subs"><p class="empty">טוען…</p></div>
 </section>
 
@@ -286,19 +287,28 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 
   let SUBS = [];
   const PUB = { full: 'עם השם המלא', first: 'עם השם הפרטי בלבד', anon: 'בעילום שם' };
-  const SUBF = [['orig', 'שם בשפת המקור'], ['how', 'מה עושים'], ['words', 'מילים, לחש או תפילה'], ['lang', 'שפת המילים'], ['purpose', 'למה עושים, לפי המשפחה'], ['materials', 'חומרים וחפצים'], ['when', 'זמנים ותנאים'], ['community', 'קהילה'], ['country', 'ארץ המוצא'], ['learned', 'ממי למדו'], ['practices', 'מקיימים בעצמם'], ['witness', 'שם'], ['contact', 'יצירת קשר (לא לפרסום)'], ['secret', 'אסור לפרסום']];
+  const SUBF = [['orig', 'שם בשפת המקור'], ['how', 'מה עושים'], ['words', 'מילים, לחש או תפילה'], ['lang', 'שפת המילים'], ['purpose', 'למה עושים, לפי המשפחה'], ['materials', 'חומרים וחפצים'], ['when', 'זמנים ותנאים'], ['community', 'קהילה'], ['country', 'ארץ המוצא'], ['learned', 'ממי למדו'], ['practices', 'מקיימים בעצמם'], ['witness', 'שם'], ['email', 'מייל (לא לפרסום)'], ['contact', 'טלפון (לא לפרסום)'], ['secret', 'אסור לפרסום']];
   const REC_L = { orig: 'שם בשפת המקור', purpose: 'מטרה במסורת', community: 'קהילה', originTestimony: 'ארץ מוצא', originHistoric: 'מוצא היסטורי', period: 'תקופת התיעוד', materials: 'חומרים וחפצים', when: 'זמנים ותנאים', learned: 'ממי נלמד', practices: 'האם מקיימת בעצמה' };
   async function loadSubs() {
     try { const r = await fetch('/api/testimonies', { credentials: 'include' }); if (!r.ok) throw 0; SUBS = (await r.json()).items || []; }
     catch (e) { $('#subs').innerHTML = '<p class="empty">לא הצלחתי לטעון את העדויות.</p>'; return; }
     $('#subCount').textContent = SUBS.length ? `(${SUBS.length})` : '';
     $('#subs').innerHTML = SUBS.length ? SUBS.map(t => `<article class="sub" data-id="${esc(t.id)}" style="border-top:2px solid var(--line);padding:16px 0 20px">
-      <p class="note" style="margin:0">התקבלה ${new Date(t.receivedAt).toLocaleString('he-IL')} · פרסום ${esc(PUB[t.publishAs] || PUB.anon)}</p>
+      <p class="note" style="margin:0">התקבלה ${new Date(t.receivedAt).toLocaleString('he-IL')} · פרסום ${esc(PUB[t.publishAs] || PUB.anon)}${t.updates ? ' · אישר/ה קבלת עדכונים במייל' : ''}</p>
       <h3 style="font:900 24px var(--f-head);margin:6px 0 10px">${esc(t.name)}</h3>
       ${SUBF.filter(([k]) => t[k]).map(([k, l]) => `<p style="margin:0 0 8px;white-space:pre-wrap${k === 'secret' ? ';color:var(--accent)' : ''}"><b>${l}:</b> ${esc(t[k])}</p>`).join('')}
       ${t.forRecord ? `<p style="margin:0 0 8px"><b>השלמות לשדות:</b></p>${Object.entries(t.fill || {}).map(([k, v]) => `<p style="margin:0 0 6px;padding-inline-start:12px">${esc(REC_L[k] || k)}: ${esc(v)}</p>`).join('')}` : ''}
       <div class="bar">${t.forRecord ? '<button type="button" class="btn pri" data-act="apply">הכנסת ההשלמות לרשומה</button>' : '<button type="button" class="btn pri" data-act="draft">יצירת טיוטת רשומה</button>'}<button type="button" class="btn red" data-act="del">מחיקה</button><span class="toast" aria-live="polite"></span></div></article>`).join('') : '<p class="empty">עוד לא התקבלו עדויות.</p>';
   }
+  $('#exportMails').addEventListener('click', () => {
+    const seen = new Map();
+    for (const t of SUBS) { const e = (t.email || '').toLowerCase(); if (!e) continue; const p = seen.get(e) || { email: e, name: t.witness || '', updates: false, count: 0, last: t.receivedAt }; p.updates = p.updates || !!t.updates; p.count++; if (t.receivedAt > p.last) p.last = t.receivedAt; seen.set(e, p); }
+    if (!seen.size) { $('#mailToast').textContent = 'עוד אין מיילים.'; return; }
+    const q = x => '"' + String(x).replace(/"/g, '""') + '"';
+    const csv = '\ufeff' + ['מייל,שם,אישר/ה עדכונים במייל,מספר עדויות,עדות אחרונה'].concat([...seen.values()].map(p => [p.email, p.name, p.updates ? 'כן' : 'לא', p.count, p.last.slice(0, 10)].map(q).join(','))).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'chegaza-emails.csv'; a.click();
+    $('#mailToast').textContent = `${seen.size} כתובות. רק מי שסימנו "כן" אישרו קבלת דיוור.`;
+  });
   function witnessName(t) { const n = (t.witness || '').trim(); if (t.publishAs === 'full' && n) return n; if (t.publishAs === 'first' && n) return n.split(/\s+/)[0]; return 'בעילום שם'; }
   $('#subs').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;

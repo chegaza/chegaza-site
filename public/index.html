@@ -135,7 +135,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .sharebox{font:400 16px/1.6 var(--f-body);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:14px 0;margin-top:28px}.sharebox a{color:var(--accent)}
 .sform{max-width:680px;margin-top:20px}.sform h2{font:900 26px var(--f-head);margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .sf{display:flex;flex-direction:column;gap:5px;margin-bottom:18px}.sf label,.sf .lab{font:600 16px var(--f-body)}.sf small{font:400 14px/1.4 var(--f-body);color:var(--soft)}.req{font-weight:400;color:var(--soft);font-size:13px}
-.sf input[type=text],.sf textarea,.sf select{font:400 17px/1.5 var(--f-body);background:var(--field);color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:0}.sf textarea{min-height:110px;resize:vertical}
+.sf input[type=text],.sf input[type=email],.sf textarea,.sf select{font:400 17px/1.5 var(--f-body);background:var(--field);color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:0}.sf textarea{min-height:110px;resize:vertical}
 .opt{display:flex;gap:10px;align-items:flex-start;font:400 16px/1.5 var(--f-body);padding:4px 0}.opt input{margin-top:5px;accent-color:var(--accent)}.consent{margin:18px 0 8px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.snote{font:400 14px/1.5 var(--f-body);color:var(--soft)}
 .sbtn{font:700 17px var(--f-body);background:var(--ink);color:var(--bg);border:0;padding:13px 26px;cursor:pointer;margin-top:8px}.sbtn:disabled{opacity:.6}.smsg{font:500 15px var(--f-body);color:var(--accent);min-height:1.4em}
@@ -328,7 +328,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
         <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
         <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
         <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
-      <div class="sf"><label for="f_contact">דרך ליצירת קשר</label><small>מייל או טלפון, אם אפשר לחזור אליכם עם שאלות. לא יפורסם.</small><input type="text" id="f_contact"></div>
+      <div class="sf"><label for="f_email">מייל <span class="req">(חובה)</span></label><small>כדי שנוכל לחזור אליכם עם שאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="f_email" dir="ltr" autocomplete="email" required></div>
+      <div class="sf"><label for="f_contact">טלפון</label><small>לא חובה. לא יפורסם.</small><input type="text" id="f_contact"></div>
+      <label class="opt"><input type="checkbox" id="f_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות.</label>
       <input type="text" id="f_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="opt consent"><input type="checkbox" id="f_consent"> אני מסכים/ה שצ׳גזה תשמור את ההשלמה, תערוך אותה ותפרסם אותה במגזין לפי הבחירה שלמעלה.</label>
       <p class="snote">כל השלמה נבדקת לפני שהיא נכנסת לרשומה.</p>
@@ -339,10 +341,12 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       e.preventDefault();
       const fill = {}; form.querySelectorAll('[data-k]').forEach(i => { if (i.value.trim()) fill[i.dataset.k] = i.value.trim(); });
       if (!Object.keys(fill).length && !v('how')) { msg.textContent = 'מלאו לפחות שדה אחד.'; return; }
+      const okMail = x => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+      if (!okMail(v('email'))) { msg.textContent = 'כתבו כתובת מייל תקינה.'; document.getElementById('f_email').focus(); return; }
       if (!document.getElementById('f_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
       const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
       try {
-        const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ forRecord: a.id, fill, name: 'השלמה לרשומה ' + recNo(R) + ': ' + a.title, how: v('how'), witness: v('witness'), community: v('community'), contact: v('contact'), publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', consent: true, website: v('website') }) });
+        const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ forRecord: a.id, fill, name: 'השלמה לרשומה ' + recNo(R) + ': ' + a.title, how: v('how'), witness: v('witness'), community: v('community'), contact: v('contact'), email: v('email'), updates: document.getElementById('f_updates').checked, publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', consent: true, website: v('website') }) });
         if (r.ok) { form.innerHTML = `<h2>תודה. ההשלמה הגיעה.</h2><p class="deck">נבדוק אותה ונעדכן את הרשומה.</p><a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a>`; return; }
         msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. נסו שוב מחר.' : 'השליחה לא הצליחה. נסו שוב בעוד רגע.';
       } catch (err) { msg.textContent = 'אין חיבור כרגע. נסו שוב בעוד רגע.'; }
@@ -383,7 +387,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
           <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
           <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
           <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
-        ${f('contact', 'דרך ליצירת קשר', 'מייל או טלפון, אם אפשר לחזור אליכם עם שאלות. לא יפורסם.')}
+        <div class="sf"><label for="s_email">מייל <span class="req">(חובה)</span></label><small>כדי שנוכל לחזור אליכם עם שאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="s_email" dir="ltr" autocomplete="email" required></div>
+        ${f('contact', 'טלפון', 'לא חובה. לא יפורסם.')}
+        <label class="opt"><input type="checkbox" id="s_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות.</label>
         <input type="text" id="s_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="opt consent"><input type="checkbox" id="s_consent"> אני מסכים/ה שצ׳גזה תשמור את העדות, תערוך אותה ותפרסם אותה במגזין לפי הבחירה שלמעלה. חלק שסומן כאסור לפרסום לא יפורסם.</label>
         <p class="snote">כל עדות נקראת ונערכת לפני פרסום, ושום דבר לא עולה לאתר בלי בדיקה. אפשר לבקש בכל שלב להסיר עדות.</p>
@@ -396,9 +402,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       const v = k => document.getElementById('s_' + k).value.trim();
       if (!v('name')) { msg.textContent = 'כתבו איך קוראים לטקס.'; document.getElementById('s_name').focus(); return; }
       if (!v('how')) { msg.textContent = 'תארו מה עושים בטקס.'; document.getElementById('s_how').focus(); return; }
+      const okMail = x => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+      if (!okMail(v('email'))) { msg.textContent = 'כתבו כתובת מייל תקינה.'; document.getElementById('s_email').focus(); return; }
       if (!document.getElementById('s_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
       const data = { consent: true, publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', practices: document.getElementById('s_practices').value, website: v('website') };
-      ['name', 'orig', 'how', 'words', 'lang', 'purpose', 'materials', 'when', 'community', 'country', 'learned', 'secret', 'witness', 'contact'].forEach(k => data[k] = v(k));
+      ['name', 'orig', 'how', 'words', 'lang', 'purpose', 'materials', 'when', 'community', 'country', 'learned', 'secret', 'witness', 'contact', 'email'].forEach(k => data[k] = v(k)); data.updates = document.getElementById('s_updates').checked;
       const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
       try {
         const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
