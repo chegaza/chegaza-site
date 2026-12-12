@@ -38,7 +38,7 @@ body{font-size:18px;line-height:1.6}
 .mast{display:flex;flex-direction:column;align-items:center}
 .tagline{text-align:center;font:500 clamp(16px,1.7vw,19px) var(--f-head);letter-spacing:.03em;color:var(--accent);margin:10px 0 14px}
 .tagline .en{font:italic 600 1.18em/1 "Cormorant Garamond",serif;letter-spacing:.03em}
-.ear .today{display:block;font:600 12px var(--f-body);letter-spacing:.08em;color:var(--soft);margin-bottom:1px}
+.ear .today{display:block;font:600 12px var(--f-body);letter-spacing:.08em;color:var(--soft);margin-bottom:-2px}
 .dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;border-block:3px double var(--line);padding:7px 0;font:600 15px var(--f-body)}
 .dateline nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .dl-sun{color:var(--soft);font-weight:600}
@@ -139,7 +139,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 
   <header>
     <div class="plate">
-      <div class="ear"><button type="button" class="js-moon"></button><span><b><span class="today">היום:</span><span data-moon="name">הירח</span></b><span data-moon="pct"></span><br><span data-moon="dir"></span></span></div>
+      <div class="ear"><span class="today">היום:</span><button type="button" class="js-moon"></button><span><b><span data-moon="name">הירח</span></b><span data-moon="pct"></span><br><span data-moon="dir"></span></span></div>
       <div class="mast"><h1><a href="#">צ׳גזה</a></h1><div class="tagline">מגזין מיסטיקה, כישוף ומגיה · <span class="en" lang="en" dir="ltr">Chegaza</span></div></div>
       <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
     </div>
