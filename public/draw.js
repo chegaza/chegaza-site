@@ -7,7 +7,7 @@
   let cur = null;
   const pick = () => { let c; do { c = C.cards[Math.floor(Math.random() * C.cards.length)]; } while (cur && c[2] === cur[2] && C.cards.length > 1); return c; };
   const box = document.createElement('div'); box.className = 'drawbox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'הקלף שלך');
-  box.innerHTML = `<div class="dwrap"><div class="story" id="story"></div>
+  box.innerHTML = `<div class="dwrap"><div class="dstory" id="story"></div>
     <div class="dact"><button type="button" class="dbtn pri" id="dShare">שיתוף לסטורי</button><button type="button" class="dbtn" id="dAgain">קלף אחר</button><button type="button" class="dbtn" id="dClose">סגירה</button></div>
     <p class="dnote" id="dNote" aria-live="polite"></p></div>`;
   document.body.append(box);
