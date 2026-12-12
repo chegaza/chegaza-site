@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
   if (forRecord) { if (!Object.keys(fill).length && !t.how) return json({ error: 'missing' }, 400); }
   else if (!t.name || !t.how) return json({ error: 'missing' }, 400);
   if (body.consent !== true) return json({ error: 'consent' }, 400);
-  if (!['full', 'first', 'anon'].includes(t.publishAs)) t.publishAs = 'anon';
+  t.publishAs = 'initials';
   const ip = request.headers.get('cf-connecting-ip') || 'x', day = new Date().toISOString().slice(0, 10);
   const rk = 'rl:' + await sha(ip + day), n = +(await env.CHEGAZA.get(rk) || 0);
   if (n >= MAX_PER_DAY) return json({ error: 'rate' }, 429);

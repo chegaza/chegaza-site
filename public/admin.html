@@ -123,7 +123,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 
 <section data-panel="subs" class="single" hidden>
   <h2 style="font:900 30px var(--f-head);margin:0 0 10px">עדויות מגולשים</h2>
-  <p class="note">עדויות שנשלחו בטופס "ספרו לנו". שום עדות לא מתפרסמת מעצמה. "יצירת טיוטת רשומה" פותחת רשומת ארכיון בטיוטה, ואת עורכת אותה לפני פרסום. חלק שסומן כאסור לפרסום לא מועתק לטיוטה.</p>
+  <p class="note">עדויות שנשלחו בטופס באתר. באתר מתפרסמים רק הטקס, ראשי התיבות של השם וארץ המוצא. המייל, הטלפון והשם המלא נשארים כאן. שום עדות לא מתפרסמת מעצמה. "יצירת טיוטת רשומה" פותחת רשומת ארכיון בטיוטה, ואת עורכת אותה לפני פרסום. חלק שסומן כאסור לפרסום לא מועתק לטיוטה.</p>
   <div class="bar" style="margin-bottom:10px"><button type="button" class="btn" id="exportMails">הורדת רשימת המיילים (CSV)</button><span class="toast" id="mailToast" aria-live="polite"></span></div>
   <div id="subs"><p class="empty">טוען…</p></div>
 </section>
@@ -286,7 +286,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 
 
   let SUBS = [];
-  const PUB = { full: 'עם השם המלא', first: 'עם השם הפרטי בלבד', anon: 'בעילום שם' };
+  const PUB = { initials: 'ראשי תיבות וארץ מוצא', full: 'ראשי תיבות וארץ מוצא', first: 'ראשי תיבות וארץ מוצא', anon: 'ראשי תיבות וארץ מוצא' };
   const SUBF = [['orig', 'שם בשפת המקור'], ['how', 'מה עושים'], ['words', 'מילים, לחש או תפילה'], ['lang', 'שפת המילים'], ['purpose', 'למה עושים, לפי המשפחה'], ['materials', 'חומרים וחפצים'], ['when', 'זמנים ותנאים'], ['community', 'קהילה'], ['country', 'ארץ המוצא'], ['learned', 'ממי למדו'], ['practices', 'מקיימים בעצמם'], ['witness', 'שם'], ['email', 'מייל (לא לפרסום)'], ['contact', 'טלפון (לא לפרסום)'], ['secret', 'אסור לפרסום']];
   const REC_L = { orig: 'שם בשפת המקור', purpose: 'מטרה במסורת', community: 'קהילה', originTestimony: 'ארץ מוצא', originHistoric: 'מוצא היסטורי', period: 'תקופת התיעוד', materials: 'חומרים וחפצים', when: 'זמנים ותנאים', learned: 'ממי נלמד', practices: 'האם מקיימת בעצמה' };
   async function loadSubs() {
@@ -309,7 +309,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'chegaza-emails.csv'; a.click();
     $('#mailToast').textContent = `${seen.size} כתובות. רק מי שסימנו "כן" אישרו קבלת דיוור.`;
   });
-  function witnessName(t) { const n = (t.witness || '').trim(); if (t.publishAs === 'full' && n) return n; if (t.publishAs === 'first' && n) return n.split(/\s+/)[0]; return 'בעילום שם'; }
+  function initials(n) { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return w.length ? w.map(x => x[0]).join('.') + '.' : 'שם לא נמסר'; }
+  function witnessName(t) { return initials(t.witness) + (t.country ? ', ' + t.country : ''); }
   $('#subs').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const card = b.closest('.sub'), t = SUBS.find(x => x.id === card.dataset.id), toast = card.querySelector('.toast');
@@ -322,7 +323,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     if (b.dataset.act === 'apply') {
       const a = D.articles.find(x => x.id === t.forRecord);
       if (!a) { toast.textContent = 'הרשומה לא נמצאה.'; return; }
-      const who = witnessName(t) + (t.community ? ', ' + t.community : '');
+      const who = witnessName(t);
       for (const [k, v] of Object.entries(t.fill || {})) a.record[k] = (/^(לא ידוע|להשלמה)/.test(a.record[k] || '') || !a.record[k]) ? `${v} (לפי ${who})` : `${a.record[k]}; ${v} (לפי ${who})`;
       if (t.how) a.body = a.body.replace(/\n## מקורות/, `\n## גרסה נוספת\n\n${t.how}\n\n(לפי ${who})\n\n## מקורות`);
       a.body = a.body.replace(/(## מקורות\n\n)/, `$1- השלמה שנמסרה לצ׳גזה, ${who}, ${new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}.\n`);
@@ -335,7 +336,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     const body = [sec('אופן הביצוע', t.how, '[להשלמה]'), sec('מילים שנאמרות', t.words ? t.words + (t.lang ? `\n\n(שפה: ${t.lang})` : '') : '', '[להשלמה: האם נאמרות מילים]'), '## מקורות\n\n- עדות שנמסרה לצ׳גזה, ' + witnessName(t) + ', ' + new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }) + '.'].join('\n\n');
     const a = { id: 'r' + String(no).padStart(3, '0') + '_' + Date.now().toString(36), title: t.name, category: 'פולקלור ומסורות', type: 'רשומת ארכיון', deck: '', quote: '', body,
       date: new Date().toISOString(), status: 'draft', cover: false, tags: '', seo: '', art: { img: '', artist: '', work: '', year: '', source: '', license: '' }, fromTestimony: t.id,
-      record: { no, cls: 'עדות אישית ומסורת שבעל פה', orig: t.orig || 'להשלמה', purpose: t.purpose || 'להשלמה', community: t.community || 'להשלמה', originTestimony: t.country || 'להשלמה', originHistoric: 'לא ידוע', period: 'להשלמה', materials: t.materials || 'להשלמה', when: t.when || 'להשלמה', learned: t.learned || 'להשלמה', practices: t.practices || 'להשלמה', witness: witnessName(t), collected: new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }) } };
+      record: { no, cls: 'עדות אישית ומסורת שבעל פה', orig: t.orig || 'להשלמה', purpose: t.purpose || 'להשלמה', community: t.community || 'להשלמה', originTestimony: t.country || 'להשלמה', originHistoric: 'לא ידוע', period: 'להשלמה', materials: t.materials || 'להשלמה', when: t.when || 'להשלמה', learned: t.learned || 'להשלמה', practices: t.practices || 'להשלמה', witness: initials(t.witness), collected: new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }) } };
     D.articles.push(a);
     try { await ChContent.saveRemote(D); toast.textContent = `נוצרה טיוטה: רשומה ${String(no).padStart(3, '0')}. היא ברשימת הכתבות.`; renderRows(); }
     catch (err) { D.articles.pop(); toast.textContent = 'השמירה לא הצליחה.'; }

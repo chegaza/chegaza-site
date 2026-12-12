@@ -322,17 +322,14 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       ${miss.map(([k, l]) => `<div class="sf"><label for="f_${k}">${l}</label><small>כרגע ברשומה: ${esc(R[k] || 'ריק')}</small><input type="text" id="f_${k}" data-k="${k}"></div>`).join('')}
       <div class="sf"><label for="f_how">יש עוד פרטים על אופן הביצוע או על המילים שנאמרות?</label><small>גרסה אחרת של המנהג גם חשובה. כדאי לציין מאיזו משפחה או קהילה היא.</small><textarea id="f_how"></textarea></div>
       <h2>פרטים אישיים</h2>
-      <div class="sf"><label for="f_witness">שם</label><input type="text" id="f_witness"></div>
-      <div class="sf"><label for="f_community">מאיזו קהילה או מסורת משפחתית המנהג מוכר לך?</label><input type="text" id="f_community"></div>
-      <div class="sf"><span class="lab">איך לפרסם את השם?</span>
-        <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
-        <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
-        <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
+      <div class="sf"><label for="f_witness">שם</label><small>יפורסמו רק ראשי התיבות.</small><input type="text" id="f_witness"></div>
+      <div class="sf"><label for="f_country">מה ארץ המוצא של המשפחה?</label><input type="text" id="f_country"></div>
+      <p class="snote">מה מתפרסם: הטקס עצמו, ראשי התיבות של השם וארץ המוצא. שום פרט אחר לא מתפרסם.</p>
       <div class="sf"><label for="f_email">מייל <span class="req">(חובה)</span></label><small>לשאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="f_email" dir="ltr" autocomplete="email" required></div>
       <div class="sf"><label for="f_contact">טלפון</label><small>לא חובה. לא יפורסם.</small><input type="text" id="f_contact"></div>
-      <label class="opt"><input type="checkbox" id="f_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות.</label>
+      <label class="opt"><input type="checkbox" id="f_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות. (לא חובה. ההשלמה תתקבל גם בלי זה.)</label>
       <input type="text" id="f_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="opt consent"><input type="checkbox" id="f_consent"> הסכמה: צ׳גזה רשאית לשמור את ההשלמה, לערוך אותה ולפרסם אותה במגזין לפי הבחירה שלמעלה.</label>
+      <label class="opt consent"><input type="checkbox" id="f_consent"> הסכמה: צ׳גזה רשאית לשמור את ההשלמה, לערוך אותה ולפרסם אותה במגזין עם ראשי התיבות של השם וארץ המוצא.</label>
       <p class="snote">כל השלמה נבדקת לפני שהיא נכנסת לרשומה.</p>
       <button type="submit" class="sbtn">שליחת ההשלמה</button><p id="fMsg" class="smsg" aria-live="polite"></p></form>`;
     const form = document.getElementById('fillForm'), msg = document.getElementById('fMsg'), v = k => document.getElementById('f_' + k).value.trim();
@@ -346,7 +343,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       if (!document.getElementById('f_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
       const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
       try {
-        const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ forRecord: a.id, fill, name: 'השלמה לרשומה ' + recNo(R) + ': ' + a.title, how: v('how'), witness: v('witness'), community: v('community'), contact: v('contact'), email: v('email'), updates: document.getElementById('f_updates').checked, publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', consent: true, website: v('website') }) });
+        const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ forRecord: a.id, fill, name: 'השלמה לרשומה ' + recNo(R) + ': ' + a.title, how: v('how'), witness: v('witness'), country: v('country'), contact: v('contact'), email: v('email'), updates: document.getElementById('f_updates').checked, publishAs: 'initials', consent: true, website: v('website') }) });
         if (r.ok) { form.innerHTML = `<h2>תודה. ההשלמה הגיעה.</h2><p class="deck">נבדוק אותה ונעדכן את הרשומה.</p><a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a>`; return; }
         msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. אפשר לשלוח שוב מחר.' : 'השליחה לא הצליחה. כדאי לנסות שוב בעוד רגע.';
       } catch (err) { msg.textContent = 'אין חיבור כרגע. כדאי לנסות שוב בעוד רגע.'; }
@@ -382,16 +379,13 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
         <div class="sf"><label for="s_practices">הטקס מתקיים אצלך עד היום?</label><select id="s_practices"><option value="">בחירה</option><option>כן</option><option>לפעמים</option><option>לא, רק זיכרון</option></select></div>
         ${f('secret', 'יש חלק שאסור לפרסם?', 'ידע שנמסר בסוד או שאינו מיועד לכולם. הוא יישמר ולא יפורסם.', true)}
         <h2>פרטים אישיים</h2>
-        ${f('witness', 'שם')}
-        <div class="sf"><span class="lab">איך לפרסם את העדות?</span>
-          <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
-          <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
-          <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
+        ${f('witness', 'שם', 'יפורסמו רק ראשי התיבות.')}
+        <p class="snote">מה מתפרסם: הטקס עצמו, ראשי התיבות של השם וארץ המוצא. שום פרט אחר לא מתפרסם.</p>
         <div class="sf"><label for="s_email">מייל <span class="req">(חובה)</span></label><small>לשאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="s_email" dir="ltr" autocomplete="email" required></div>
         ${f('contact', 'טלפון', 'לא חובה. לא יפורסם.')}
-        <label class="opt"><input type="checkbox" id="s_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות.</label>
+        <label class="opt"><input type="checkbox" id="s_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות. (לא חובה. העדות תתקבל גם בלי זה.)</label>
         <input type="text" id="s_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="opt consent"><input type="checkbox" id="s_consent"> הסכמה: צ׳גזה רשאית לשמור את העדות, לערוך אותה ולפרסם אותה במגזין לפי הבחירה שלמעלה. חלק שסומן כאסור לפרסום לא יפורסם.</label>
+        <label class="opt consent"><input type="checkbox" id="s_consent"> הסכמה: צ׳גזה רשאית לשמור את העדות, לערוך אותה ולפרסם במגזין את הטקס עם ראשי התיבות של השם וארץ המוצא. חלק שסומן כאסור לפרסום לא יפורסם.</label>
         <p class="snote">כל עדות נקראת ונערכת לפני פרסום, ושום דבר לא עולה לאתר בלי בדיקה. אפשר לבקש בכל שלב להסיר עדות.</p>
         <button type="submit" class="sbtn">שליחת העדות</button><p id="sMsg" class="smsg" aria-live="polite"></p>
       </form>`;
@@ -405,7 +399,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       const okMail = x => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
       if (!okMail(v('email'))) { msg.textContent = 'כתובת המייל לא תקינה.'; document.getElementById('s_email').focus(); return; }
       if (!document.getElementById('s_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
-      const data = { consent: true, publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', practices: document.getElementById('s_practices').value, website: v('website') };
+      const data = { consent: true, publishAs: 'initials', practices: document.getElementById('s_practices').value, website: v('website') };
       ['name', 'orig', 'how', 'words', 'lang', 'purpose', 'materials', 'when', 'community', 'country', 'learned', 'secret', 'witness', 'contact', 'email'].forEach(k => data[k] = v(k)); data.updates = document.getElementById('s_updates').checked;
       const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
       try {
