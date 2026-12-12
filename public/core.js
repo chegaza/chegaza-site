@@ -204,15 +204,24 @@ ChAstro.sun = function (date, lat, lon) {
       phase: ChAstro.illumination(now), age: (now - ph.prevNew) / 86400000, fetchedAt: Date.now(), calc: true };
   }
   let moon = null, msrc = 'api', imgOk = null;
+  const preload = u => new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = u; });
   async function loadMoon() {
-    const now = new Date();
-    try { moon = await fromApi(now); msrc = 'api'; store.set(MKEY, moon); }
-    catch (e) {
-      const c = store.get(MKEY);
-      if (c && Date.now() - c.fetchedAt < MAX_CACHE_H * 3600000) { moon = c; msrc = 'cache'; }
-      else { moon = computed(now); msrc = 'calc'; }
+    const now = new Date(), c = store.get(MKEY);
+    // הצגה מיידית: מהזיכרון אם עדכני (עד שעה), אחרת מחישוב מקומי עם תמונת השעה מ־NASA
+    if (!moon || Date.now() - moon.fetchedAt > 3600000) {
+      if (c && Date.now() - c.fetchedAt < 3600000) { moon = c; msrc = 'api'; }
+      else { moon = computed(now); msrc = 'loading'; }
+      imgOk = null; renderMoon();
+      if (msrc === 'api') return;
     }
-    imgOk = null; renderMoon();
+    try {
+      const m = await fromApi(now); store.set(MKEY, m);
+      if (m.img !== moon.img && !(await preload(m.img))) throw new Error('img');
+      moon = m; msrc = 'api'; imgOk = null; renderMoon();
+    } catch (e) {
+      if (c && Date.now() - c.fetchedAt < MAX_CACHE_H * 3600000 && msrc !== 'api') { moon = c; msrc = 'cache'; imgOk = null; renderMoon(); }
+      else if (msrc === 'loading') { msrc = 'calc'; renderMoonText(); }
+    }
   }
   function renderMoon() {
     if (!moon) return;
@@ -238,6 +247,7 @@ ChAstro.sun = function (date, lat, lon) {
     const upd = fmtT(new Date(moon.fetchedAt));
     if (imgOk === false) return 'חישוב מקומי · תמונת NASA לא נטענה';
     if (msrc === 'api') return `המחשת NASA · מתעדכנת מדי שעה · ${upd}`;
+    if (msrc === 'loading') return 'המחשת NASA · מתעדכנת מדי שעה';
     if (msrc === 'cache') return `NASA לא זמינה · עודכן לאחרונה ${upd}`;
     return `NASA לא זמינה · חושב מקומית ${upd}`;
   }
