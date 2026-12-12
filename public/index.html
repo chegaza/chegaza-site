@@ -136,6 +136,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .ap .ci:nth-child(1){grid-row:span 2}.ap .ci:nth-child(2){grid-column:span 2;transform:rotate(-.6deg)}.ap .ci:nth-child(3){transform:rotate(.8deg)}.ap .ci:nth-child(4){transform:rotate(-.5deg)}
 .ap .ci span{position:absolute;inset-block-end:8px;inset-inline-start:8px;background:var(--bg);color:var(--ink);font:600 13px var(--f-body);padding:3px 8px;border:1px solid var(--line)}
 @media(max-width:760px){.ap .cg{grid-template-columns:1fr 1fr;grid-template-rows:260px 160px 160px;aspect-ratio:auto}.ap .ci:nth-child(1){grid-row:span 2}.ap .ci:nth-child(2){grid-column:auto}.ap .ci:nth-child(4){grid-column:span 2}}
+.ap figure img{cursor:zoom-in}
+.zbox{position:fixed;inset:0;z-index:50;background:rgba(10,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.zbox img{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.zbox p{color:#e9e2d4;font:400 14px/1.4 var(--f-body);margin:12px 0 0;text-align:center;max-width:720px}
+.zbox button{position:absolute;top:10px;inset-inline-end:14px;all:unset;cursor:pointer;color:#e9e2d4;font:400 34px/1 var(--f-body);padding:6px 10px;position:absolute}
 </style>
 </head>
 <body>
@@ -264,6 +269,19 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   acc.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) setAcc(b.dataset.acc); });
   let a0 = 'red'; try { a0 = localStorage.getItem('chegza-acc') || 'red'; } catch (e) {}
   setAcc(a0);
+  document.addEventListener('click', e => {
+    const im = e.target.closest('.ap figure img'); if (!im) return;
+    const cap = im.closest('figure').querySelector('figcaption, span')?.textContent || im.alt || '';
+    const big = im.src.replace(/\/(960|1200|1280)px-/, '/1920px-');
+    const box = document.createElement('div'); box.className = 'zbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'תמונה מוגדלת');
+    box.innerHTML = `<button type="button" aria-label="סגירה">×</button><img alt=""><p></p>`;
+    const zi = box.querySelector('img'); zi.src = im.src; zi.alt = im.alt; box.querySelector('p').textContent = cap;
+    if (big !== im.src) { const t = new Image(); t.onload = () => { zi.src = big; }; t.src = big; }
+    const close = () => { box.remove(); document.removeEventListener('keydown', esc1); };
+    const esc1 = ev => { if (ev.key === 'Escape') close(); };
+    box.addEventListener('click', close); document.addEventListener('keydown', esc1);
+    document.body.append(box); box.querySelector('button').focus();
+  });
   draw(); setInterval(draw, 600000);
   if (ChContent.API) ChContent.fetchRemote().then(draw).catch(() => {});
 }
