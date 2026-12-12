@@ -141,6 +141,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .zbox img{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .zbox p{color:#e9e2d4;font:400 14px/1.4 var(--f-body);margin:12px 0 0;text-align:center;max-width:720px}
 .zbox button{position:absolute;top:10px;inset-inline-end:14px;all:unset;cursor:pointer;color:#e9e2d4;font:400 34px/1 var(--f-body);padding:6px 10px;position:absolute}
+.art.mini{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:3px}
+.art.mini img{width:100%;height:100%;object-fit:cover;min-height:0}
+.art.mini.n3 img:first-child{grid-row:span 2}.art.mini.n2{grid-template-rows:1fr}
+.ap .collage.n3 .cg{grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:5/4}.ap .collage.n3 .ci:nth-child(1){grid-row:span 2}.ap .collage.n3 .ci:nth-child(2){grid-column:auto}
+@media(max-width:760px){.ap .collage.n3 .cg{grid-template-rows:200px 200px}.ap .collage.n3 .ci:nth-child(4){grid-column:auto}}
 </style>
 </head>
 <body>
@@ -180,13 +185,15 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   }
   function until(d) { let m = Math.max(0, Math.round((d - Date.now()) / 60000)); const dd = Math.floor(m / 1440); m -= dd * 1440; const h = Math.floor(m / 60); return dd ? `${dd} ימים ו־${h} שעות` : `${h} שעות`; }
   const POS = { top: '50% 12%', center: '50% 50%', bottom: '50% 88%' };
-  const artBox = (a, label) => a.art && a.art.img
+  const colItems = a => (a.art && Array.isArray(a.art.collage) ? a.art.collage : []).filter(x => x && /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
+  const artBox = (a, label) => colItems(a).length ? `<div class="art has mini n${colItems(a).length}">${colItems(a).map(x => `<img src="${esc(x.u)}" alt="${esc(x.l || '')}">`).join('')}</div>` : a.art && a.art.img
     ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || POS.top}"></div>`
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => '?a=' + encodeURIComponent(a.id);
   const COL = /^\[\[\s*קולאז׳?\s*:\s*([\s\S]+)\]\]$/;
   const IMG = /^\[\[\s*תמונה\s*:\s*(\S+)\s*(?:\|\s*([^\]]*))?\]\]$/;
+  const collageHtml = (items, credit) => `<figure class="collage n${items.length}"><div class="cg">${items.map(x => `<figure class="ci"><img src="${esc(x.u)}" alt="${esc(x.l || '')}" loading="lazy">${x.l ? `<span>${esc(x.l)}</span>` : ''}</figure>`).join('')}</div>${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`;
   function bodyHtml(a) {
     const lines = String(a.body || '').replace(/\r/g, '').split('\n');
     const blocks = []; let cur = [];
@@ -201,7 +208,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       const cm = b.match(COL);
       if (cm) { const parts = cm[1].split(';;').map(x => x.trim()).filter(Boolean); let credit = '';
         const items = parts.filter(x => { if (x.startsWith('קרדיט:')) { credit = x.slice(6).trim(); return false; } return true; }).map(x => { const [u, l] = x.split('|').map(y => (y || '').trim()); return { u, l }; }).filter(x => /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
-        out.push(`<figure class="collage"><div class="cg">${items.map(x => `<figure class="ci"><img src="${esc(x.u)}" alt="${esc(x.l || '')}" loading="lazy">${x.l ? `<span>${esc(x.l)}</span>` : ''}</figure>`).join('')}</div>${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`); continue; }
+        out.push(collageHtml(items, credit)); continue; }
       if (b.startsWith('## ')) { out.push(`<h2>${esc(b.slice(3))}</h2>`); continue; }
       out.push(`<p>${esc(b).replace(/\n/g, '<br>')}</p>`); n++;
       if (n === 2 && a.quote) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
@@ -218,7 +225,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">${esc(a.type)} · ${esc(a.category)}</span>
       <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}
-      ${a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${c ? `<figcaption>${esc(c)}</figcaption>` : ''}</figure>` : ''}
+      ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${c ? `<figcaption>${esc(c)}</figcaption>` : ''}</figure>` : ''}
       <div class="bd">${bodyHtml(a)}</div>`;
   }
   function draw() {
