@@ -146,6 +146,18 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .art.mini.n3 img:first-child{grid-row:span 2}.art.mini.n2{grid-template-rows:1fr}
 .ap .collage.n3 .cg{grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:5/4}.ap .collage.n3 .ci:nth-child(1){grid-row:span 2}.ap .collage.n3 .ci:nth-child(2){grid-column:auto}
 @media(max-width:760px){.ap .collage.n3 .cg{grid-template-rows:200px 200px}.ap .collage.n3 .ci:nth-child(4){grid-column:auto}}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1.1fr) minmax(0,1fr);gap:clamp(14px,2vw,28px);align-items:start;border-block:3px double var(--line);padding:clamp(22px,3vw,36px) 0;margin:clamp(22px,3vw,36px) 0 0}
+.strip .sc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px)}
+.strip .card{margin:0;display:flex;flex-direction:column;gap:6px}
+.strip .card img{width:100%;aspect-ratio:1/2;object-fit:cover;object-position:50% 30%;border:1px solid var(--line);background:var(--plate);cursor:zoom-in;display:block}
+.strip .card figcaption{font:400 11.5px/1.4 var(--f-body);color:var(--soft)}
+.strip .sm{align-self:center}
+.strip .ad{border:1px solid var(--line);outline:1px solid var(--line);outline-offset:5px;padding:clamp(22px,3vw,34px) 18px;gap:14px;background:var(--plate)}
+.strip .ad h3{font:900 clamp(28px,3vw,38px)/1.05 var(--f-head)}
+.strip .ad #msgBtn{font:600 19px var(--f-head);letter-spacing:.02em;min-height:52px;padding:0 30px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--ink);transition:transform .2s,box-shadow .2s}
+.strip .ad #msgBtn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--accent)}
+.strip .ad #msgBtn:disabled{background:transparent;color:var(--soft);box-shadow:none;border:1px solid var(--hair);transform:none}
+@media (max-width:900px){.strip{grid-template-columns:minmax(0,1fr)}.strip .sm{order:-1}.strip .sc{grid-template-columns:1fr 1fr}.strip .card img{aspect-ratio:3/5}}
 </style>
 </head>
 <body>
@@ -167,8 +179,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   <main>
     <section class="front" aria-label="עמוד ראשון" id="front"></section>
 
+    <section class="strip" aria-label="המסר היומי"><div class="sc" id="stripR"></div><div class="sm" id="stripMid"></div><div class="sc" id="stripL"></div></section>
     <div id="pages"></div>
-    <div class="ad" id="adBox"><span class="kick">מודעה מהמערכת</span><h3>מסר יומי</h3><div id="msgText" aria-live="polite"></div><button type="button" id="msgBtn">קבלי מסר</button><button type="button" id="msgExport" data-msg-after hidden>שמירה כסטורי</button><span class="demo-note">מסרים לדוגמה</span></div>
+    <div class="ad" id="adBox"><span class="kick">טקס יומי קטן</span><h3>המסר היומי</h3><div id="msgText" aria-live="polite"></div><button type="button" id="msgBtn">המסר שלך להיום</button><button type="button" id="msgExport" data-msg-after hidden>שמירה כסטורי</button><span class="demo-note">מסרים לדוגמה</span></div>
   </main>
   <footer><span>צ׳גזה · Chegaza · מגזין שחי לפי הירח</span><span data-moon="src"></span></footer>
 </div>
@@ -217,8 +230,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   }
   function drawArticle(D, id) {
     const a = D.articles.find(x => x.id === id && ChContent.state(x) === 'published');
-    document.querySelector('.moonrow')?.setAttribute('hidden', '');
-    ['front', 'pages', 'adBox'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
+    document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
+    ['front', 'pages', 'adBox'].concat(['stripMid']).forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
     if (!a) { host.innerHTML = '<a class="back" href="/">→ לעמוד הראשון</a><p>הכתבה לא נמצאה, או שעוד לא פורסמה.</p>'; return; }
     document.title = a.title + ' · צ׳גזה';
@@ -255,7 +268,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
         ${cover.quote ? `<div class="quote">״${esc(cover.quote)}״<span>מתוך מאמר השער</span></div>` : ''}
         ${third ? `<a class="story small" href="${link(third)}"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
     // עוד מהגיליון: רצף רגיל, והירח רק מסמן את הלילה של כל כתבה
-    const adBox = document.getElementById('adBox'); document.querySelector('main').append(adBox);
+    const adBox = document.getElementById('adBox'); document.getElementById('stripMid').append(adBox);
     const mi = a => { const d = new Date(a.date), p = ChAstro.phases(d), n = ChContent.nightOf(d);
       let fa = (p.nextFull - p.prevNew) / 86400000; if (p.nextFull > p.nextNew) fa -= SYN;
       return `<span class="mi" title="לילה ${n} במחזור">${svg(ChAstro.illumination(d) / 100, (d - p.prevNew) / 86400000 < fa)}לילה ${n}</span>`; };
@@ -266,8 +279,17 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="rest">${list.map(a => `<a class="story small" href="${link(a)}"><span class="kick">${esc(a.category)} · ${mi(a)}</span><h3>${esc(a.title)}</h3></a>`).join('')}
       ${soon.length ? `<div class="story small soon"><span class="kick">בקרוב</span>${soon.map(a => `<h3 style="font-size:20px">${esc(a.title)}</h3><span class="cr">${mi(a)}</span>`).join('')}</div>` : ''}
       <div data-ad-slot></div></div></div></section>`;
-    document.querySelector('[data-ad-slot]')?.replaceWith(adBox);
+    document.querySelector('[data-ad-slot]')?.remove();
   }
+  const CARDS = [
+    { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Bembo-Visconti-tarot-arcanum-17-star.jpg/500px-Bembo-Visconti-tarot-arcanum-17-star.jpg', t: 'הכוכב', c: 'קלף "הכוכב" מחפיסת הטארוט ויסקונטי־ספורצה. מילאנו, המאה ה־15. אקדמיה קרארה, ברגמו. נחלת הכלל, ויקימדיה קומונס' },
+    { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Oracle_bone_from_the_Couling-Chalfant_collection.jpg/500px-Oracle_bone_from_the_Couling-Chalfant_collection.jpg', t: 'עצם ניחוש', c: 'עצם ניחוש עם כתובת, סין, שושלת שאנג. אוסף קולינג־צ׳לפנט. CC0, ויקימדיה קומונס' },
+    { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Five_Galloping_Elephants,_Number_Six_of_the_Gajpati_(Lord_of_Elephants)_Suit,_Playing_Card_from_a_Mughal_Ganjifa_Set_LACMA_M.73.55.10.jpg/500px-Five_Galloping_Elephants,_Number_Six_of_the_Gajpati_(Lord_of_Elephants)_Suit,_Playing_Card_from_a_Mughal_Ganjifa_Set_LACMA_M.73.55.10.jpg', t: 'גנג׳יפה', c: 'קלף גנג׳יפה מוגולי, "חמישה פילים דוהרים". הודו. מוזיאון לוס אנג׳לס לאמנות (LACMA), M.73.55.10. נחלת הכלל, ויקימדיה קומונס' },
+    { u: 'https://images.metmuseum.org/CRDImages/ao/web-large/DP-31157-001.jpg', t: 'אגרה איפה', c: 'אגרה איפה, כלי ניחוש עם אישה כורעת. יורובה, ניגריה, המאות ה־17–19. מוזיאון המטרופוליטן, CC0' }
+  ];
+  const cardHtml = x => `<figure class="card"><img src="${esc(x.u)}" alt="${esc(x.t)}" loading="lazy"><figcaption>${esc(x.c)}</figcaption></figure>`;
+  document.getElementById('stripR').innerHTML = CARDS.slice(0, 2).map(cardHtml).join('');
+  document.getElementById('stripL').innerHTML = CARDS.slice(2).map(cardHtml).join('');
   // צבע הדגשה (לבחינה בלבד)
   const ACC = [['red', 'אדום', '#9E2B25'], ['teal', 'טורקיז', '#0E6E74'], ['cobalt', 'קובלט', '#1D3FAE']];
   const acc = document.getElementById('acc');
@@ -277,7 +299,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   let a0 = 'red'; try { a0 = localStorage.getItem('chegza-acc') || 'red'; } catch (e) {}
   setAcc(a0);
   document.addEventListener('click', e => {
-    const im = e.target.closest('.ap figure img'); if (!im) return;
+    const im = e.target.closest('.ap figure img, .strip .card img'); if (!im) return;
     const cap = im.closest('figure').querySelector('figcaption, span')?.textContent || im.alt || '';
     const big = im.src.replace(/\/(960|1200|1280)px-/, '/1920px-');
     const box = document.createElement('div'); box.className = 'zbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'תמונה מוגדלת');
