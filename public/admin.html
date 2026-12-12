@@ -74,6 +74,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
   .tabs{justify-content:center}}
 .back{display:none}@media (max-width:860px){.back{display:inline-flex;margin-bottom:12px}}
 </style>
+<style>.pw-wrap{position:relative;display:block}.pw-wrap input{width:100%;box-sizing:border-box;padding-inline-start:2.6em}.pw-eye{position:absolute;inset-inline-start:.35em;top:50%;transform:translateY(-50%);background:none;border:0;padding:.3em;cursor:pointer;color:inherit;opacity:.7;line-height:0}.pw-eye:hover,.pw-eye:focus-visible{opacity:1}.pw-eye .slash{display:none}.pw-eye[aria-pressed="true"] .slash{display:inline}</style>
 </head>
 <body>
 <header class="top">
@@ -85,7 +86,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
   </div>
 </header>
 <div id="gate" class="gate" hidden><form id="loginForm" class="gate-box"><h2>כניסה לעריכה</h2>
-  <label for="pw">סיסמת העריכה</label><input type="password" id="pw" autocomplete="current-password" required>
+  <label for="pw">סיסמת העריכה</label><span class="pw-wrap"><input type="password" id="pw" autocomplete="current-password" required><button type="button" id="pwEye" class="pw-eye" aria-label="הצגת הסיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg></button></span>
   <button type="submit" class="btn pri">כניסה</button><p id="gateMsg" class="gate-msg" aria-live="polite"></p></form></div>
 <nav class="tabs" role="tablist" aria-label="אזורי עריכה">
   <button role="tab" aria-selected="true" data-tab="articles">כתבות</button>
@@ -271,9 +272,10 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs();
     } catch (e) { openGate('אין חיבור לשרת כרגע.'); }
   }
+  $('#pwEye').addEventListener('click', () => { const i = $('#pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pwEye').setAttribute('aria-pressed', show); $('#pwEye').setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'); i.focus(); });
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault(); $('#gateMsg').textContent = '';
-    const ok = await ChContent.login($('#pw').value); $('#pw').value = '';
+    const ok = await ChContent.login($('#pw').value); $('#pw').value = ''; $('#pw').type = 'password'; $('#pwEye').setAttribute('aria-pressed', false);
     if (!ok) { $('#gateMsg').textContent = 'הסיסמה לא נכונה.'; return; }
     $('#gate').hidden = true; D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs();
   });
