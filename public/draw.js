@@ -27,7 +27,7 @@
       <div class="ms-moon">${i.moonSrc ? `<img src="${esc(i.moonSrc)}" alt="">` : ''}</div>
       <div class="ms-phase">${esc(i.phase)}${i.night ? ` · לילה ${esc(i.night)} במחזור` : ''}</div>
       <p class="ms-msg">${esc(msg)}</p>
-      <div class="ms-date">${esc(i.he)}</div><div class="ms-url">chegaza.pages.dev</div>`;
+      <div class="ms-date">${esc(i.he)}</div><div class="ms-url">chegaza.com</div>`;
     $('#dNote').textContent = '';
   }
   function open() { render(); box.hidden = false; document.documentElement.style.overflow = 'hidden'; $('#dShare').focus(); }
@@ -69,7 +69,7 @@
     const lh = size * 1.45, top = 1010 + (720 - L.length * lh) / 2 + size;
     x.fillStyle = ink; L.forEach((l, k) => x.fillText(l, W / 2, top + k * lh));
     x.fillStyle = soft; x.font = `400 32px Assistant, sans-serif`; x.fillText(i.he, W / 2, H - 230);
-    x.fillStyle = acc; x.font = `600 32px Assistant, sans-serif`; x.fillText('chegaza.pages.dev', W / 2, H - 175);
+    x.fillStyle = acc; x.font = `600 32px Assistant, sans-serif`; x.fillText('chegaza.com', W / 2, H - 175);
     return new Promise(r => c.toBlob(r, 'image/png'));
   }
   $('#dShare').addEventListener('click', async () => {
