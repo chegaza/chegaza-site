@@ -113,6 +113,17 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   .plate h1{order:-1}.ear span{text-align:center}
   .ad{margin-inline:auto}
 }
+.ap{max-width:720px;margin:0 auto;padding:clamp(24px,4vw,48px) 4px 64px}
+.ap .back{font:600 15px var(--f-body);color:var(--soft);text-decoration:none;display:block;margin-bottom:22px}.ap .back:hover{color:var(--accent)}
+.ap h1{font:900 clamp(40px,6vw,72px)/1 var(--f-head);margin:10px 0 14px}
+.ap .deck{font:400 22px/1.5 var(--f-head);color:var(--soft);margin:0 0 26px}
+.ap .hero{margin:0 0 30px}.ap .hero img,.ap figure img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.ap .bd{font:400 20px/1.85 var(--f-head)}.ap .bd p{margin:0 0 1.1em}
+.ap .bd h2{font:900 30px/1.15 var(--f-head);margin:1.6em 0 .5em}
+.ap figure{margin:1.8em 0}.ap figure.tall{max-width:360px;margin-inline:auto}
+.ap figcaption{font:400 14px/1.45 var(--f-body);color:var(--soft);margin-top:8px}
+.ap .pull{font:700 clamp(26px,3.4vw,34px)/1.25 var(--f-head);color:var(--accent);border-block:3px double var(--line);padding:20px 0;margin:1.6em 0;text-align:center}
+@media(max-width:760px){.ap{text-align:right}.ap .bd{font-size:19px}}
 </style>
 </head>
 <body>
@@ -156,7 +167,41 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}"></div>`
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
+  const link = a => '?a=' + encodeURIComponent(a.id);
+  const IMG = /^\[\[\s*תמונה\s*:\s*(\S+)\s*(?:\|\s*([^\]]*))?\]\]$/;
+  function bodyHtml(a) {
+    const lines = String(a.body || '').replace(/\r/g, '').split('\n');
+    const blocks = []; let cur = [];
+    const flush = () => { if (cur.length) blocks.push(cur.join('\n').trim()); cur = []; };
+    for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
+    flush();
+    let out = [], n = 0;
+    for (const b of blocks.filter(Boolean)) {
+      const m = b.match(IMG);
+      if (m) { const url = m[1]; if (!/^(https:\/\/|\/)/.test(url)) continue;
+        out.push(`<figure${/column|tall/i.test(url) ? ' class="tall"' : ''}><img src="${esc(url)}" alt="${esc(m[2] || '')}" loading="lazy">${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ''}</figure>`); continue; }
+      if (b.startsWith('## ')) { out.push(`<h2>${esc(b.slice(3))}</h2>`); continue; }
+      out.push(`<p>${esc(b).replace(/\n/g, '<br>')}</p>`); n++;
+      if (n === 2 && a.quote) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
+    }
+    return out.join('');
+  }
+  function drawArticle(D, id) {
+    const a = D.articles.find(x => x.id === id && ChContent.state(x) === 'published');
+    document.querySelector('.moonrow')?.setAttribute('hidden', '');
+    ['front', 'pages', 'adBox'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
+    let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
+    if (!a) { host.innerHTML = '<a class="back" href="/">→ לעמוד הראשון</a><p>הכתבה לא נמצאה, או שעוד לא פורסמה.</p>'; return; }
+    document.title = a.title + ' · צ׳גזה';
+    const c = ChContent.credit(a.art || {});
+    host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">${esc(a.type)} · ${esc(a.category)}</span>
+      <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}
+      ${a.art && a.art.img ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${c ? `<figcaption>${esc(c)}</figcaption>` : ''}</figure>` : ''}
+      <div class="bd">${bodyHtml(a)}</div>`;
+  }
   function draw() {
+    const qid = new URLSearchParams(location.search).get('a');
+    if (qid) { drawArticle(ChContent.load(), qid); return; }
     const D = ChContent.load(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
     let fullAge = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) fullAge -= SYN;
     const kAt = a => ChAstro.illumination(new Date(ph.prevNew.getTime() + a * 86400000)) / 100;
@@ -175,11 +220,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     // עמוד ראשון
     const cover = vis.find(a => a.cover) || vis[0], others = vis.filter(a => a !== cover), duo = others.slice(0, 2), third = others[2];
     document.getElementById('front').innerHTML = !cover ? '<p class="col">עוד לא פורסמו כתבות.</p>' :
-      `<a class="story col lead" href="#">${artBox(cover, 'יצירת השער · גדולה, כמו תצלום בעמוד הראשון')}${cr(cover)}
+      `<a class="story col lead" href="${link(cover)}">${artBox(cover, 'יצירת השער · גדולה, כמו תצלום בעמוד הראשון')}${cr(cover)}
         <span class="kick">${esc(cover.type)} · ${esc(cover.category)}</span><h2>${esc(cover.title)}</h2><p>${esc(cover.deck)}</p></a>
-       <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="#">${artBox(a, 'יצירה')}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
+       <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="${link(a)}">${artBox(a, 'יצירה')}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
         ${cover.quote ? `<div class="quote">״${esc(cover.quote)}״<span>מתוך מאמר השער</span></div>` : ''}
-        ${third ? `<a class="story small" href="#"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
+        ${third ? `<a class="story small" href="${link(third)}"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
     // עוד מהגיליון: רצף רגיל, והירח רק מסמן את הלילה של כל כתבה
     const adBox = document.getElementById('adBox'); document.querySelector('main').append(adBox);
     const mi = a => { const d = new Date(a.date), p = ChAstro.phases(d), n = ChContent.nightOf(d);
@@ -188,8 +233,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const restAll = others.slice(3), lead2 = restAll.find(a => a.art && a.art.img) || restAll[0], list = restAll.filter(a => a !== lead2);
     const soon = D.articles.filter(a => ChContent.state(a) === 'scheduled').sort((x, y) => new Date(x.date) - new Date(y.date)).slice(0, 3);
     document.getElementById('pages').innerHTML = `<section class="page"><div class="pg-h"><div><h2>עוד מהגיליון</h2></div></div>
-      <div class="spread${lead2 ? '' : ' solo'}">${lead2 ? `<a class="story big" href="#">${artBox(lead2, 'יצירה')}${cr(lead2)}<span class="kick">${esc(lead2.category)} · ${mi(lead2)}</span><h3>${esc(lead2.title)}</h3></a>` : ''}
-      <div class="rest">${list.map(a => `<a class="story small" href="#"><span class="kick">${esc(a.category)} · ${mi(a)}</span><h3>${esc(a.title)}</h3></a>`).join('')}
+      <div class="spread${lead2 ? '' : ' solo'}">${lead2 ? `<a class="story big" href="${link(lead2)}">${artBox(lead2, 'יצירה')}${cr(lead2)}<span class="kick">${esc(lead2.category)} · ${mi(lead2)}</span><h3>${esc(lead2.title)}</h3></a>` : ''}
+      <div class="rest">${list.map(a => `<a class="story small" href="${link(a)}"><span class="kick">${esc(a.category)} · ${mi(a)}</span><h3>${esc(a.title)}</h3></a>`).join('')}
       ${soon.length ? `<div class="story small soon"><span class="kick">בקרוב</span>${soon.map(a => `<h3 style="font-size:20px">${esc(a.title)}</h3><span class="cr">${mi(a)}</span>`).join('')}</div>` : ''}
       <div data-ad-slot></div></div></div></section>`;
     document.querySelector('[data-ad-slot]')?.replaceWith(adBox);

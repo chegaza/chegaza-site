@@ -181,10 +181,13 @@ legend{font:900 19px var(--f-head);padding:0 6px}
         <div class="f"><label for="eY">סוג כתבה</label><select id="eY">${opt(ChContent.TYPES, a.type)}</select></div></div>
       <div class="f"><label for="eD">תקציר</label><textarea id="eD" style="min-height:80px">${esc(a.deck)}</textarea><small>מופיע בעמוד הראשון ובעמודי הירח.</small></div>
       <div class="f"><label for="eQ">ציטוט מודגש</label><input type="text" id="eQ" value="${esc(a.quote)}"><small>אם זו כתבת השער, הציטוט מופיע בעמוד הראשון.</small></div>
-      <div class="f"><label for="eB">גוף הכתבה</label><textarea id="eB" style="min-height:200px">${esc(a.body)}</textarea></div>
+      <div class="f"><label for="eB">גוף הכתבה</label><textarea id="eB" style="min-height:320px">${esc(a.body)}</textarea>
+        <small>פסקאות מפרידים בשורה ריקה. כותרת ביניים: שורה שמתחילה ב־## . הציטוט המודגש נכנס אוטומטית אחרי הפסקה השנייה.</small>
+        <div class="f" style="margin-top:6px"><label for="eBI">הוספת תמונה בתוך הכתבה</label><input type="file" id="eBI" accept="image/jpeg,image/png,image/webp">
+        <input type="text" id="eBC" placeholder="כיתוב וקרדיט לתמונה, למשל: כתב יד לנינגרד, 1008, נחלת הכלל"><small>התמונה תיכנס במקום שבו עומד הסמן בגוף הכתבה.</small></div></div>
       <fieldset><legend>יצירת אמנות וקרדיט</legend>
         <div class="imgbox"><div class="pv" id="pv">${a.art.img ? `<img src="${esc(a.art.img)}" alt="">` : 'אין תמונה'}</div>
-          <div class="f" style="flex:1 1 220px"><label for="eI">העלאת תמונה</label><input type="file" id="eI" accept="image/jpeg,image/png,image/webp"><small>רק יצירות אנושיות עם זכויות שימוש מתאימות. התמונה מוקטנת אוטומטית.</small>
+          <div class="f" style="flex:1 1 220px"><label for="eI">העלאת תמונה</label><input type="file" id="eI" accept="image/jpeg,image/png,image/webp"><input type="text" id="eU" placeholder="או הדביקי כתובת של תמונה (https://…)" value=""><small>רק יצירות אנושיות עם זכויות שימוש מתאימות. התמונה מוקטנת אוטומטית.</small>
           ${a.art.img ? '<button type="button" class="btn" id="rmImg" style="align-self:flex-start">הסרת התמונה</button>' : ''}</div></div>
         <div class="grid2"><div class="f"><label for="aA">שם האמן</label><input type="text" id="aA" value="${esc(a.art.artist)}"></div>
           <div class="f"><label for="aW">שם היצירה</label><input type="text" id="aW" value="${esc(a.art.work)}"></div>
@@ -198,7 +201,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
         <label class="check"><input type="checkbox" id="eP" ${a.status !== 'draft' ? 'checked' : ''}> לפרסום (בלי סימון: נשמרת כטיוטה)</label>
         <label class="check"><input type="checkbox" id="eS" ${a.cover ? 'checked' : ''}> כתבת שער</label>
       </fieldset>
-      <div class="bar"><button type="button" class="btn pri" id="saveA">שמירה</button><button type="button" class="btn red" id="delA">מחיקה</button><span class="toast" id="aToast" aria-live="polite"></span></div>`;
+      <div class="bar"><button type="button" class="btn pri" id="saveA">שמירה</button><button type="button" class="btn red" id="delA">מחיקה</button><a class="btn" href="/?a=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">צפייה באתר</a><span class="toast" id="aToast" aria-live="polite"></span></div>`;
     const upMoon = () => {
       const v = $('#eW').value; if (!v) return; const d = new Date(v), n = ChContent.nightOf(d), ph = ChAstro.phases(d);
       let full = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) full -= 29.530588;
@@ -209,6 +212,14 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     $('#eI').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return;
       $('#aToast').textContent = 'מעלה את התמונה…';
       shrink(f, !!ChContent.API).then(r => ChContent.API ? ChContent.upload(r) : r).then(url => { a.art.img = url; $('#pv').innerHTML = `<img src="${esc(url)}" alt="">`; $('#aToast').textContent = 'התמונה נטענה. אל תשכחי לשמור.'; })
+        .catch(() => { $('#aToast').textContent = 'העלאת התמונה נכשלה. אולי צריך להיכנס מחדש.'; }); });
+    let caret = 0; $('#eB').addEventListener('blur', e => { caret = e.target.selectionStart; });
+    $('#eU').addEventListener('change', e => { const u = e.target.value.trim(); if (!/^https:\/\//.test(u)) return; a.art.img = u; $('#pv').innerHTML = `<img src="${esc(u)}" alt="">`; $('#aToast').textContent = 'התמונה נקבעה. אל תשכחי לשמור.'; });
+    $('#eBI').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; $('#aToast').textContent = 'מעלה את התמונה…';
+      shrink(f, !!ChContent.API).then(r => ChContent.API ? ChContent.upload(r) : r).then(url => {
+        const t = $('#eB'), cap = $('#eBC').value.trim().replace(/[\]\n]/g, ' '), tag = `\n\n[[תמונה: ${url}${cap ? ' | ' + cap : ''}]]\n\n`, at = caret || t.value.length;
+        t.value = t.value.slice(0, at) + tag + t.value.slice(at); e.target.value = ''; $('#eBC').value = '';
+        $('#aToast').textContent = 'התמונה נוספה לגוף הכתבה. אל תשכחי לשמור.'; })
         .catch(() => { $('#aToast').textContent = 'העלאת התמונה נכשלה. אולי צריך להיכנס מחדש.'; }); });
     $('#rmImg')?.addEventListener('click', () => { a.art.img = ''; $('#pv').textContent = 'אין תמונה'; });
     $('#saveA').addEventListener('click', () => {
