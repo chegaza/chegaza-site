@@ -32,6 +32,7 @@ body{font-size:18px;line-height:1.6}
 .ear b{font:700 17px var(--f-head);display:block}
 .plate h1{margin:0;font:900 clamp(80px,14vw,200px)/.85 var(--f-head);text-align:center;letter-spacing:-.01em}
 .plate h1 a{text-decoration:none}
+.mast{display:flex;flex-direction:column;align-items:center}
 .tagline{text-align:center;font:500 clamp(16px,1.7vw,19px) var(--f-head);letter-spacing:.03em;color:var(--accent);margin:8px 0 10px}
 .tagline .en{font:italic 600 1.18em/1 "Cormorant Garamond",serif;letter-spacing:.03em}
 .ear .today{display:block;font:600 14px var(--f-body);color:var(--soft)}
@@ -112,7 +113,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   .front,.page,.spread .rest,.side>*{text-align:center}
   .pg-h{flex-direction:column;align-items:center;text-align:center}.pg-h .here{margin-inline-start:0}
   .duo{grid-template-columns:minmax(0,1fr)}.duo .art{aspect-ratio:4/3}
-  .plate h1{order:-1}.ear span{text-align:center}
+  .plate .mast{order:-1}.ear span{text-align:center}
   .ad{margin-inline:auto}
 }
 .ap{max-width:720px;margin:0 auto;padding:clamp(24px,4vw,48px) 4px 64px}
@@ -136,10 +137,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   <header>
     <div class="plate">
       <div class="ear"><button type="button" class="js-moon"></button><span><b><span class="today">היום:</span><span data-moon="name">הירח</span></b><span data-moon="pct"></span><br><span data-moon="dir"></span></span></div>
-      <h1><a href="#">צ׳גזה</a></h1>
+      <div class="mast"><h1><a href="#">צ׳גזה</a></h1><div class="tagline">מגזין מיסטיקה, כישוף ומגיה · <span class="en" lang="en" dir="ltr">Chegaza</span></div></div>
       <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
     </div>
-    <div class="tagline">מגזין מיסטיקה, כישוף ומגיה · <span class="en" lang="en" dir="ltr">Chegaza</span></div>
     <div class="dateline"><span class="dl-date"><span data-date="greg"></span> · <span data-date="he"></span></span><span class="dl-sun" data-sun></span>
       <nav aria-label="קטגוריות"><a href="#">כישוף</a><a href="#">פולקלור</a><a href="#">נפש</a><a href="#">נשים והיסטוריה</a><a href="#">אמנות</a><a href="#">סמלים</a><a href="#">טקסים</a><a href="#">טורים</a></nav></div>
     <div class="moonrow" aria-label="מחזור הירח הנוכחי"><div class="mr-h"><b>לוח הלילות · לילה <span id="nightNo">—</span></b><span id="cTxt"></span></div><div class="days" id="days"></div></div>
