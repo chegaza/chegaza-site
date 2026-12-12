@@ -243,7 +243,7 @@ ChAstro.sun = function (date, lat, lon) {
   }
   function renderMoonText() {
     const waxing = moon.age < 14.77, name = phaseName(moon.phase, waxing);
-    const map = { name, pct: moon.phase.toFixed(1) + '% מואר', dir: waxing ? 'מתמלא' : 'מתמעט',
+    const map = { name, pct: moon.phase.toFixed(1) + '% מואר', dir: /מתמלא|מתמעט/.test(name) ? '' : (waxing ? 'מתמלא' : 'מתמעט'),
       age: `יום ${Math.floor(moon.age) + 1} במחזור`, src: srcLine() };
     $$('[data-moon]').forEach(el => { el.textContent = map[el.dataset.moon] ?? ''; });
   }
