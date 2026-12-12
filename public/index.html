@@ -160,6 +160,25 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 @media (max-width:900px){.strip{grid-template-columns:minmax(0,1fr)}.strip .sm{order:-1}.strip .sc{grid-template-columns:1fr 1fr}.strip .card img{aspect-ratio:3/5}}
 .strip #msgText:not(.revealed){display:none}
 .strip #msgText{font:400 clamp(19px,1.8vw,23px)/1.55 var(--f-head);max-width:34ch}
+.strip .ad #cardBtn{font:600 21px var(--f-head);letter-spacing:.03em;min-height:56px;padding:0 36px;border-radius:999px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;box-shadow:0 0 0 1px var(--plate),0 0 0 3px var(--ink);transition:transform .2s,box-shadow .2s}
+.strip .ad #cardBtn:hover,.strip .ad #cardBtn:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px var(--plate),0 0 0 3px var(--accent);outline:0}
+.drawbox{position:fixed;inset:0;z-index:60;background:rgba(10,8,6,.9);display:flex;align-items:center;justify-content:center;padding:12px}
+.drawbox[hidden]{display:none}
+.dwrap{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
+.story{aspect-ratio:9/16;height:min(80vh,760px);max-width:94vw;background:#16120E;color:#EFE6D6;border:1px solid #EFE6D6;outline:1px solid #EFE6D6;outline-offset:-8px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:5% 7% 4%;gap:2%;overflow:hidden}
+.st-top{display:flex;flex-direction:column;align-items:center;gap:2px}
+.st-brand{font:900 clamp(26px,4.2vh,40px)/1 "Frank Ruhl Libre",serif}
+.st-kick{font:500 clamp(13px,1.8vh,17px) "Frank Ruhl Libre",serif;color:#C9553F}
+.st-card{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+.st-card img{max-height:100%;max-width:70%;object-fit:contain;outline:1px solid #EFE6D6;outline-offset:6px;box-shadow:6px 8px 0 rgba(0,0,0,.45)}
+.st-name{margin:0;font:900 clamp(24px,3.8vh,36px)/1.1 "Frank Ruhl Libre",serif}
+.st-mean{margin:0;font:400 clamp(14px,2vh,18px)/1.45 "Frank Ruhl Libre",serif;max-width:30ch}
+.st-src{margin:0;font:400 clamp(10px,1.4vh,12px)/1.4 Assistant,sans-serif;color:#B5A892}
+.dact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dbtn{all:unset;cursor:pointer;font:600 15px Assistant,sans-serif;color:#EFE6D6;border:1px solid #EFE6D6;border-radius:999px;padding:9px 18px}
+.dbtn.pri{background:#EFE6D6;color:#16120E}
+.dbtn:focus-visible{outline:2px solid #C9553F;outline-offset:2px}
+.dnote{margin:0;color:#B5A892;font:400 13px Assistant,sans-serif;min-height:1em}
 </style>
 </head>
 <body>
@@ -183,13 +202,15 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 
     <section class="strip" aria-label="המסר היומי"><div class="sc" id="stripR"></div><div class="sm" id="stripMid"></div><div class="sc" id="stripL"></div></section>
     <div id="pages"></div>
-    <div class="ad" id="adBox"><div id="msgText" aria-live="polite"></div><button type="button" id="msgBtn">המסר היומי שלך</button><button type="button" id="msgExport" data-msg-after hidden>שמירה כסטורי</button></div>
+    <div class="ad" id="adBox"><button type="button" id="cardBtn">בחירת קלף</button></div>
   </main>
   <footer><span>צ׳גזה · Chegaza · מגזין שחי לפי הירח</span><span data-moon="src"></span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
 <script src="content.js"></script>
 <script src="core.js"></script>
+<script src="cards.js" defer></script>
+<script src="draw.js" defer></script>
 <script>
 {
   const SYN = 29.530588;
