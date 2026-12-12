@@ -122,6 +122,13 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 }
 .ap{max-width:720px;margin:0 auto;padding:clamp(24px,4vw,48px) 4px 64px}
 .ap .back{font:600 15px var(--f-body);color:var(--soft);text-decoration:none;display:block;margin-bottom:22px}.ap .back:hover{color:var(--accent)}
+.ap h2.stop{display:flex;flex-direction:column;gap:2px;margin:56px 0 14px;padding-top:16px;border-top:1px solid var(--hair)}
+.ap h2.stop .place{font:900 clamp(40px,7vw,76px)/.95 var(--f-head);letter-spacing:-.01em;color:var(--ink)}
+.ap h2.stop .st{font:600 clamp(19px,2.2vw,24px)/1.3 var(--f-head);color:var(--accent)}
+.ap .cta{margin:56px 0 20px;padding:28px 24px;border-top:5px solid var(--line);border-bottom:1px solid var(--line);background:var(--field);text-align:center}
+.ap .cta h3{font:900 clamp(26px,3.6vw,38px)/1.1 var(--f-head);margin:0 0 12px}
+.ap .cta p{max-width:560px;margin:0 auto 10px}
+.ap .ctabtn{display:inline-block;margin-top:10px;padding:12px 26px;background:var(--accent);color:#fff;text-decoration:none;font:700 17px var(--f-head)}
 .ap h1{font:900 clamp(40px,6vw,72px)/1 var(--f-head);margin:10px 0 14px}
 .ap .deck{font:400 22px/1.5 var(--f-head);color:var(--soft);margin:0 0 26px}
 .ap .hero{margin:0 0 30px}.ap .hero img,.ap figure img{width:100%;height:auto;display:block;border:1px solid var(--line)}
@@ -274,7 +281,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const QUO = /^\[\[\s*ציטוט\s*:\s*([\s\S]+?)\s*(?:\|\s*([\s\S]*?))?\s*\]\]$/;
   const BOX = /^\[\[\s*מסגרת\s*:\s*([\s\S]+?)\]\]$/;
   const collageHtml = (items, credit) => `<figure class="collage n${items.length}"><div class="cg">${items.map(x => `<figure class="ci"><img src="${esc(x.u)}" alt="${esc(x.l || '')}" loading="lazy">${x.l ? `<span>${esc(x.l)}</span>` : ''}</figure>`).join('')}</div>${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`;
-  const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, x, u) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`);
+  const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g, (m, x, u) => /^\/(?!\/)|^https:\/\/chegaza\.(com|pages\.dev)\/\?a=/.test(u) ? `<a href="${u}">${x}</a>` : `<a href="${u}" target="_blank" rel="noopener">${x}</a>`);
+  const CTA = /^\[\[\s*סטריפ\s*:\s*([\s\S]+?)\]\]$/;
   const capHtml = (c, link) => c || link ? `<figcaption>${c ? esc(c) : ''}${link ? `${c ? ' · ' : ''}<a href="${esc(link)}" target="_blank" rel="noopener">למקור</a>` : ''}</figcaption>` : '';
   const isRec = a => a.type === 'רשומת ארכיון';
   const REC_F = [['orig','שם בשפת המקור'],['purpose','מטרה כפי שמוגדרת במסורת'],['community','קהילה או מסורת משפחתית'],['originTestimony','ארץ המוצא של מוסרת העדות'],['originHistoric','מוצא היסטורי של המנהג'],['period','תקופת התיעוד'],['materials','חומרים וחפצים'],['when','זמנים ותנאים'],['learned','ממי נלמד'],['practices','האם מקיימת בעצמה'],['witness','מוסרת העדות'],['collected','מועד איסוף העדות']];
@@ -284,7 +292,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const lines = String(a.body || '').replace(/\r/g, '').split('\n');
     const blocks = []; let cur = [];
     const flush = () => { if (cur.length) blocks.push(cur.join('\n').trim()); cur = []; };
-    for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || COL.test(t) || QUO.test(t) || BOX.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
+    for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || COL.test(t) || QUO.test(t) || BOX.test(t) || CTA.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
     flush();
     let out = [], n = 0;
     for (const b of blocks.filter(Boolean)) {
@@ -300,7 +308,10 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       if (cm) { const parts = cm[1].split(';;').map(x => x.trim()).filter(Boolean); let credit = '';
         const items = parts.filter(x => { if (x.startsWith('קרדיט:')) { credit = x.slice(6).trim(); return false; } return true; }).map(x => { const [u, l] = x.split('|').map(y => (y || '').trim()); return { u, l }; }).filter(x => /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
         out.push(collageHtml(items, credit)); continue; }
-      if (b.startsWith('## ')) { out.push(`<h2>${esc(b.slice(3))}</h2>`); continue; }
+      const ct = b.match(CTA);
+      if (ct) { const ps = ct[1].split(';;').map(x => x.trim()).filter(Boolean); const last = ps.pop() || ''; const [bl, bu] = last.split('|').map(x => (x || '').trim());
+        out.push(`<aside class="cta"><h3>${esc(ps.shift() || '')}</h3>${ps.map(x => `<p>${inl(x)}</p>`).join('')}${/^(\/|https:\/\/)/.test(bu || '') ? `<a class="ctabtn" href="${esc(bu)}">${esc(bl)}</a>` : ''}</aside>`); continue; }
+      if (b.startsWith('## ')) { const h = b.slice(3), pm = h.match(/^(.{1,30}?)\s+\|\s+(.+)$/); out.push(pm ? `<h2 class="stop"><span class="place">${esc(pm[1])}</span><span class="st">${esc(pm[2])}</span></h2>` : `<h2>${esc(h)}</h2>`); continue; }
       const ls = b.split('\n');
       if (ls.every(x => /^- /.test(x))) { out.push(`<ul class="src">${ls.map(x => `<li>${inl(x.slice(2))}</li>`).join('')}</ul>`); continue; }
       out.push(`<p>${inl(b).replace(/\n/g, '<br>')}</p>`); n++;
@@ -318,7 +329,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
     host.innerHTML = `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">ארכיון הכשפים והטקסים · רשומה ${recNo(R)}</span>${R.cls ? `<span class="rcls">${esc(R.cls)}</span>` : ''}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}${R ? recHtml(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
+      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recHtml(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
       <div class="bd">${bodyHtml(a)}</div>${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
