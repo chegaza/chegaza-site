@@ -235,7 +235,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
     </div>
     <div class="dateline"><span class="dl-date"><span data-date="greg"></span> · <span data-date="he"></span></span><span class="dl-sun" data-sun></span>
-      <nav aria-label="קטגוריות"><a href="#">כישוף</a><a href="#">פולקלור</a><a href="#">נפש</a><a href="#">נשים והיסטוריה</a><a href="#">אמנות</a><a href="#">סמלים</a><a href="#">טקסים</a><a href="#">טורים</a></nav></div>
+      <nav aria-label="קטגוריות"><a href="/?c=כישוף ומאגיה">כישוף</a><a href="/?c=פולקלור ומסורות">פולקלור</a><a href="/?c=נפש ותודעה">נפש</a><a href="/?c=נשים והיסטוריה">נשים והיסטוריה</a><a href="/?c=אמנות ותרבות">אמנות</a><a href="/?c=סמלים וקמעות">סמלים</a><a href="/?rituals">טקסים</a><a href="/?c=טורים אישיים">טורים</a></nav></div>
     <div class="moonrow" aria-label="מחזור הירח הנוכחי"><div class="mr-h"><span id="nightNo" hidden></span><span id="cTxt"></span></div><div class="days" id="days"></div></div>
   </header>
 
@@ -380,6 +380,27 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <h2>עיון, תיקון ומחיקה</h2><p>בכל שלב אפשר לבקש לראות את המידע שנשמר, לתקן אותו, או למחוק עדות ואת הפרטים שנשלחו איתה: <a href="mailto:info@chegaza.com">info@chegaza.com</a></p>
       <p class="snote">עודכן: דצמבר 2026</p></div>`;
   }
+  function drawList(D, mode, cat) {
+    document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
+    ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
+    let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
+    const pub = D.articles.filter(a => ChContent.state(a) === 'published').sort((x, y) => new Date(y.date) - new Date(x.date));
+    const recs = pub.filter(a => isRec(a) && a.record).sort((x, y) => (x.record.no || 0) - (y.record.no || 0));
+    const item = a => `<a class="arow" href="${link(a)}"><span class="at"><b>${esc(a.title)}</b><small>${esc(isRec(a) ? (a.record.community || '') : (a.deck || ''))}</small></span>${isRec(a) && a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`;
+    if (mode === 'rituals') {
+      const arts = pub.filter(a => !isRec(a) && a.category === 'טקסים ומחזוריות');
+      document.title = 'טקסים · צ׳גזה';
+      host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">טקסים</span><h1>ארכיון הכשפים והטקסים</h1>
+        <p class="deck">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד. <a href="/?share">יש טקס במשפחה? אפשר לספר לנו</a></p>
+        <div class="arows">${recs.map(a => `<a class="arow" href="${link(a)}"><span class="ano">${recNo(a.record)}</span><span class="at"><b>${esc(a.title)}</b><small>${esc(a.record.community || '')}</small></span>${a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`).join('') || '<p>עוד אין רשומות.</p>'}</div>
+        ${arts.length ? `<h2>כתבות על טקסים</h2><div class="arows">${arts.map(item).join('')}</div>` : ''}`;
+      return;
+    }
+    const arts = pub.filter(a => a.category === cat);
+    document.title = cat + ' · צ׳גזה';
+    host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">מדור</span><h1>${esc(cat)}</h1>
+      <div class="arows">${arts.map(item).join('') || '<p>עוד אין כתבות במדור הזה.</p>'}</div>`;
+  }
   function drawShare() {
     document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
     ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
@@ -445,6 +466,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     if (qid) { drawArticle(ChContent.load(), qid); return; }
     if (new URLSearchParams(location.search).has('share')) { drawShare(); return; }
     if (new URLSearchParams(location.search).has('privacy')) { drawPrivacy(); return; }
+    { const q = new URLSearchParams(location.search); if (q.has('rituals')) { drawList(ChContent.load(), 'rituals'); return; } if (q.get('c')) { drawList(ChContent.load(), 'cat', q.get('c')); return; } }
     const D = ChContent.load(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
     let fullAge = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) fullAge -= SYN;
     const kAt = a => ChAstro.illumination(new Date(ph.prevNew.getTime() + a * 86400000)) / 100;
