@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-ch="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צ׳גזה – ממשק עריכה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+:root{--f-head:'Frank Ruhl Libre',serif;--f-body:'Assistant',sans-serif;
+  --bg:#EFE9DC;--ink:#1A1714;--soft:#57514A;--line:#1A1714;--hair:#C8BFAE;--accent:#9E2B25;--plate:#1A1714;--field:#F8F4EC;--ok:#2F5D3A;
+  --moon-dark:#2A2520;--moon-lit:#EFE9DC;--moon-rim:#1A1714}
+:root[data-ch=night]{--bg:#15130F;--ink:#EDE5D3;--soft:#B0A794;--line:#EDE5D3;--hair:#3A352C;--accent:#E0675C;--field:#1E1B16;--ok:#8FC39A;--moon-dark:#24201A;--moon-lit:#EDE5D3;--moon-rim:#6E665A}
+body{font-size:17px;line-height:1.5}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px clamp(14px,3vw,32px);border-bottom:3px double var(--line)}
+.top h1{margin:0;font:900 30px/1 var(--f-head)}.top h1 span{font:600 17px var(--f-body);color:var(--soft)}
+.top .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:700 16px var(--f-body);min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.red{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding-inline:clamp(14px,3vw,32px);overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:12px 18px;font:700 17px var(--f-body);border-bottom:4px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0;min-height:calc(100vh - 130px)}
+.list{border-inline-end:1px solid var(--line);padding:16px clamp(14px,2vw,24px)}
+.list-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.filters{display:flex;gap:4px;flex-wrap:wrap}
+.filters button{all:unset;cursor:pointer;padding:6px 10px;font:600 15px var(--f-body);border:1px solid var(--hair);min-height:32px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;padding:12px 8px;border-bottom:1px solid var(--hair)}
+.row:hover,.row[aria-current=true]{background:var(--field)}
+.row:focus-visible{outline:2px solid var(--accent)}
+.row b{font:700 19px/1.25 var(--f-head)}
+.row small{grid-column:1;color:var(--soft);font-size:14px}
+.st{font:700 13px var(--f-body);padding:3px 8px;border:1.5px solid currentColor;align-self:start;white-space:nowrap}
+.st.draft{color:var(--soft)}.st.scheduled{color:var(--accent)}.st.published{color:var(--ok)}
+.st.cover{color:var(--ink);background:var(--field)}
+.ed{padding:16px clamp(14px,3vw,32px) 48px}
+.ed h2{margin:0 0 12px;font:900 30px/1.1 var(--f-head)}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.f label,.f .lab{font:700 15px var(--f-body)}
+.f small{color:var(--soft);font-size:14px}
+input[type=text],input[type=datetime-local],select,textarea{font:16px var(--f-body);padding:10px 12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);min-height:46px;width:100%}
+textarea{min-height:110px;resize:vertical;line-height:1.55}
+.title-in{font:700 24px var(--f-head)!important}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+fieldset{border:1px solid var(--line);padding:14px 16px 4px;margin:0 0 16px}
+legend{font:900 19px var(--f-head);padding:0 6px}
+.moonline{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--field);border-inline-start:3px solid var(--accent);font-size:15px}
+.moonline svg{width:30px;height:30px;flex:none}
+.m-dark{fill:var(--moon-dark)}.m-lit{fill:var(--moon-lit)}.m-rim{fill:none;stroke:var(--line);stroke-width:3}
+.imgbox{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.imgbox .pv{width:140px;aspect-ratio:3/4;background:var(--field);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--soft);overflow:hidden}
+.imgbox .pv img{width:100%;height:100%;object-fit:cover}
+.check{display:flex;align-items:center;gap:10px;font:600 16px var(--f-body);min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:3px double var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toast{font:600 15px var(--f-body);color:var(--ok)}
+.empty{color:var(--soft);padding:40px 0;text-align:center}
+.msg-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--hair)}
+.msg-row textarea{min-height:64px}
+.note{font-size:14px;color:var(--soft);background:var(--field);padding:10px 12px;border-inline-start:3px solid var(--hair);margin:0 0 14px}
+.single{max-width:860px;margin:0 auto;padding:16px clamp(14px,3vw,32px) 48px}
+.gate{position:fixed;inset:0;background:var(--bg);z-index:60;display:grid;place-items:center;padding:20px}
+.gate-box{width:min(100%,380px);display:flex;flex-direction:column;gap:10px;border:3px double var(--line);padding:24px}
+.gate-box h2{margin:0 0 6px;font:900 30px var(--f-head)}.gate-box label{font-weight:700}
+.gate-box input{font:16px var(--f-body);padding:10px 12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);min-height:46px}
+.gate-msg{margin:0;color:var(--accent);min-height:1.4em}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.list{border:0}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+  .wrap.editing .list{display:none}.wrap:not(.editing) .ed{display:none}
+  .top{justify-content:center;text-align:center}.top .acts{justify-content:center}
+  .tabs{justify-content:center}}
+.back{display:none}@media (max-width:860px){.back{display:inline-flex;margin-bottom:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>צ׳גזה <span>· ממשק עריכה</span></h1>
+  <div class="acts">
+    <a class="btn pri" href="/">צפייה במגזין</a>
+    <button type="button" class="btn" id="resetBtn" hidden>חזרה לתוכן הדוגמה</button><button type="button" class="btn" id="logoutBtn" hidden>יציאה</button>
+    <div class="mode-switch" role="group" aria-label="מצב תצוגה"><button type="button" data-mode-btn="day">יום</button><button type="button" data-mode-btn="night">לילה</button><button type="button" data-mode-btn="auto">אוטומטי</button></div>
+  </div>
+</header>
+<div id="gate" class="gate" hidden><form id="loginForm" class="gate-box"><h2>כניסה לעריכה</h2>
+  <label for="pw">סיסמת העריכה</label><input type="password" id="pw" autocomplete="current-password" required>
+  <button type="submit" class="btn pri">כניסה</button><p id="gateMsg" class="gate-msg" aria-live="polite"></p></form></div>
+<nav class="tabs" role="tablist" aria-label="אזורי עריכה">
+  <button role="tab" aria-selected="true" data-tab="articles">כתבות</button>
+  <button role="tab" aria-selected="false" data-tab="messages">מסר יומי</button>
+  <button role="tab" aria-selected="false" data-tab="issue">הגיליון</button>
+</nav>
+
+<section data-panel="articles" class="wrap">
+  <div class="list">
+    <div class="list-h"><div class="filters" role="group" aria-label="סינון" id="filters"></div><button type="button" class="btn pri" id="newBtn">כתבה חדשה</button></div>
+    <div id="rows"></div>
+  </div>
+  <div class="ed" id="editorPane"><button type="button" class="btn back" id="backBtn">→ חזרה לרשימה</button><div id="editor"><p class="empty">בחרי כתבה מהרשימה, או צרי כתבה חדשה.</p></div></div>
+</section>
+
+<section data-panel="messages" class="single" hidden>
+  <h2 style="font:900 30px var(--f-head);margin:0 0 10px">מאגר המסרים היומיים</h2>
+  <p class="note">הקוראת מקבלת מסר אקראי מהרשימה הזו, והוא נשמר אצלה עד למחרת. המסרים נכתבים רק על ידך, אין יצירה אוטומטית.</p>
+  <div id="msgs"></div>
+  <div class="bar"><button type="button" class="btn" id="addMsg">מסר חדש</button><button type="button" class="btn pri" id="saveMsgs">שמירת המסרים</button><span class="toast" id="msgToast" aria-live="polite"></span></div>
+</section>
+
+<section data-panel="issue" class="single" hidden>
+  <h2 style="font:900 30px var(--f-head);margin:0 0 10px">פרטי הגיליון</h2>
+  <p class="note">הפרטים מופיעים בכותרת העיתון. כתבת השער נבחרת בתוך הכתבה עצמה, בסימון "כתבת שער".</p>
+  <div class="grid3">
+    <div class="f"><label for="isN">מספר גיליון</label><input type="text" id="isN"></div>
+    <div class="f"><label for="isS">עונה</label><input type="text" id="isS"></div>
+    <div class="f"><label for="isT">נושא החודש</label><input type="text" id="isT"></div>
+  </div>
+  <div class="bar"><button type="button" class="btn pri" id="saveIssue">שמירה</button><span class="toast" id="isToast" aria-live="polite"></span></div>
+</section>
+
+<script>window.CHEGZA_API = '/api';</script>
+<script src="content.js"></script>
+<script src="core.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let D = ChContent.load(), curId = null, filter = 'all', confirmDel = false;
+  const ST = { draft: 'טיוטה', scheduled: 'מתוזמן', published: 'פורסם' };
+  const fmt = d => new Date(d).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const toLocal = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+  function svg(k, waxing) { const rx = Math.abs(1 - 2 * k) * 50, sw = k < 0.5 ? 0 : 1; return `<svg viewBox="-54 -54 108 108" aria-hidden="true"><circle r="50" class="m-dark"/><path class="m-lit" transform="scale(${waxing ? 1 : -1},1)" d="M0,-50 A50,50 0 0 1 0,50 A${rx.toFixed(1)},50 0 0 ${sw} 0,-50Z"/><circle r="50" class="m-rim"/></svg>`; }
+  function show(msgEl, ok, text) { if (msgEl) { msgEl.textContent = text; msgEl.style.color = ok ? '' : 'var(--accent)'; } }
+  function save(msgEl, text = 'נשמר. השינויים כבר במגזין.') {
+    if (!ChContent.API) { const ok = ChContent.save(D); show(msgEl, ok, ok ? text : 'השמירה נכשלה: כנראה שהתמונות גדולות מדי לאחסון בדפדפן.'); return ok; }
+    show(msgEl, true, 'שומרת…');
+    ChContent.saveRemote(D).then(st => {
+      if (st === 200) show(msgEl, true, text);
+      else if (st === 401) { show(msgEl, false, 'נדרשת כניסה מחדש. השינויים לא נשמרו עדיין.'); openGate(); }
+      else show(msgEl, false, 'השמירה נכשלה (' + st + '). נסי שוב בעוד רגע.');
+    }).catch(() => show(msgEl, false, 'אין חיבור לשרת. השינויים לא נשמרו.'));
+    return true;
+  }
+  function openGate(msg) { $('#gate').hidden = false; $('#gateMsg').textContent = msg || ''; setTimeout(() => $('#pw').focus(), 50); }
+
+  /* ---- טאבים ---- */
+  document.querySelectorAll('[data-tab]').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+    document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  }));
+
+  /* ---- רשימת כתבות ---- */
+  const FILTERS = [['all', 'הכל'], ['published', 'פורסמו'], ['scheduled', 'מתוזמנות'], ['draft', 'טיוטות']];
+  $('#filters').innerHTML = FILTERS.map(([id, n]) => `<button type="button" data-f="${id}">${n}</button>`).join('');
+  $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderRows(); } });
+  function renderRows() {
+    document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
+    const list = D.articles.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).filter(a => filter === 'all' || ChContent.state(a) === filter);
+    $('#rows').innerHTML = list.length ? list.map(a => {
+      const st = ChContent.state(a), n = ChContent.nightOf(a.date);
+      return `<button type="button" class="row" data-id="${esc(a.id)}" aria-current="${a.id === curId}"><b>${esc(a.title || 'ללא כותרת')}</b>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${a.cover ? '<span class="st cover">שער</span>' : ''}<span class="st ${st}">${ST[st]}</span></span>
+        <small>${esc(a.category)} · ${fmt(a.date)} · לילה ${n} (${ChContent.phaseOf(n)})</small></button>`;
+    }).join('') : '<p class="empty">אין כתבות בסינון הזה.</p>';
+  }
+  $('#rows').addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (r) openEditor(r.dataset.id); });
+  $('#newBtn').addEventListener('click', () => {
+    const a = { id: 'a' + Date.now(), title: '', category: ChContent.CATEGORIES[0], type: ChContent.TYPES[0], deck: '', quote: '', body: '', date: new Date().toISOString(), status: 'draft', cover: false, art: ChContent.emptyArt() };
+    D.articles.push(a); openEditor(a.id);
+  });
+
+  /* ---- עורך כתבה ---- */
+  function openEditor(id) {
+    curId = id; confirmDel = false; const a = D.articles.find(x => x.id === id); if (!a) return;
+    document.querySelector('[data-panel=articles]').classList.add('editing'); window.scrollTo(0, 0);
+    const opt = (arr, v) => arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+    $('#editor').innerHTML = `<h2>${a.title ? 'עריכת כתבה' : 'כתבה חדשה'}</h2>
+      <div class="f"><label for="eT">כותרת</label><input type="text" id="eT" class="title-in" value="${esc(a.title)}"></div>
+      <div class="grid2"><div class="f"><label for="eC">קטגוריה</label><select id="eC">${opt(ChContent.CATEGORIES, a.category)}</select></div>
+        <div class="f"><label for="eY">סוג כתבה</label><select id="eY">${opt(ChContent.TYPES, a.type)}</select></div></div>
+      <div class="f"><label for="eD">תקציר</label><textarea id="eD" style="min-height:80px">${esc(a.deck)}</textarea><small>מופיע בעמוד הראשון ובעמודי הירח.</small></div>
+      <div class="f"><label for="eQ">ציטוט מודגש</label><input type="text" id="eQ" value="${esc(a.quote)}"><small>אם זו כתבת השער, הציטוט מופיע בעמוד הראשון.</small></div>
+      <div class="f"><label for="eB">גוף הכתבה</label><textarea id="eB" style="min-height:200px">${esc(a.body)}</textarea></div>
+      <fieldset><legend>יצירת אמנות וקרדיט</legend>
+        <div class="imgbox"><div class="pv" id="pv">${a.art.img ? `<img src="${esc(a.art.img)}" alt="">` : 'אין תמונה'}</div>
+          <div class="f" style="flex:1 1 220px"><label for="eI">העלאת תמונה</label><input type="file" id="eI" accept="image/jpeg,image/png,image/webp"><small>רק יצירות אנושיות עם זכויות שימוש מתאימות. התמונה מוקטנת אוטומטית.</small>
+          ${a.art.img ? '<button type="button" class="btn" id="rmImg" style="align-self:flex-start">הסרת התמונה</button>' : ''}</div></div>
+        <div class="grid2"><div class="f"><label for="aA">שם האמן</label><input type="text" id="aA" value="${esc(a.art.artist)}"></div>
+          <div class="f"><label for="aW">שם היצירה</label><input type="text" id="aW" value="${esc(a.art.work)}"></div>
+          <div class="f"><label for="aY">שנה</label><input type="text" id="aY" value="${esc(a.art.year)}"></div>
+          <div class="f"><label for="aS">מקור</label><input type="text" id="aS" value="${esc(a.art.source)}" placeholder="למשל The Met Open Access"></div></div>
+        <div class="f"><label for="aL">רישיון</label><input type="text" id="aL" value="${esc(a.art.license)}" placeholder="למשל נחלת הכלל, CC0"></div>
+      </fieldset>
+      <fieldset><legend>פרסום</legend>
+        <div class="grid2"><div class="f"><label for="eW">תאריך ושעת פרסום</label><input type="datetime-local" id="eW" value="${toLocal(a.date)}"><small>תאריך עתידי = הכתבה מתוזמנת ותעלה מעצמה.</small></div>
+          <div class="f"><span class="lab">מקום במחזור הירח</span><div class="moonline" id="ml"></div></div></div>
+        <label class="check"><input type="checkbox" id="eP" ${a.status !== 'draft' ? 'checked' : ''}> לפרסום (בלי סימון: נשמרת כטיוטה)</label>
+        <label class="check"><input type="checkbox" id="eS" ${a.cover ? 'checked' : ''}> כתבת שער</label>
+      </fieldset>
+      <div class="bar"><button type="button" class="btn pri" id="saveA">שמירה</button><button type="button" class="btn red" id="delA">מחיקה</button><span class="toast" id="aToast" aria-live="polite"></span></div>`;
+    const upMoon = () => {
+      const v = $('#eW').value; if (!v) return; const d = new Date(v), n = ChContent.nightOf(d), ph = ChAstro.phases(d);
+      let full = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) full -= 29.530588;
+      const k = ChAstro.illumination(d) / 100;
+      $('#ml').innerHTML = `${svg(k, (d - ph.prevNew) / 86400000 < full)}<span>לילה ${n} · ${ChContent.phaseOf(n)} · ${(k * 100).toFixed(0)}% מואר. הכתבה תופיע בעמוד "${ChContent.phaseOf(n)}".</span>`;
+    };
+    $('#eW').addEventListener('input', upMoon); upMoon();
+    $('#eI').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return;
+      $('#aToast').textContent = 'מעלה את התמונה…';
+      shrink(f, !!ChContent.API).then(r => ChContent.API ? ChContent.upload(r) : r).then(url => { a.art.img = url; $('#pv').innerHTML = `<img src="${esc(url)}" alt="">`; $('#aToast').textContent = 'התמונה נטענה. אל תשכחי לשמור.'; })
+        .catch(() => { $('#aToast').textContent = 'העלאת התמונה נכשלה. אולי צריך להיכנס מחדש.'; }); });
+    $('#rmImg')?.addEventListener('click', () => { a.art.img = ''; $('#pv').textContent = 'אין תמונה'; });
+    $('#saveA').addEventListener('click', () => {
+      a.title = $('#eT').value.trim(); a.category = $('#eC').value; a.type = $('#eY').value; a.deck = $('#eD').value.trim(); a.quote = $('#eQ').value.trim(); a.body = $('#eB').value;
+      a.art.artist = $('#aA').value.trim(); a.art.work = $('#aW').value.trim(); a.art.year = $('#aY').value.trim(); a.art.source = $('#aS').value.trim(); a.art.license = $('#aL').value.trim();
+      if ($('#eW').value) a.date = new Date($('#eW').value).toISOString();
+      a.status = $('#eP').checked ? 'published' : 'draft';
+      if ($('#eS').checked) D.articles.forEach(x => x.cover = x === a); else a.cover = false;
+      const st = ChContent.state(a);
+      save($('#aToast'), st === 'scheduled' ? 'נשמר. הכתבה מתוזמנת ותופיע בתאריך שבחרת.' : st === 'draft' ? 'נשמר כטיוטה. היא לא מופיעה במגזין.' : 'נשמר. הכתבה כבר במגזין.');
+      renderRows();
+    });
+    $('#delA').addEventListener('click', () => {
+      if (!confirmDel) { confirmDel = true; $('#delA').textContent = 'לחיצה נוספת תמחק לצמיתות'; return; }
+      D.articles = D.articles.filter(x => x !== a); save(); curId = null; renderRows();
+      $('#editor').innerHTML = '<p class="empty">הכתבה נמחקה.</p>'; document.querySelector('[data-panel=articles]').classList.remove('editing');
+    });
+    renderRows();
+  }
+  // הקטנת תמונה לפני שמירה
+  function shrink(file, asBlob) {
+    return new Promise(res => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => { const s = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); if (asBlob) c.toBlob(b => res(b), 'image/jpeg', 0.85); else res(c.toDataURL('image/jpeg', 0.82)); };
+      img.src = url;
+    });
+  }
+
+  $('#backBtn').addEventListener('click', () => { document.querySelector('[data-panel=articles]').classList.remove('editing'); curId = null; renderRows(); window.scrollTo(0, 0); });
+  /* ---- מסרים ---- */
+  function renderMsgs() {
+    $('#msgs').innerHTML = D.messages.map((m, i) => `<div class="msg-row"><textarea data-m="${i}" aria-label="מסר ${i + 1}">${esc(m)}</textarea><button type="button" class="btn red" data-del="${i}">הסרה</button></div>`).join('') || '<p class="empty">אין מסרים עדיין.</p>';
+  }
+  $('#msgs').addEventListener('input', e => { const t = e.target.closest('[data-m]'); if (t) D.messages[+t.dataset.m] = t.value; });
+  $('#msgs').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { D.messages.splice(+b.dataset.del, 1); renderMsgs(); $('#msgToast').textContent = 'הוסר. לשמירה לחצי "שמירת המסרים".'; } });
+  $('#addMsg').addEventListener('click', () => { D.messages.push(''); renderMsgs(); document.querySelector(`[data-m="${D.messages.length - 1}"]`).focus(); });
+  $('#saveMsgs').addEventListener('click', () => { D.messages = D.messages.map(m => m.trim()).filter(Boolean); renderMsgs(); save($('#msgToast'), `נשמרו ${D.messages.length} מסרים.`); });
+
+  /* ---- גיליון ---- */
+  $('#isN').value = D.issue.number; $('#isS').value = D.issue.season; $('#isT').value = D.issue.theme;
+  $('#saveIssue').addEventListener('click', () => { D.issue = { number: $('#isN').value.trim(), season: $('#isS').value.trim(), theme: $('#isT').value.trim() }; save($('#isToast')); });
+
+  /* ---- איפוס ---- */
+  let confirmReset = false;
+  $('#resetBtn').addEventListener('click', e => {
+    if (!confirmReset) { confirmReset = true; e.target.textContent = 'לחיצה נוספת תמחק את מה שערכת'; return; }
+    ChContent.reset(); D = ChContent.load(); confirmReset = false; e.target.textContent = 'חזרה לתוכן הדוגמה';
+    curId = null; renderRows(); renderMsgs(); $('#editor').innerHTML = '<p class="empty">חזרנו לתוכן הדוגמה.</p>';
+  });
+
+  function fillIssue() { $('#isN').value = D.issue.number; $('#isS').value = D.issue.season; $('#isT').value = D.issue.theme; }
+  async function boot() {
+    if (!ChContent.API) { $('#resetBtn').hidden = false; renderRows(); renderMsgs(); return; }
+    $('#logoutBtn').hidden = false;
+    try {
+      const s = await ChContent.session();
+      if (!s.configured) { openGate('האתר עוד לא הוגדר: חסרים סיסמת עריכה או אחסון בלוח הבקרה של Cloudflare.'); return; }
+      if (!s.authed) { openGate(); return; }
+      D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs();
+    } catch (e) { openGate('אין חיבור לשרת כרגע.'); }
+  }
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('#gateMsg').textContent = '';
+    const ok = await ChContent.login($('#pw').value); $('#pw').value = '';
+    if (!ok) { $('#gateMsg').textContent = 'הסיסמה לא נכונה.'; return; }
+    $('#gate').hidden = true; D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs();
+  });
+  $('#logoutBtn').addEventListener('click', async () => { await ChContent.logout(); location.reload(); });
+  boot();
+}
+</script>
+</body>
+</html>

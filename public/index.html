@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-ch="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צ׳גזה · Chegaza – מגזין מיסטיקה, כישוף ומגיה</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='46' fill='%231A1714'/%3E%3Cpath d='M0,-46 A46,46 0 0 1 0,46 A20,46 0 0 0 0,-46Z' fill='%23EFE9DC'/%3E%3C/svg%3E">
+<meta name="description" content="צ׳גזה (Chegaza) – מגזין עצמאי על מאגיה, כישוף, פולקלור, אנתרופולוגיה ותרבות, מסודר לפי מחזור הירח.">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+:root{--f-head:'Frank Ruhl Libre',serif;--f-body:'Assistant',sans-serif;--f-rashi:'Noto Rashi Hebrew',serif;--w-head:700;
+  --bg:#EFE9DC;--ink:#1A1714;--soft:#57514A;--line:#1A1714;--hair:#C8BFAE;--accent:#9E2B25;--plate:#1A1714;--field:#DDD4C2;
+  --moon-dark:#2A2520;--moon-lit:#EFE9DC;--moon-rim:#1A1714}
+:root[data-acc=teal]{--accent:#0E6E74}:root[data-acc=cobalt]{--accent:#1D3FAE}
+:root[data-ch=night]{--bg:#15130F;--ink:#EDE5D3;--soft:#B0A794;--line:#EDE5D3;--hair:#3A352C;--accent:#E0675C;--plate:#0A0907;--field:#24201A;
+  --moon-dark:#24201A;--moon-lit:#EDE5D3;--moon-rim:#6E665A}
+:root[data-ch=night][data-acc=teal]{--accent:#6CC3C8}:root[data-ch=night][data-acc=cobalt]{--accent:#8FA6F5}
+body{font-size:18px;line-height:1.6}
+.sheet{max-width:1320px;margin:0 auto;padding-inline:clamp(14px,3vw,40px)}
+.util{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-block:6px;font-size:14px;color:var(--soft)}
+.acc{display:flex;gap:4px;align-items:center}
+.acc button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center}
+.acc button i{width:22px;height:22px;border-radius:50%;display:block;outline:1px solid var(--line);outline-offset:2px}
+.acc button[aria-pressed=true] i{outline-width:3px}
+.acc button:focus-visible{outline:2px solid var(--accent)}
+/* כותרת העיתון */
+.plate{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;border-top:5px solid var(--line);padding-top:14px}
+.ear{border:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;max-width:280px}
+.ear.l{justify-self:end;text-align:left;flex-direction:row-reverse}
+.ear .js-moon{width:58px;background:var(--plate)}
+.ear b{font:700 17px var(--f-head);display:block}
+.plate h1{margin:0;font:900 clamp(80px,14vw,200px)/.85 var(--f-head);text-align:center;letter-spacing:-.01em}
+.plate h1 a{text-decoration:none}
+.tagline{text-align:center;font-family:var(--f-rashi);color:var(--accent);font-size:clamp(16px,1.8vw,20px);margin:8px 0 10px}
+.dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;border-block:3px double var(--line);padding:7px 0;font:600 15px var(--f-body)}
+.dateline nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.dl-sun{color:var(--soft);font-weight:600}
+.dateline a{text-decoration:none}.dateline a:hover{color:var(--accent)}
+/* שורת הירח */
+.moonrow{border-bottom:1px solid var(--line);padding:10px 0}
+.mr-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:15px;margin-bottom:6px}
+.mr-h b{font:700 18px var(--f-head)}
+.days{display:grid;grid-template-columns:repeat(30,minmax(26px,1fr));gap:2px;overflow-x:auto;scrollbar-width:thin}
+.day{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--soft);padding:5px 0;border-top:3px solid transparent}
+.day svg{width:18px;height:18px}
+.day.has{border-top-color:var(--ink);color:var(--ink);font-weight:700}
+.day.now{background:var(--accent);color:#fff;border-top-color:var(--accent)}
+.m-dark{fill:var(--moon-dark)}.m-lit{fill:var(--moon-lit)}.m-rim{fill:none;stroke:var(--line);stroke-width:3}
+.day.now .m-rim{stroke:#fff}
+/* עמוד ראשון: קולאז׳ */
+.front{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;border-bottom:3px solid var(--line)}
+.col{padding:20px clamp(12px,1.6vw,22px)}
+.col+.col{border-inline-start:1px solid var(--line)}
+.lead{grid-column:span 7;display:flex;flex-direction:column;gap:14px}
+.lead .art{aspect-ratio:5/4}
+.lead h2{margin:0;font:900 clamp(42px,5.4vw,82px)/.98 var(--f-head)}
+.lead p{margin:0;font-size:20px;columns:2;column-gap:28px;column-rule:1px solid var(--hair)}
+.side{grid-column:span 5;display:grid;grid-template-rows:auto auto 1fr;gap:0;padding:0}
+.side>*{padding:20px clamp(12px,1.6vw,22px)}
+.side>*+*{border-top:1px solid var(--line)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.duo .art{aspect-ratio:3/4}
+.kick{font-family:var(--f-rashi);color:var(--accent);font-size:15px}
+h3{margin:4px 0 0;font:700 clamp(24px,2.2vw,30px)/1.15 var(--f-head)}
+.small p{margin:6px 0 0;font-size:16px;color:var(--soft)}
+.quote{font:500 clamp(26px,2.6vw,36px)/1.2 var(--f-head);text-align:center;padding:26px 22px!important}
+.quote span{display:block;font:600 14px var(--f-body);color:var(--soft);margin-top:10px}
+.art.has{padding:0;background:var(--plate)}.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art{background:var(--field);color:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-size:14px}
+.cr{font-size:13px;color:var(--soft);margin-top:6px}
+a.story{text-decoration:none;display:block}a.story:hover h2,a.story:hover h3{color:var(--accent)}
+/* עמודים לפי הירח */
+.page{border-bottom:3px solid var(--line);padding-block:clamp(32px,5vw,64px)}
+.pg-h{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:24px}
+.pg-h .no{font:900 clamp(60px,8vw,120px)/.8 var(--f-head);color:var(--hair)}
+.pg-h svg{width:64px;height:64px}
+.pg-h h2{margin:0;font:900 clamp(34px,4vw,56px)/1 var(--f-head)}
+.pg-h span{font-size:15px;color:var(--soft)}
+.spread.solo .rest{grid-column:1/-1;border:0;padding:0}
+.mi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.mi svg{width:14px;height:14px}
+.here{display:none;font:700 14px var(--f-body);background:var(--accent);color:#fff;padding:4px 10px;margin-inline-start:auto}
+.page.cur .here{display:inline-block}.page.cur .pg-h .no{color:var(--accent)}
+.spread{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
+.spread .big{grid-column:span 8;padding-inline-end:clamp(12px,2vw,28px)}
+.spread .big .art{aspect-ratio:16/9}
+.spread .big h3{font-size:clamp(32px,3.4vw,50px);font-weight:900;margin-top:14px}
+.spread .rest{grid-column:span 4;border-inline-start:1px solid var(--line);padding-inline-start:clamp(12px,2vw,28px);display:flex;flex-direction:column;gap:18px}
+.spread .rest a+a{border-top:1px solid var(--hair);padding-top:16px}
+.ad{border:3px double var(--line);padding:18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.ad h3{margin:0;font-size:26px}
+#msgText{min-height:3.2em;font:500 22px/1.35 var(--f-head)}
+#msgText:not(.revealed)::before{content:'מקום שמור למסר שלך.';color:var(--soft);font-size:18px}
+.ad button{font:700 17px var(--f-body);min-height:46px;padding:0 22px;background:var(--accent);color:#fff;border:0;cursor:pointer}
+.ad button:disabled{background:transparent;color:var(--soft);border:1px solid var(--hair)}
+footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.demo-note{font-size:13px;color:var(--soft)}
+@media (max-width:900px){
+  .plate{grid-template-columns:minmax(0,1fr)}.ear{max-width:none}.ear.l{display:none}
+  .front,.spread{grid-template-columns:minmax(0,1fr)}
+  .lead,.side,.spread .big,.spread .rest{grid-column:auto}
+  .col+.col,.spread .rest{border-inline-start:0;border-top:1px solid var(--line);padding-inline-start:0}
+  .spread .big{padding:0 0 18px}.spread .rest{padding-top:18px}
+  .lead p{columns:1}
+  .util{flex-direction:column;justify-content:center;text-align:center}
+  .ear{justify-content:center;text-align:center;margin-inline:auto}
+  .dateline{flex-direction:column;align-items:center;text-align:center}
+  .dateline nav{justify-content:center}
+  .mr-h{flex-direction:column;align-items:center;text-align:center}
+  .front,.page,.spread .rest,.side>*{text-align:center}
+  .pg-h{flex-direction:column;align-items:center;text-align:center}.pg-h .here{margin-inline-start:0}
+  .duo{grid-template-columns:minmax(0,1fr)}.duo .art{aspect-ratio:4/3}
+  .plate h1{order:-1}.ear span{text-align:center}
+  .ad{margin-inline:auto}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="util"><span><span id="demoNote"></span></span><div class="acc" role="group" aria-label="צבע הדגשה" id="acc" hidden></div>
+    <div class="mode-switch" role="group" aria-label="מצב תצוגה"><button type="button" data-mode-btn="day">יום</button><button type="button" data-mode-btn="night">לילה</button><button type="button" data-mode-btn="auto">אוטומטי</button></div></div>
+
+  <header>
+    <div class="plate">
+      <div class="ear"><button type="button" class="js-moon"></button><span><b data-moon="name">הירח</b><span data-moon="pct"></span><br><span data-moon="dir"></span></span></div>
+      <h1><a href="#">צ׳גזה</a></h1>
+      <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
+    </div>
+    <div class="tagline">מגזין מיסטיקה, כישוף ומגיה · <span lang="en" dir="ltr" style="font-family:var(--f-body);letter-spacing:.04em">Chegaza</span></div>
+    <div class="dateline"><span class="dl-date"><span data-date="greg"></span> · <span data-date="he"></span></span><span class="dl-sun" data-sun></span>
+      <nav aria-label="קטגוריות"><a href="#">כישוף</a><a href="#">פולקלור</a><a href="#">נפש</a><a href="#">נשים והיסטוריה</a><a href="#">אמנות</a><a href="#">סמלים</a><a href="#">טקסים</a><a href="#">טורים</a></nav></div>
+    <div class="moonrow" aria-label="מחזור הירח הנוכחי"><div class="mr-h"><b>לוח הלילות · לילה <span id="nightNo">—</span></b><span id="cTxt"></span></div><div class="days" id="days"></div></div>
+  </header>
+
+  <main>
+    <section class="front" aria-label="עמוד ראשון" id="front"></section>
+
+    <div id="pages"></div>
+    <div class="ad" id="adBox"><span class="kick">מודעה מהמערכת</span><h3>מסר יומי</h3><div id="msgText" aria-live="polite"></div><button type="button" id="msgBtn">קבלי מסר</button><button type="button" id="msgExport" data-msg-after hidden>שמירה כסטורי</button><span class="demo-note">מסרים לדוגמה</span></div>
+  </main>
+  <footer><span>צ׳גזה · Chegaza · העיתון מתחיל מחדש בכל מולד</span><span data-moon="src"></span></footer>
+</div>
+<script>window.CHEGZA_API = '/api';</script>
+<script src="content.js"></script>
+<script src="core.js"></script>
+<script>
+{
+  const SYN = 29.530588;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function svg(k, waxing) {
+    const rx = Math.abs(1 - 2 * k) * 50, sw = k < 0.5 ? 0 : 1;
+    return `<svg viewBox="-54 -54 108 108" aria-hidden="true"><circle r="50" class="m-dark"/><path class="m-lit" transform="scale(${waxing ? 1 : -1},1)" d="M0,-50 A50,50 0 0 1 0,50 A${rx.toFixed(1)},50 0 0 ${sw} 0,-50Z"/><circle r="50" class="m-rim"/></svg>`;
+  }
+  function until(d) { let m = Math.max(0, Math.round((d - Date.now()) / 60000)); const dd = Math.floor(m / 1440); m -= dd * 1440; const h = Math.floor(m / 60); return dd ? `${dd} ימים ו־${h} שעות` : `${h} שעות`; }
+  const artBox = (a, label) => a.art && a.art.img
+    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}"></div>`
+    : `<div class="art">[${esc(label)}]</div>`;
+  const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
+  function draw() {
+    const D = ChContent.load(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
+    let fullAge = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) fullAge -= SYN;
+    const kAt = a => ChAstro.illumination(new Date(ph.prevNew.getTime() + a * 86400000)) / 100;
+    document.getElementById('issueT').textContent = `גיליון ${D.issue.number} · ${D.issue.season}`;
+    document.getElementById('issueS').textContent = `נושא: ${D.issue.theme}`;
+    document.getElementById('demoNote').textContent = D.demo ? 'תוכן לדוגמה' : '';
+    const vis = D.articles.filter(a => ChContent.state(a) === 'published').sort((x, y) => new Date(y.date) - new Date(x.date));
+    const cycle = D.articles.filter(a => a.status !== 'draft' && new Date(a.date) >= ph.prevNew && new Date(a.date) < ph.nextNew);
+    const nights = new Set(cycle.filter(a => ChContent.state(a) === 'published').map(a => ChContent.nightOf(a.date)));
+    document.getElementById('nightNo').textContent = night;
+    document.getElementById('cTxt').textContent = `ירח מלא בעוד ${until(ph.nextFull)} · מולד בעוד ${until(ph.nextNew)} · מחושב אסטרונומית`;
+    document.getElementById('days').innerHTML = Array.from({ length: 30 }, (_, i) => {
+      const n = i + 1, a = i + 0.5;
+      return `<div class="day${nights.has(n) ? ' has' : ''}${n === night ? ' now' : ''}" title="לילה ${n}">${svg(kAt(a), a < fullAge)}<span>${n}</span></div>`;
+    }).join('');
+    // עמוד ראשון
+    const cover = vis.find(a => a.cover) || vis[0], others = vis.filter(a => a !== cover), duo = others.slice(0, 2), third = others[2];
+    document.getElementById('front').innerHTML = !cover ? '<p class="col">עוד לא פורסמו כתבות.</p>' :
+      `<a class="story col lead" href="#">${artBox(cover, 'יצירת השער · גדולה, כמו תצלום בעמוד הראשון')}${cr(cover)}
+        <span class="kick">${esc(cover.type)} · ${esc(cover.category)}</span><h2>${esc(cover.title)}</h2><p>${esc(cover.deck)}</p></a>
+       <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="#">${artBox(a, 'יצירה')}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
+        ${cover.quote ? `<div class="quote">״${esc(cover.quote)}״<span>מתוך מאמר השער</span></div>` : ''}
+        ${third ? `<a class="story small" href="#"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
+    // עוד מהגיליון: רצף רגיל, והירח רק מסמן את הלילה של כל כתבה
+    const adBox = document.getElementById('adBox'); document.querySelector('main').append(adBox);
+    const mi = a => { const d = new Date(a.date), p = ChAstro.phases(d), n = ChContent.nightOf(d);
+      let fa = (p.nextFull - p.prevNew) / 86400000; if (p.nextFull > p.nextNew) fa -= SYN;
+      return `<span class="mi" title="לילה ${n} במחזור">${svg(ChAstro.illumination(d) / 100, (d - p.prevNew) / 86400000 < fa)}לילה ${n}</span>`; };
+    const restAll = others.slice(3), lead2 = restAll.find(a => a.art && a.art.img) || restAll[0], list = restAll.filter(a => a !== lead2);
+    const soon = D.articles.filter(a => ChContent.state(a) === 'scheduled').sort((x, y) => new Date(x.date) - new Date(y.date)).slice(0, 3);
+    document.getElementById('pages').innerHTML = `<section class="page"><div class="pg-h"><div><h2>עוד מהגיליון</h2></div></div>
+      <div class="spread${lead2 ? '' : ' solo'}">${lead2 ? `<a class="story big" href="#">${artBox(lead2, 'יצירה')}${cr(lead2)}<span class="kick">${esc(lead2.category)} · ${mi(lead2)}</span><h3>${esc(lead2.title)}</h3></a>` : ''}
+      <div class="rest">${list.map(a => `<a class="story small" href="#"><span class="kick">${esc(a.category)} · ${mi(a)}</span><h3>${esc(a.title)}</h3></a>`).join('')}
+      ${soon.length ? `<div class="story small soon"><span class="kick">בקרוב</span>${soon.map(a => `<h3 style="font-size:20px">${esc(a.title)}</h3><span class="cr">${mi(a)}</span>`).join('')}</div>` : ''}
+      <div data-ad-slot></div></div></div></section>`;
+    document.querySelector('[data-ad-slot]')?.replaceWith(adBox);
+  }
+  // צבע הדגשה (לבחינה בלבד)
+  const ACC = [['red', 'אדום', '#9E2B25'], ['teal', 'טורקיז', '#0E6E74'], ['cobalt', 'קובלט', '#1D3FAE']];
+  const acc = document.getElementById('acc');
+  acc.innerHTML = ACC.map(([id, n, c]) => `<button type="button" data-acc="${id}" aria-label="הדגשה ב${n}"><i style="background:${c}"></i></button>`).join('');
+  function setAcc(id) { if (id === 'red') delete document.documentElement.dataset.acc; else document.documentElement.dataset.acc = id; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.acc === id))); try { localStorage.setItem('chegza-acc', id); } catch (e) {} }
+  acc.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) setAcc(b.dataset.acc); });
+  let a0 = 'red'; try { a0 = localStorage.getItem('chegza-acc') || 'red'; } catch (e) {}
+  setAcc(a0);
+  draw(); setInterval(draw, 600000);
+  if (ChContent.API) ChContent.fetchRemote().then(draw).catch(() => {});
+}
+</script>
+</body>
+</html>

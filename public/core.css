@@ -1,0 +1,65 @@
+/* צ׳גזה – סגנונות משותפים: ירח, חלונות, מסר יומי. כל סקיצה מגדירה את המשתנים */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow-x:clip;transition:background-color 1.4s ease,color 1.4s ease}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* הירח */
+.js-moon{all:unset;cursor:pointer;position:relative;display:inline-block;aspect-ratio:1;border-radius:50%;flex:none}
+.js-moon:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+.js-moon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .9s;
+  -webkit-mask:radial-gradient(circle,#000 66%,transparent 70.5%);mask:radial-gradient(circle,#000 66%,transparent 70.5%)}
+.js-moon.has-img img{opacity:1}
+.js-moon.has-img .moon-svgbox{opacity:0}
+.moon-svgbox{position:absolute;inset:0;transition:opacity .9s}
+.moon-svg{width:100%;height:100%;display:block}
+.moon-dark{fill:var(--moon-dark)}.moon-lit{fill:var(--moon-lit)}.moon-rim{fill:none;stroke:var(--moon-rim);stroke-width:.8}
+:root[data-ch=night] .js-moon.has-img img{mix-blend-mode:screen}
+
+/* חלונות */
+.ch-dlg{border:0;padding:0;background:var(--bg);color:var(--ink);max-width:min(1000px,94vw);width:100%;max-height:92vh;overflow:auto}
+.ch-dlg::backdrop{background:rgb(8 8 10/.78)}
+.ch-close{font:600 17px var(--f-body);min-height:44px;padding:10px 22px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;align-self:flex-start}
+.md-wrap{display:flex;flex-wrap:wrap}
+.md-art{flex:1 1 340px;background:var(--plate);display:flex;align-items:center;justify-content:center;padding:32px}
+.md-moon{width:min(100%,420px);cursor:default}
+.md-info{flex:1 1 360px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.md-info h2{margin:0;font:var(--w-head,700) 40px/1.05 var(--f-head)}
+.md-note,.md-credit{margin:0;color:var(--soft);font-size:15px}
+.md-credit a{color:var(--ink)}
+.md-next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.md-next div{border:1px solid var(--line);padding:12px}
+.md-next b{display:block;font:var(--w-head,700) 20px/1.25 var(--f-head)}
+.md-next span{font-size:14px;color:var(--soft)}
+.md-info dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:1px solid var(--line)}
+.md-info dt,.md-info dd{margin:0;padding:8px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.md-info dt{color:var(--soft)}
+.md-rel h3{margin:0 0 6px;font:600 15px var(--f-body);color:var(--accent)}
+.md-rel ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.md-rel a{font:var(--w-head,700) 19px/1.3 var(--f-head)}
+.sd-wrap{padding:24px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.sd-wrap img{width:min(100%,340px);border:1px solid var(--line)}
+.sd-wrap p{margin:0;color:var(--soft);font-size:15px}
+.zoom-dlg{padding:20px}
+.zoom-dlg figure{margin:0 0 14px}
+.zoom-dlg .art{aspect-ratio:auto!important;height:70vh}
+
+/* מסר יומי: חשיפה טיפוגרפית */
+#msgText .w{display:inline-block;margin-inline-end:.26em;opacity:0;transform:translateY(.35em);filter:blur(4px);animation:chReveal .9s forwards}
+@keyframes chReveal{to{opacity:1;transform:none;filter:none}}
+
+/* פס התקדמות קריאה */
+#readProg{position:fixed;top:0;inset-inline:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:right;z-index:50}
+
+/* משבצת יצירה (התמונה תוזן ממקור בעל רישיון) */
+.art{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:15px;line-height:1.4}
+.fnref{all:unset;cursor:pointer;font-size:.7em;vertical-align:super;color:var(--accent);font-weight:700;padding:0 2px}
+.fnref:focus-visible{outline:2px solid var(--accent)}
+.fnpop{display:block;margin:8px 0;padding:10px 14px;border-inline-start:2px solid var(--accent);font-size:15px;color:var(--soft)}
+.mode-switch{display:inline-flex;border:1px solid var(--line)}
+.mode-switch button{all:unset;cursor:pointer;font:500 14px var(--f-body);padding:0 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--ink)}
+.mode-switch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mode-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}

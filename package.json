@@ -1,0 +1,10 @@
+{
+  "name": "chegaza-site",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev public --kv CHEGAZA --binding ADMIN_PASSWORD=local-test-password"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
