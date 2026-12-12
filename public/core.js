@@ -304,7 +304,7 @@ ChAstro.sun = function (date, lat, lon) {
       s.textContent = w + ' '; box.append(s);
     });
     $$('[data-msg-after]').forEach(el => el.hidden = false);
-    const btn = $('#msgBtn'); if (btn) { btn.textContent = 'המסר שלך להיום'; btn.disabled = true; }
+    const btn = $('#msgBtn'); if (btn) { btn.textContent = 'המסר היומי שלך'; btn.disabled = true; }
   }
   function initMsg() {
     const saved = store.get('chegza-msg');

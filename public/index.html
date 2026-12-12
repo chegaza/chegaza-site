@@ -146,13 +146,13 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .art.mini.n3 img:first-child{grid-row:span 2}.art.mini.n2{grid-template-rows:1fr}
 .ap .collage.n3 .cg{grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:5/4}.ap .collage.n3 .ci:nth-child(1){grid-row:span 2}.ap .collage.n3 .ci:nth-child(2){grid-column:auto}
 @media(max-width:760px){.ap .collage.n3 .cg{grid-template-rows:200px 200px}.ap .collage.n3 .ci:nth-child(4){grid-column:auto}}
-.strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1.1fr) minmax(0,1fr);gap:clamp(14px,2vw,28px);align-items:start;border-block:3px double var(--line);padding:clamp(22px,3vw,36px) 0;margin:clamp(22px,3vw,36px) 0 0}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,1fr) minmax(0,1fr);gap:clamp(14px,2vw,28px);align-items:center;border:1px solid var(--line);background:var(--plate);padding:clamp(18px,2.4vw,30px);margin:clamp(26px,3.4vw,42px) 0 0}
 .strip .sc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px)}
 .strip .card{margin:0;display:flex;flex-direction:column;gap:6px}
 .strip .card img{width:100%;aspect-ratio:1/2;object-fit:cover;object-position:50% 30%;border:1px solid var(--line);background:var(--plate);cursor:zoom-in;display:block}
 .strip .card figcaption{font:400 11.5px/1.4 var(--f-body);color:var(--soft)}
 .strip .sm{align-self:center}
-.strip .ad{border:1px solid var(--line);outline:1px solid var(--line);outline-offset:5px;padding:clamp(22px,3vw,34px) 18px;gap:14px;background:var(--plate)}
+.strip .ad{border:0;padding:8px;gap:14px;background:transparent}
 .strip .ad h3{font:900 clamp(28px,3vw,38px)/1.05 var(--f-head)}
 .strip .ad #msgBtn{font:600 19px var(--f-head);letter-spacing:.02em;min-height:52px;padding:0 30px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--ink);transition:transform .2s,box-shadow .2s}
 .strip .ad #msgBtn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--accent)}
@@ -181,7 +181,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 
     <section class="strip" aria-label="המסר היומי"><div class="sc" id="stripR"></div><div class="sm" id="stripMid"></div><div class="sc" id="stripL"></div></section>
     <div id="pages"></div>
-    <div class="ad" id="adBox"><span class="kick">טקס יומי קטן</span><h3>המסר היומי</h3><div id="msgText" aria-live="polite"></div><button type="button" id="msgBtn">המסר שלך להיום</button><button type="button" id="msgExport" data-msg-after hidden>שמירה כסטורי</button></div>
+    <div class="ad" id="adBox"><div id="msgText" aria-live="polite"></div><button type="button" id="msgBtn">המסר היומי שלך</button><button type="button" id="msgExport" data-msg-after hidden>שמירה כסטורי</button></div>
   </main>
   <footer><span>צ׳גזה · Chegaza · מגזין שחי לפי הירח</span><span data-moon="src"></span></footer>
 </div>
