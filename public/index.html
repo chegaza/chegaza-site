@@ -127,6 +127,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .ap .bd{font:400 20px/1.85 var(--f-head)}.ap .bd p{margin:0 0 1.1em}
 .ap .bd h2{font:900 30px/1.15 var(--f-head);margin:1.6em 0 .5em}
 .ap figure{margin:1.8em 0}.ap figure.tall{max-width:360px;margin-inline:auto}
+.ap .bd a,.ap figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ap ul.src{font:400 15px/1.6 var(--f-body);padding-inline-start:1.2em;margin:0 0 1.2em}.ap ul.src li{margin-bottom:.45em}.ap .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2em}.ap .tags span{font:500 13px var(--f-body);border:1px solid var(--line,#c9bfae);padding:3px 10px;border-radius:99px}
 .ap figcaption{font:400 14px/1.45 var(--f-body);color:var(--soft);margin-top:8px}
 .ap .pull{font:700 clamp(26px,3.4vw,34px)/1.25 var(--f-head);color:var(--accent);border-block:3px double var(--line);padding:20px 0;margin:1.6em 0;text-align:center}
 @media(max-width:760px){.ap{text-align:right}.ap .bd{font-size:19px}}
@@ -248,6 +249,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const COL = /^\[\[\s*קולאז׳?\s*:\s*([\s\S]+)\]\]$/;
   const IMG = /^\[\[\s*תמונה\s*:\s*(\S+)\s*(?:\|\s*([^\]]*))?\]\]$/;
   const collageHtml = (items, credit) => `<figure class="collage n${items.length}"><div class="cg">${items.map(x => `<figure class="ci"><img src="${esc(x.u)}" alt="${esc(x.l || '')}" loading="lazy">${x.l ? `<span>${esc(x.l)}</span>` : ''}</figure>`).join('')}</div>${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`;
+  const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, x, u) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`);
+  const capHtml = (c, link) => c || link ? `<figcaption>${c ? esc(c) : ''}${link ? `${c ? ' · ' : ''}<a href="${esc(link)}" target="_blank" rel="noopener">למקור</a>` : ''}</figcaption>` : '';
   function bodyHtml(a) {
     const lines = String(a.body || '').replace(/\r/g, '').split('\n');
     const blocks = []; let cur = [];
@@ -258,13 +261,15 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     for (const b of blocks.filter(Boolean)) {
       const m = b.match(IMG);
       if (m) { const url = m[1]; if (!/^(https:\/\/|\/)/.test(url)) continue;
-        out.push(`<figure${/column|tall/i.test(url) ? ' class="tall"' : ''}><img src="${esc(url)}" alt="${esc(m[2] || '')}" loading="lazy">${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ''}</figure>`); continue; }
+        out.push(`<figure${/column|tall/i.test(url) ? ' class="tall"' : ''}><img src="${esc(url)}" alt="${esc(m[2] || '')}" loading="lazy">${m[2] ? `<figcaption>${inl(m[2])}</figcaption>` : ''}</figure>`); continue; }
       const cm = b.match(COL);
       if (cm) { const parts = cm[1].split(';;').map(x => x.trim()).filter(Boolean); let credit = '';
         const items = parts.filter(x => { if (x.startsWith('קרדיט:')) { credit = x.slice(6).trim(); return false; } return true; }).map(x => { const [u, l] = x.split('|').map(y => (y || '').trim()); return { u, l }; }).filter(x => /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
         out.push(collageHtml(items, credit)); continue; }
       if (b.startsWith('## ')) { out.push(`<h2>${esc(b.slice(3))}</h2>`); continue; }
-      out.push(`<p>${esc(b).replace(/\n/g, '<br>')}</p>`); n++;
+      const ls = b.split('\n');
+      if (ls.every(x => /^- /.test(x))) { out.push(`<ul class="src">${ls.map(x => `<li>${inl(x.slice(2))}</li>`).join('')}</ul>`); continue; }
+      out.push(`<p>${inl(b).replace(/\n/g, '<br>')}</p>`); n++;
       if (n === 2 && a.quote) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
     }
     return out.join('');
@@ -279,8 +284,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">${esc(a.type)} · ${esc(a.category)}</span>
       <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}
-      ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${c ? `<figcaption>${esc(c)}</figcaption>` : ''}</figure>` : ''}
-      <div class="bd">${bodyHtml(a)}</div>`;
+      ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
+      <div class="bd">${bodyHtml(a)}</div>${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
+    const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
   }
   function draw() {
     const qid = new URLSearchParams(location.search).get('a');

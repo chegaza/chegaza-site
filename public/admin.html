@@ -180,6 +180,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       <div class="grid2"><div class="f"><label for="eC">קטגוריה</label><select id="eC">${opt(ChContent.CATEGORIES, a.category)}</select></div>
         <div class="f"><label for="eY">סוג כתבה</label><select id="eY">${opt(ChContent.TYPES, a.type)}</select></div></div>
       <div class="f"><label for="eD">תקציר</label><textarea id="eD" style="min-height:80px">${esc(a.deck)}</textarea><small>מופיע בעמוד הראשון ובעמודי הירח.</small></div>
+      <div class="f"><label for="eG">תגיות</label><input type="text" id="eG" value="${esc(a.tags || '')}"><small>מופרדות בפסיקים.</small></div>
+      <div class="f"><label for="eM">תיאור SEO</label><textarea id="eM" style="min-height:60px">${esc(a.seo || '')}</textarea><small>עד כ־155 תווים. מופיע בגוגל ובשיתופים.</small></div>
       <div class="f"><label for="eQ">ציטוט מודגש</label><input type="text" id="eQ" value="${esc(a.quote)}"><small>אם זו כתבת השער, הציטוט מופיע בעמוד הראשון.</small></div>
       <div class="f"><label for="eB">גוף הכתבה</label><textarea id="eB" style="min-height:320px">${esc(a.body)}</textarea>
         <small>פסקאות מפרידים בשורה ריקה. כותרת ביניים: שורה שמתחילה ב־## . הציטוט המודגש נכנס אוטומטית אחרי הפסקה השנייה.</small>
@@ -194,7 +196,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
           <div class="f"><label for="aY">שנה</label><input type="text" id="aY" value="${esc(a.art.year)}"></div>
           <div class="f"><label for="aS">מקור</label><input type="text" id="aS" value="${esc(a.art.source)}" placeholder="למשל The Met Open Access"></div></div>
         <div class="f"><label for="aP">מיקוד התמונה בעמוד הראשי</label><select id="aP">${[['top','למעלה (פנים בחלק העליון)'],['center','מרכז'],['bottom','למטה']].map(([v,t]) => `<option value="${v}"${(a.art.pos || 'top') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><small>קובע איזה חלק של התמונה נשאר גלוי כשהיא נחתכת.</small></div>
-        <div class="f"><label for="aL">רישיון</label><input type="text" id="aL" value="${esc(a.art.license)}" placeholder="למשל CC BY 4.0 (רק כשנדרש)"></div>
+        <div class="f"><label for="aL">רישיון</label><input type="text" id="aL" value="${esc(a.art.license)}" placeholder="למשל Public Domain או CC BY 4.0"></div>
+        <div class="f"><label for="aK">קישור ישיר למקור התמונה</label><input type="text" id="aK" dir="ltr" value="${esc(a.art.link || '')}" placeholder="https://…"></div>
       </fieldset>
       <fieldset><legend>פרסום</legend>
         <div class="grid2"><div class="f"><label for="eW">תאריך ושעת פרסום</label><input type="datetime-local" id="eW" value="${toLocal(a.date)}"><small>תאריך עתידי = הכתבה מתוזמנת ותעלה מעצמה.</small></div>
@@ -225,7 +228,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     $('#rmImg')?.addEventListener('click', () => { a.art.img = ''; $('#pv').textContent = 'אין תמונה'; });
     $('#saveA').addEventListener('click', () => {
       a.title = $('#eT').value.trim(); a.category = $('#eC').value; a.type = $('#eY').value; a.deck = $('#eD').value.trim(); a.quote = $('#eQ').value.trim(); a.body = $('#eB').value;
-      a.art.artist = $('#aA').value.trim(); a.art.work = $('#aW').value.trim(); a.art.year = $('#aY').value.trim(); a.art.source = $('#aS').value.trim(); a.art.license = $('#aL').value.trim(); a.art.pos = $('#aP').value;
+      a.art.artist = $('#aA').value.trim(); a.art.work = $('#aW').value.trim(); a.art.year = $('#aY').value.trim(); a.art.source = $('#aS').value.trim(); a.art.license = $('#aL').value.trim(); a.art.pos = $('#aP').value; a.art.link = $('#aK').value.trim(); a.tags = $('#eG').value.trim(); a.seo = $('#eM').value.trim();
       if ($('#eW').value) a.date = new Date($('#eW').value).toISOString();
       a.status = $('#eP').checked ? 'published' : 'draft';
       if ($('#eS').checked) D.articles.forEach(x => x.cover = x === a); else a.cover = false;
