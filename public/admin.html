@@ -92,6 +92,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
   <button role="tab" aria-selected="true" data-tab="articles">כתבות</button>
   <button role="tab" aria-selected="false" data-tab="messages">מסר יומי</button>
   <button role="tab" aria-selected="false" data-tab="issue">הגיליון</button>
+  <button role="tab" aria-selected="false" data-tab="subs">עדויות מגולשים <span id="subCount"></span></button>
 </nav>
 
 <section data-panel="articles" class="wrap">
@@ -118,6 +119,12 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     <div class="f"><label for="isT">נושא החודש</label><input type="text" id="isT"></div>
   </div>
   <div class="bar"><button type="button" class="btn pri" id="saveIssue">שמירה</button><span class="toast" id="isToast" aria-live="polite"></span></div>
+</section>
+
+<section data-panel="subs" class="single" hidden>
+  <h2 style="font:900 30px var(--f-head);margin:0 0 10px">עדויות מגולשים</h2>
+  <p class="note">עדויות שנשלחו בטופס "ספרו לנו". שום עדות לא מתפרסמת מעצמה. "יצירת טיוטת רשומה" פותחת רשומת ארכיון בטיוטה, ואת עורכת אותה לפני פרסום. חלק שסומן כאסור לפרסום לא מועתק לטיוטה.</p>
+  <div id="subs"><p class="empty">טוען…</p></div>
 </section>
 
 <script>window.CHEGZA_API = '/api';</script>
@@ -276,6 +283,40 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     curId = null; renderRows(); renderMsgs(); $('#editor').innerHTML = '<p class="empty">חזרנו לתוכן הדוגמה.</p>';
   });
 
+
+  let SUBS = [];
+  const PUB = { full: 'עם השם המלא', first: 'עם השם הפרטי בלבד', anon: 'בעילום שם' };
+  const SUBF = [['orig', 'שם בשפת המקור'], ['how', 'מה עושים'], ['words', 'מילים, לחש או תפילה'], ['lang', 'שפת המילים'], ['purpose', 'למה עושים, לפי המשפחה'], ['materials', 'חומרים וחפצים'], ['when', 'זמנים ותנאים'], ['community', 'קהילה'], ['country', 'ארץ המוצא'], ['learned', 'ממי למדו'], ['practices', 'מקיימים בעצמם'], ['witness', 'שם'], ['contact', 'יצירת קשר (לא לפרסום)'], ['secret', 'אסור לפרסום']];
+  async function loadSubs() {
+    try { const r = await fetch('/api/testimonies', { credentials: 'include' }); if (!r.ok) throw 0; SUBS = (await r.json()).items || []; }
+    catch (e) { $('#subs').innerHTML = '<p class="empty">לא הצלחתי לטעון את העדויות.</p>'; return; }
+    $('#subCount').textContent = SUBS.length ? `(${SUBS.length})` : '';
+    $('#subs').innerHTML = SUBS.length ? SUBS.map(t => `<article class="sub" data-id="${esc(t.id)}" style="border-top:2px solid var(--line);padding:16px 0 20px">
+      <p class="note" style="margin:0">התקבלה ${new Date(t.receivedAt).toLocaleString('he-IL')} · פרסום ${esc(PUB[t.publishAs] || PUB.anon)}</p>
+      <h3 style="font:900 24px var(--f-head);margin:6px 0 10px">${esc(t.name)}</h3>
+      ${SUBF.filter(([k]) => t[k]).map(([k, l]) => `<p style="margin:0 0 8px;white-space:pre-wrap${k === 'secret' ? ';color:var(--accent)' : ''}"><b>${l}:</b> ${esc(t[k])}</p>`).join('')}
+      <div class="bar"><button type="button" class="btn pri" data-act="draft">יצירת טיוטת רשומה</button><button type="button" class="btn red" data-act="del">מחיקה</button><span class="toast" aria-live="polite"></span></div></article>`).join('') : '<p class="empty">עוד לא התקבלו עדויות.</p>';
+  }
+  function witnessName(t) { const n = (t.witness || '').trim(); if (t.publishAs === 'full' && n) return n; if (t.publishAs === 'first' && n) return n.split(/\s+/)[0]; return 'בעילום שם'; }
+  $('#subs').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const card = b.closest('.sub'), t = SUBS.find(x => x.id === card.dataset.id), toast = card.querySelector('.toast');
+    if (b.dataset.act === 'del') {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'למחוק לצמיתות?'; return; }
+      const r = await fetch('/api/testimonies?id=' + encodeURIComponent(t.id), { method: 'DELETE', credentials: 'include' });
+      if (r.ok) loadSubs(); else toast.textContent = 'המחיקה לא הצליחה.';
+      return;
+    }
+    const nos = D.articles.filter(a => a.record).map(a => +a.record.no || 0), no = Math.max(0, ...nos) + 1;
+    const sec = (h, v, empty) => `## ${h}\n\n${v || empty}`;
+    const body = [sec('אופן הביצוע', t.how, '[להשלמה]'), sec('מילים שנאמרות', t.words ? t.words + (t.lang ? `\n\n(שפה: ${t.lang})` : '') : '', '[להשלמה: האם נאמרות מילים]'), '## מקורות\n\n- עדות שנמסרה לצ׳גזה, ' + witnessName(t) + ', ' + new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }) + '.'].join('\n\n');
+    const a = { id: 'r' + String(no).padStart(3, '0') + '_' + Date.now().toString(36), title: t.name, category: 'פולקלור ומסורות', type: 'רשומת ארכיון', deck: '', quote: '', body,
+      date: new Date().toISOString(), status: 'draft', cover: false, tags: '', seo: '', art: { img: '', artist: '', work: '', year: '', source: '', license: '' }, fromTestimony: t.id,
+      record: { no, cls: 'עדות אישית ומסורת שבעל פה', orig: t.orig || 'להשלמה', purpose: t.purpose || 'להשלמה', community: t.community || 'להשלמה', originTestimony: t.country || 'להשלמה', originHistoric: 'לא ידוע', period: 'להשלמה', materials: t.materials || 'להשלמה', when: t.when || 'להשלמה', learned: t.learned || 'להשלמה', practices: t.practices || 'להשלמה', witness: witnessName(t), collected: new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }) } };
+    D.articles.push(a);
+    try { await ChContent.saveRemote(D); toast.textContent = `נוצרה טיוטה: רשומה ${String(no).padStart(3, '0')}. היא ברשימת הכתבות.`; renderRows(); }
+    catch (err) { D.articles.pop(); toast.textContent = 'השמירה לא הצליחה.'; }
+  });
   function fillIssue() { $('#isN').value = D.issue.number; $('#isS').value = D.issue.season; $('#isT').value = D.issue.theme; }
   async function boot() {
     if (!ChContent.API) { $('#resetBtn').hidden = false; renderRows(); renderMsgs(); return; }
@@ -284,7 +325,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       const s = await ChContent.session();
       if (!s.configured) { openGate('האתר עוד לא הוגדר: חסרים סיסמת עריכה או אחסון בלוח הבקרה של Cloudflare.'); return; }
       if (!s.authed) { openGate(); return; }
-      D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs();
+      D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs();
     } catch (e) { openGate('אין חיבור לשרת כרגע.'); }
   }
   $('#pwEye').addEventListener('click', () => { const i = $('#pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pwEye').setAttribute('aria-pressed', show); $('#pwEye').setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'); i.focus(); });
@@ -292,7 +333,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     e.preventDefault(); $('#gateMsg').textContent = '';
     const ok = await ChContent.login($('#pw').value); $('#pw').value = ''; $('#pw').type = 'password'; $('#pwEye').setAttribute('aria-pressed', false);
     if (!ok) { $('#gateMsg').textContent = 'הסיסמה לא נכונה.'; return; }
-    $('#gate').hidden = true; D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs();
+    $('#gate').hidden = true; D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs();
   });
   $('#logoutBtn').addEventListener('click', async () => { await ChContent.logout(); location.reload(); });
   boot();

@@ -131,6 +131,14 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .rcls{display:inline-block;font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px;margin-inline-start:10px;vertical-align:middle}
 .ap table.rec{width:100%;border-collapse:collapse;font:400 15px/1.5 var(--f-body);margin:22px 0 30px;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
 .ap table.rec th{text-align:right;font-weight:500;color:var(--soft);width:38%;padding:9px 0 9px 14px;vertical-align:top}.ap table.rec td{padding:9px 0}.ap table.rec tr+tr{border-top:1px solid var(--hair)}.ap table.rec td.unk{color:var(--soft);font-style:italic}
+.sharelink{margin-inline-start:auto;font:600 15px var(--f-body);color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent)}
+.sharebox{font:400 16px/1.6 var(--f-body);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:14px 0;margin-top:28px}.sharebox a{color:var(--accent)}
+.sform{max-width:680px;margin-top:20px}.sform h2{font:900 26px var(--f-head);margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sf{display:flex;flex-direction:column;gap:5px;margin-bottom:18px}.sf label,.sf .lab{font:600 16px var(--f-body)}.sf small{font:400 14px/1.4 var(--f-body);color:var(--soft)}.req{font-weight:400;color:var(--soft);font-size:13px}
+.sf input[type=text],.sf textarea,.sf select{font:400 17px/1.5 var(--f-body);background:var(--field);color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:0}.sf textarea{min-height:110px;resize:vertical}
+.opt{display:flex;gap:10px;align-items:flex-start;font:400 16px/1.5 var(--f-body);padding:4px 0}.opt input{margin-top:5px;accent-color:var(--accent)}.consent{margin:18px 0 8px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.snote{font:400 14px/1.5 var(--f-body);color:var(--soft)}
+.sbtn{font:700 17px var(--f-body);background:var(--ink);color:var(--bg);border:0;padding:13px 26px;cursor:pointer;margin-top:8px}.sbtn:disabled{opacity:.6}.smsg{font:500 15px var(--f-body);color:var(--accent);min-height:1.4em}
 .pg-sub{font:400 15px/1.5 var(--f-body);color:var(--soft);margin:6px 0 0}
 .arows{display:flex;flex-direction:column}.arow{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}.arow:hover b{text-decoration:underline}
 .ano{font:900 30px/1 var(--f-head);color:var(--hair);min-width:64px}.at{flex:1;display:flex;flex-direction:column}.at b{font:700 21px/1.25 var(--f-head)}.at small{font:400 14px var(--f-body);color:var(--soft);margin-top:3px}
@@ -296,12 +304,69 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">ארכיון הכשפים והטקסים · רשומה ${recNo(R)}</span>${R.cls ? `<span class="rcls">${esc(R.cls)}</span>` : ''}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
       <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}${R ? recHtml(R) : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
-      <div class="bd">${bodyHtml(a)}</div>${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
+      <div class="bd">${bodyHtml(a)}</div>${R ? '<p class="sharebox">מכירים את המנהג הזה בגרסה אחרת, או טקס אחר מהבית? <a href="/?share">ספרו לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
+  }
+  function drawShare() {
+    document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
+    ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
+    let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
+    document.title = 'שתפו טקס · צ׳גזה';
+    const f = (id, label, help = '', big = false, req = false) => `<div class="sf"><label for="s_${id}">${label}${req ? ' <span class="req">(חובה)</span>' : ''}</label>${help ? `<small>${help}</small>` : ''}${big ? `<textarea id="s_${id}"${req ? ' required' : ''}></textarea>` : `<input type="text" id="s_${id}"${req ? ' required' : ''}>`}</div>`;
+    host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">ארכיון הכשפים והטקסים</span>
+      <h1>יש טקס במשפחה שלכם?</h1>
+      <p class="deck">מים אחרי היוצאים לדרך, לחש של סבתא, עשן שמגרש עין רעה. צ׳גזה אוספת טקסים, כשפים ומנהגים כדי שלא ייעלמו. ספרו לנו מה אתם מכירים, ואנחנו נתעד את זה בכבוד ובדיוק.</p>
+      <form id="shareForm" class="sform" novalidate>
+        <h2>הטקס</h2>
+        ${f('name', 'איך קוראים לטקס או למנהג?', 'במילים שלכם.', false, true)}
+        ${f('orig', 'יש לו שם בשפת המקור?', 'למשל בערבית יהודית, בלדינו, ביידיש. אפשר בכתב עברי.')}
+        ${f('how', 'מה עושים, ואיך?', 'תארו בדיוק, צעד אחרי צעד, כמו שראיתם או למדתם.', true, true)}
+        ${f('words', 'נאמרות מילים, לחש או תפילה?', 'אם כן, כתבו אותם בנוסח המקורי, כמה שאפשר.', true)}
+        ${f('lang', 'באיזו שפה נאמרות המילים?')}
+        ${f('purpose', 'למה עושים את זה? מה אומרים במשפחה?', 'רק מה שאומרים אצלכם. אין צורך לחפש הסבר.', true)}
+        ${f('materials', 'אילו חומרים וחפצים משתמשים?')}
+        ${f('when', 'מתי עושים את זה? יש זמנים, מועדים או תנאים?')}
+        <h2>מאיפה זה מגיע</h2>
+        ${f('community', 'מאיזו קהילה או מסורת משפחתית?')}
+        ${f('country', 'מה ארץ המוצא של המשפחה?')}
+        ${f('learned', 'ממי למדתם את הטקס?')}
+        <div class="sf"><label for="s_practices">אתם מקיימים אותו בעצמכם?</label><select id="s_practices"><option value="">בחרו</option><option>כן</option><option>לפעמים</option><option>לא, רק ראיתי</option></select></div>
+        ${f('secret', 'יש חלק שאסור לפרסם?', 'ידע שנמסר לכם בסוד או שאינו מיועד לכולם. נשמור אותו ולא נפרסם אותו.', true)}
+        <h2>עליכם</h2>
+        ${f('witness', 'השם שלכם')}
+        <div class="sf"><span class="lab">איך לפרסם את העדות?</span>
+          <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
+          <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
+          <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
+        ${f('contact', 'דרך ליצירת קשר', 'מייל או טלפון, אם אפשר לחזור אליכם עם שאלות. לא יפורסם.')}
+        <input type="text" id="s_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="opt consent"><input type="checkbox" id="s_consent"> אני מסכים/ה שצ׳גזה תשמור את העדות, תערוך אותה ותפרסם אותה במגזין לפי הבחירה שלמעלה. חלק שסומן כאסור לפרסום לא יפורסם.</label>
+        <p class="snote">כל עדות נקראת ונערכת לפני פרסום, ושום דבר לא עולה לאתר בלי בדיקה. אפשר לבקש בכל שלב להסיר עדות.</p>
+        <button type="submit" class="sbtn">שליחת העדות</button><p id="sMsg" class="smsg" aria-live="polite"></p>
+      </form>`;
+    const form = document.getElementById('shareForm'), msg = document.getElementById('sMsg');
+    form.addEventListener('input', () => { msg.textContent = ''; });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const v = k => document.getElementById('s_' + k).value.trim();
+      if (!v('name')) { msg.textContent = 'כתבו איך קוראים לטקס.'; document.getElementById('s_name').focus(); return; }
+      if (!v('how')) { msg.textContent = 'תארו מה עושים בטקס.'; document.getElementById('s_how').focus(); return; }
+      if (!document.getElementById('s_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
+      const data = { consent: true, publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', practices: document.getElementById('s_practices').value, website: v('website') };
+      ['name', 'orig', 'how', 'words', 'lang', 'purpose', 'materials', 'when', 'community', 'country', 'learned', 'secret', 'witness', 'contact'].forEach(k => data[k] = v(k));
+      const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
+      try {
+        const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+        if (r.ok) { form.innerHTML = '<h2>תודה. העדות הגיעה.</h2><p class="deck">נקרא אותה בעיון. אם השארתם דרך ליצירת קשר, ייתכן שנחזור אליכם עם שאלות לפני הפרסום.</p><a class="back" href="/">→ חזרה לעמוד הראשון</a>'; return; }
+        msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. נסו שוב מחר.' : 'השליחה לא הצליחה. נסו שוב בעוד רגע.';
+      } catch (err) { msg.textContent = 'אין חיבור כרגע. נסו שוב בעוד רגע.'; }
+      btn.disabled = false;
+    });
   }
   function draw() {
     const qid = new URLSearchParams(location.search).get('a');
     if (qid) { drawArticle(ChContent.load(), qid); return; }
+    if (new URLSearchParams(location.search).has('share')) { drawShare(); return; }
     const D = ChContent.load(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
     let fullAge = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) fullAge -= SYN;
     const kAt = a => ChAstro.illumination(new Date(ph.prevNew.getTime() + a * 86400000)) / 100;
@@ -342,7 +407,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="rest">${side.map(sideCard).join('')}</div></div>
       ${grid.length ? `<div class="mgrid">${grid.map(gridCard).join('')}</div>` : ''}
       ${soon.length ? `<div class="soonrow"><span class="kick">בקרוב</span>${soon.map(a => `<span class="soon-t">${esc(a.title)}</span>`).join('')}</div>` : ''}</section>
-      ${recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>ארכיון הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p></div></div>
+      ${recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>ארכיון הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p></div><a class="sharelink" href="/?share">יש טקס במשפחה שלכם? ספרו לנו ←</a></div>
       <div class="arows">${recs.map(a => `<a class="arow" href="${link(a)}"><span class="ano">${recNo(a.record)}</span><span class="at"><b>${esc(a.title)}</b><small>${esc(a.record.community || '')}</small></span>${a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`).join('')}</div></section>` : ''}`;
     document.querySelector('[data-ad-slot]')?.remove();
   }
