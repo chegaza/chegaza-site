@@ -213,7 +213,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">${esc(a.type)} · ${esc(a.category)}</span>
       <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}
-      ${a.art && a.art.img ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${c ? `<figcaption>${esc(c)}</figcaption>` : ''}</figure>` : ''}
+      ${a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${c ? `<figcaption>${esc(c)}</figcaption>` : ''}</figure>` : ''}
       <div class="bd">${bodyHtml(a)}</div>`;
   }
   function draw() {
