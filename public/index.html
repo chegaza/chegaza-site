@@ -25,17 +25,19 @@ body{font-size:18px;line-height:1.6}
 .acc button[aria-pressed=true] i{outline-width:3px}
 .acc button:focus-visible{outline:2px solid var(--accent)}
 /* כותרת העיתון */
-.plate{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;border-top:5px solid var(--line);padding-top:14px}
-.ear{padding:10px 0;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;max-width:280px}
-.ear.l{justify-self:end;text-align:left;flex-direction:row-reverse}
-.ear .js-moon{width:58px;background:var(--plate)}
-.ear b{font:700 17px var(--f-head);display:block}
+.plate{display:flex;flex-direction:column;align-items:center;gap:6px;border-top:5px solid var(--line);padding-top:14px}
+.ear{padding:4px 0 16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;line-height:1.35;text-align:center}
+.ear>span{display:flex;flex-direction:column;align-items:center}
+.ear [data-moon="pct"],.ear [data-moon="dir"]{color:var(--soft);font-size:13px}.ear br{display:none}
+.ear.l{display:none}
+.ear .js-moon{width:64px;background:var(--plate)}
+.ear b{font:700 19px var(--f-head);display:block}
 .plate h1{margin:0;font:900 clamp(80px,14vw,200px)/.85 var(--f-head);text-align:center;letter-spacing:-.01em}
 .plate h1 a{text-decoration:none}
 .mast{display:flex;flex-direction:column;align-items:center}
-.tagline{text-align:center;font:500 clamp(16px,1.7vw,19px) var(--f-head);letter-spacing:.03em;color:var(--accent);margin:8px 0 10px}
+.tagline{text-align:center;font:500 clamp(16px,1.7vw,19px) var(--f-head);letter-spacing:.03em;color:var(--accent);margin:10px 0 14px}
 .tagline .en{font:italic 600 1.18em/1 "Cormorant Garamond",serif;letter-spacing:.03em}
-.ear .today{display:block;font:600 14px var(--f-body);color:var(--soft)}
+.ear .today{display:block;font:600 12px var(--f-body);letter-spacing:.08em;color:var(--soft);margin-bottom:1px}
 .dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;border-block:3px double var(--line);padding:7px 0;font:600 15px var(--f-body)}
 .dateline nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .dl-sun{color:var(--soft);font-weight:600}
