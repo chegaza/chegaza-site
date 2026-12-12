@@ -167,8 +167,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     return `<svg viewBox="-54 -54 108 108" aria-hidden="true"><circle r="50" class="m-dark"/><path class="m-lit" transform="scale(${waxing ? 1 : -1},1)" d="M0,-50 A50,50 0 0 1 0,50 A${rx.toFixed(1)},50 0 0 ${sw} 0,-50Z"/><circle r="50" class="m-rim"/></svg>`;
   }
   function until(d) { let m = Math.max(0, Math.round((d - Date.now()) / 60000)); const dd = Math.floor(m / 1440); m -= dd * 1440; const h = Math.floor(m / 60); return dd ? `${dd} ימים ו־${h} שעות` : `${h} שעות`; }
+  const POS = { top: '50% 12%', center: '50% 50%', bottom: '50% 88%' };
   const artBox = (a, label) => a.art && a.art.img
-    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}"></div>`
+    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || POS.top}"></div>`
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => '?a=' + encodeURIComponent(a.id);

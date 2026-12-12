@@ -193,6 +193,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
           <div class="f"><label for="aW">שם היצירה</label><input type="text" id="aW" value="${esc(a.art.work)}"></div>
           <div class="f"><label for="aY">שנה</label><input type="text" id="aY" value="${esc(a.art.year)}"></div>
           <div class="f"><label for="aS">מקור</label><input type="text" id="aS" value="${esc(a.art.source)}" placeholder="למשל The Met Open Access"></div></div>
+        <div class="f"><label for="aP">מיקוד התמונה בעמוד הראשי</label><select id="aP">${[['top','למעלה (פנים בחלק העליון)'],['center','מרכז'],['bottom','למטה']].map(([v,t]) => `<option value="${v}"${(a.art.pos || 'top') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><small>קובע איזה חלק של התמונה נשאר גלוי כשהיא נחתכת.</small></div>
         <div class="f"><label for="aL">רישיון</label><input type="text" id="aL" value="${esc(a.art.license)}" placeholder="למשל נחלת הכלל, CC0"></div>
       </fieldset>
       <fieldset><legend>פרסום</legend>
@@ -224,7 +225,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     $('#rmImg')?.addEventListener('click', () => { a.art.img = ''; $('#pv').textContent = 'אין תמונה'; });
     $('#saveA').addEventListener('click', () => {
       a.title = $('#eT').value.trim(); a.category = $('#eC').value; a.type = $('#eY').value; a.deck = $('#eD').value.trim(); a.quote = $('#eQ').value.trim(); a.body = $('#eB').value;
-      a.art.artist = $('#aA').value.trim(); a.art.work = $('#aW').value.trim(); a.art.year = $('#aY').value.trim(); a.art.source = $('#aS').value.trim(); a.art.license = $('#aL').value.trim();
+      a.art.artist = $('#aA').value.trim(); a.art.work = $('#aW').value.trim(); a.art.year = $('#aY').value.trim(); a.art.source = $('#aS').value.trim(); a.art.license = $('#aL').value.trim(); a.art.pos = $('#aP').value;
       if ($('#eW').value) a.date = new Date($('#eW').value).toISOString();
       a.status = $('#eP').checked ? 'published' : 'draft';
       if ($('#eS').checked) D.articles.forEach(x => x.cover = x === a); else a.cover = false;
