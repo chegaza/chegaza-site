@@ -310,7 +310,8 @@ ChAstro.sun = function (date, lat, lon) {
     const saved = store.get('chegza-msg');
     if (saved && saved.day === today()) showMsg(saved.text, false);
     $('#msgBtn')?.addEventListener('click', () => {
-      const text = MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
+      const pool = (window.CHEGZA_MESSAGES && window.CHEGZA_MESSAGES.length) ? window.CHEGZA_MESSAGES : MESSAGES;
+      const text = pool[Math.floor(Math.random() * pool.length)];
       store.set('chegza-msg', { day: today(), text }); showMsg(text, true);
     });
     $('#msgExport')?.addEventListener('click', exportStory);

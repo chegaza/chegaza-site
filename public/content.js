@@ -39,6 +39,7 @@ window.ChContent = (() => {
     if (!r.ok) throw new Error('load ' + r.status);
     const d = await r.json(); if (d.empty) { try { localStorage.removeItem(RKEY); } catch (e) {} return defaults(); }
     try { localStorage.setItem(RKEY, JSON.stringify(d)); } catch (e) {}
+    if (Array.isArray(d.messages) && d.messages.length) window.CHEGZA_MESSAGES = d.messages;
     return d;
   }
   async function saveRemote(d) {
