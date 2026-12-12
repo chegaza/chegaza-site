@@ -317,7 +317,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     host.innerHTML = `<a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a><span class="kick">ארכיון הכשפים והטקסים · השלמה לרשומה ${recNo(R)}</span>
       <h1>${esc(a.title)}</h1>
       <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. אם אתם מכירים את המנהג הזה, עזרו לנו להשלים את מה שחסר.</p>
-      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שזכור לך שהיה, ממה שאתם עצמכם מכירים. מלאו רק את מה שאתם יודעים, והשאירו את השאר ריק. מה שלא ידוע, כתבו "לא ידוע".</p>
+      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שזכור לך שהיה. מלאו רק את מה שאתם יודעים, והשאירו את השאר ריק. מה שלא ידוע, כתבו "לא ידוע".</p>
       <form id="fillForm" class="sform" novalidate><h2>מה חסר ברשומה</h2>
       ${miss.map(([k, l]) => `<div class="sf"><label for="f_${k}">${l}</label><small>כרגע ברשומה: ${esc(R[k] || 'ריק')}</small><input type="text" id="f_${k}" data-k="${k}"></div>`).join('')}
       <div class="sf"><label for="f_how">יש לכם עוד פרטים על אופן הביצוע או על המילים שנאמרות?</label><small>גרסה אחרת של המנהג אצלכם גם חשובה. ציינו מאיזו משפחה או קהילה היא.</small><textarea id="f_how"></textarea></div>
