@@ -59,7 +59,7 @@ window.ChContent = (() => {
   function nightOf(date) { const d = new Date(date), p = ChAstro.phases(d); return Math.floor((d - p.prevNew) / 86400000) + 1; }
   function phaseOf(n) { return n <= 4 ? 'מולד' : n <= 13 ? 'מתמלא' : n <= 17 ? 'מלא' : 'מתמעט'; }
   function state(a, now = Date.now()) { return a.status === 'draft' ? 'draft' : new Date(a.date) > now ? 'scheduled' : 'published'; }
-  function credit(art) { const p = [art.artist, art.work, art.year].filter(Boolean).join(', '); return [p, art.source, art.license].filter(Boolean).join(' · '); }
+  function credit(art) { const p = [art.work, art.artist, art.year].filter(Boolean).join(', '); return [p, art.source, art.license].filter(Boolean).join(' · '); }
   return { KEY, API, fetchRemote, saveRemote, session, login, logout, upload, CATEGORIES, TYPES, emptyArt, defaults, load, save, reset, nightOf, phaseOf, state, credit };
 })();
 // המסרים מהמאגר שלך מוזנים למסר היומי

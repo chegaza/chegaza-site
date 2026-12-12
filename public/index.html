@@ -90,7 +90,7 @@ a.story{text-decoration:none;display:block}a.story:hover h2,a.story:hover h3{col
 .spread{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
 .spread .big{grid-column:span 8;padding-inline-end:clamp(12px,2vw,28px)}
 .spread .big .art{aspect-ratio:16/9}
-.spread .big h3{font-size:clamp(32px,3.4vw,50px);font-weight:900;margin-top:14px}
+.spread .big h3{font-size:clamp(32px,3.4vw,50px);font-weight:900;margin:6px 0 16px}
 .spread .rest{grid-column:span 4;border-inline-start:1px solid var(--line);padding-inline-start:clamp(12px,2vw,28px);display:flex;flex-direction:column;gap:18px}
 .spread .rest a+a{border-top:1px solid var(--hair);padding-top:16px}
 .ad{border:3px double var(--line);padding:18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -264,7 +264,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const POS = { top: '50% 12%', center: '50% 50%', bottom: '50% 88%' };
   const colItems = a => (a.art && Array.isArray(a.art.collage) ? a.art.collage : []).filter(x => x && /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
   const artBox = (a, label) => colItems(a).length ? `<div class="art has mini n${colItems(a).length}">${colItems(a).map(x => `<img src="${esc(x.u)}" alt="${esc(x.l || '')}">`).join('')}</div>` : a.art && a.art.img
-    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || POS.top}"></div>`
+    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || (/^\d+% \d+%$/.test(a.art.pos || '') ? a.art.pos : POS.top)}"></div>`
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => '?a=' + encodeURIComponent(a.id);
@@ -481,7 +481,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const sideCard = a => `<a class="story sidecard" href="${link(a)}">${hasImg(a) ? artBox(a, '') : ''}<div><span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3>${a.deck ? `<p>${esc(a.deck)}</p>` : ''}</div></a>`;
     const gridCard = a => `<a class="story gcard" href="${link(a)}">${hasImg(a) ? artBox(a, '') : ''}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3>${a.deck ? `<p>${esc(a.deck)}</p>` : ''}</a>`;
     document.getElementById('pages').innerHTML = `<section class="page"><div class="pg-h"><div><h2>עוד מהגיליון</h2></div></div>
-      <div class="spread${lead2 ? '' : ' solo'}">${lead2 ? `<a class="story big" href="${link(lead2)}">${artBox(lead2, 'יצירה')}${cr(lead2)}<span class="kick">${esc(lead2.category)}</span><h3>${esc(lead2.title)}</h3>${lead2.deck ? `<p class="bdeck">${esc(lead2.deck)}</p>` : ''}</a>` : ''}
+      <div class="spread${lead2 ? '' : ' solo'}">${lead2 ? `<a class="story big" href="${link(lead2)}"><span class="kick">${esc(lead2.category)}</span><h3>${esc(lead2.title)}</h3>${artBox(lead2, 'יצירה')}${cr(lead2)}${lead2.deck ? `<p class="bdeck">${esc(lead2.deck)}</p>` : ''}</a>` : ''}
       <div class="rest">${side.map(sideCard).join('')}</div></div>
       ${grid.length ? `<div class="mgrid">${grid.map(gridCard).join('')}</div>` : ''}
       ${soon.length ? `<div class="soonrow"><span class="kick">בקרוב</span>${soon.map(a => `<span class="soon-t">${esc(a.title)}</span>`).join('')}</div>` : ''}</section>

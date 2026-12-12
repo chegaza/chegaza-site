@@ -203,7 +203,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
           <div class="f"><label for="aW">שם היצירה</label><input type="text" id="aW" value="${esc(a.art.work)}"></div>
           <div class="f"><label for="aY">שנה</label><input type="text" id="aY" value="${esc(a.art.year)}"></div>
           <div class="f"><label for="aS">מקור</label><input type="text" id="aS" value="${esc(a.art.source)}" placeholder="למשל The Met Open Access"></div></div>
-        <div class="f"><label for="aP">מיקוד התמונה בעמוד הראשי</label><select id="aP">${[['top','למעלה (פנים בחלק העליון)'],['center','מרכז'],['bottom','למטה']].map(([v,t]) => `<option value="${v}"${(a.art.pos || 'top') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><small>קובע איזה חלק של התמונה נשאר גלוי כשהיא נחתכת.</small></div>
+        <div class="f"><label for="aP">מיקוד התמונה בעמוד הראשי</label><select id="aP">${[['top','למעלה (פנים בחלק העליון)'],['center','מרכז'],['bottom','למטה']].concat(/%/.test(a.art.pos || '') ? [[a.art.pos, 'מיקוד מותאם (' + a.art.pos + ')']] : []).map(([v,t]) => `<option value="${v}"${(a.art.pos || 'top') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><small>קובע איזה חלק של התמונה נשאר גלוי כשהיא נחתכת.</small></div>
         <div class="f"><label for="aL">רישיון</label><input type="text" id="aL" value="${esc(a.art.license)}" placeholder="למשל Public Domain או CC BY 4.0"></div>
         <div class="f"><label for="aK">קישור ישיר למקור התמונה</label><input type="text" id="aK" dir="ltr" value="${esc(a.art.link || '')}" placeholder="https://…"></div>
       </fieldset>
