@@ -169,11 +169,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .st-top{display:flex;flex-direction:column;align-items:center;gap:2px}
 .st-brand{font:900 clamp(26px,4.2vh,40px)/1 "Frank Ruhl Libre",serif}
 .st-kick{font:500 clamp(13px,1.8vh,17px) "Frank Ruhl Libre",serif;color:#C9553F}
-.st-card{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
-.st-card img{max-height:100%;max-width:70%;object-fit:contain;outline:1px solid #EFE6D6;outline-offset:6px;box-shadow:6px 8px 0 rgba(0,0,0,.45)}
+.st-card{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin:0;gap:10px}
+.st-card img{max-height:calc(100% - 30px);min-height:0;max-width:70%;object-fit:contain;outline:1px solid #EFE6D6;outline-offset:6px;box-shadow:6px 8px 0 rgba(0,0,0,.45)}
 .st-name{margin:0;font:900 clamp(24px,3.8vh,36px)/1.1 "Frank Ruhl Libre",serif}
 .st-mean{margin:0;font:400 clamp(14px,2vh,18px)/1.45 "Frank Ruhl Libre",serif;max-width:30ch}
-.st-src{margin:0;font:400 clamp(10px,1.4vh,12px)/1.4 Assistant,sans-serif;color:#B5A892}
+.st-src{margin:4px 0 0;font:500 clamp(12px,1.75vh,15px)/1.35 Assistant,sans-serif;color:#D9CDB8;letter-spacing:.02em}
 .dact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .dbtn{all:unset;cursor:pointer;font:600 15px Assistant,sans-serif;color:#EFE6D6;border:1px solid #EFE6D6;border-radius:999px;padding:9px 18px}
 .dbtn.pri{background:#EFE6D6;color:#16120E}
@@ -305,9 +305,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     document.querySelector('[data-ad-slot]')?.remove();
   }
   const CARDS = [
-    { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Bembo-Visconti-tarot-arcanum-17-star.jpg/500px-Bembo-Visconti-tarot-arcanum-17-star.jpg', t: 'הכוכב', c: 'קלף "הכוכב" מחפיסת הטארוט ויסקונטי־ספורצה. מילאנו, המאה ה־15. אקדמיה קרארה, ברגמו. נחלת הכלל, ויקימדיה קומונס' },
+    { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Bembo-Visconti-tarot-arcanum-17-star.jpg/500px-Bembo-Visconti-tarot-arcanum-17-star.jpg', t: 'הכוכב', c: 'קלף "הכוכב" מחפיסת הטארוט ויסקונטי־ספורצה. מילאנו, המאה ה־15. אקדמיה קרארה, ברגמו. ויקימדיה קומונס' },
     { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Oracle_bone_from_the_Couling-Chalfant_collection.jpg/500px-Oracle_bone_from_the_Couling-Chalfant_collection.jpg', t: 'עצם ניחוש', c: 'עצם ניחוש עם כתובת, סין, שושלת שאנג. אוסף קולינג־צ׳לפנט. CC0, ויקימדיה קומונס' },
-    { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/11_La_Force_-_H._Pussey_Grand_Etteilla_Tarot_Deck.jpg/500px-11_La_Force_-_H._Pussey_Grand_Etteilla_Tarot_Deck.jpg', t: 'הכוח', c: 'קלף "הכוח" מטארוט אטייה הגדול, חפיסה שנוצרה במיוחד לגילוי עתידות. צרפת, בערך 1890, הוצאת ה. פוסה. נחלת הכלל, ויקימדיה קומונס' },
+    { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/11_La_Force_-_H._Pussey_Grand_Etteilla_Tarot_Deck.jpg/500px-11_La_Force_-_H._Pussey_Grand_Etteilla_Tarot_Deck.jpg', t: 'הכוח', c: 'קלף "הכוח" מטארוט אטייה הגדול, חפיסה שנוצרה במיוחד לגילוי עתידות. צרפת, בערך 1890, הוצאת ה. פוסה. ויקימדיה קומונס' },
     { u: 'https://images.metmuseum.org/CRDImages/ao/web-large/DP-31157-001.jpg', t: 'אגרה איפה', c: 'אגרה איפה, כלי ניחוש עם אישה כורעת. יורובה, ניגריה, המאות ה־17–19. מוזיאון המטרופוליטן, CC0' }
   ];
   const cardHtml = x => `<figure class="card"><img src="${esc(x.u)}" alt="${esc(x.t)}" loading="lazy"><figcaption>${esc(x.c)}</figcaption></figure>`;

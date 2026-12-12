@@ -14,9 +14,8 @@
   function render(c) {
     cur = c; const [deck, key, url] = c, [name, mean] = C.meanings[key], [dn, dy] = DECK_SHORT[deck];
     $('#story').innerHTML = `<div class="st-top"><span class="st-brand">צ׳גזה</span><span class="st-kick">הקלף שלך</span></div>
-      <div class="st-card"><img src="${esc(url)}" alt="${esc(name)}" crossorigin="anonymous"></div>
-      <h2 class="st-name">${esc(name)}</h2><p class="st-mean">${esc(mean)}</p>
-      <p class="st-src">${esc(dn)} · ${esc(dy)} · נחלת הכלל</p>`;
+      <figure class="st-card"><img src="${esc(url)}" alt="${esc(name)}" crossorigin="anonymous"><figcaption class="st-src">${esc(dn)} · ${esc(dy)}</figcaption></figure>
+      <h2 class="st-name">${esc(name)}</h2><p class="st-mean">${esc(mean)}</p>`;
     $('#dNote').textContent = '';
   }
   function open() { render(pick()); box.hidden = false; document.documentElement.style.overflow = 'hidden'; $('#dShare').focus(); }
@@ -46,14 +45,14 @@
     x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(48, 48, W - 96, H - 96); x.strokeRect(60, 60, W - 120, H - 120);
     x.fillStyle = ink; x.font = `900 92px "Frank Ruhl Libre", serif`; x.fillText('צ׳גזה', W / 2, 190);
     x.fillStyle = acc; x.font = `500 34px "Frank Ruhl Libre", serif`; x.fillText('הקלף שלך', W / 2, 250);
-    const img = await loadImg(url); const maxW = 600, maxH = 960; const s = Math.min(maxW / img.width, maxH / img.height);
+    const img = await loadImg(url); const maxW = 580, maxH = 900; const s = Math.min(maxW / img.width, maxH / img.height);
     const iw = img.width * s, ih = img.height * s, ix = (W - iw) / 2, iy = 310 + (maxH - ih) / 2;
     x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(ix + 10, iy + 14, iw, ih);
     x.drawImage(img, ix, iy, iw, ih); x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(ix - 12, iy - 12, iw + 24, ih + 24);
-    let y = 310 + maxH + 110;
+    x.fillStyle = soft; x.font = `500 32px Assistant, sans-serif`; x.fillText(`${dn} · ${dy}`, W / 2, iy + ih + 62);
+    let y = 310 + maxH + 150;
     x.fillStyle = ink; x.font = `900 76px "Frank Ruhl Libre", serif`; x.fillText(name, W / 2, y); y += 80;
     x.fillStyle = ink; x.font = `400 40px "Frank Ruhl Libre", serif`; y += wrap(x, mean, W / 2, y, 840, 58, 4) + 30;
-    x.fillStyle = soft; x.font = `400 28px Assistant, sans-serif`; x.fillText(`${dn} · ${dy} · נחלת הכלל`, W / 2, H - 150);
     x.fillStyle = acc; x.font = `600 30px Assistant, sans-serif`; x.fillText('chegaza.pages.dev', W / 2, H - 100);
     return new Promise(r => c.toBlob(r, 'image/png'));
   }

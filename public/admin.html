@@ -184,7 +184,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       <div class="f"><label for="eB">גוף הכתבה</label><textarea id="eB" style="min-height:320px">${esc(a.body)}</textarea>
         <small>פסקאות מפרידים בשורה ריקה. כותרת ביניים: שורה שמתחילה ב־## . הציטוט המודגש נכנס אוטומטית אחרי הפסקה השנייה.</small>
         <div class="f" style="margin-top:6px"><label for="eBI">הוספת תמונה בתוך הכתבה</label><input type="file" id="eBI" accept="image/jpeg,image/png,image/webp">
-        <input type="text" id="eBC" placeholder="כיתוב וקרדיט לתמונה, למשל: כתב יד לנינגרד, 1008, נחלת הכלל"><small>התמונה תיכנס במקום שבו עומד הסמן בגוף הכתבה.</small></div></div>
+        <input type="text" id="eBC" placeholder="כיתוב וקרדיט לתמונה, למשל: כתב יד לנינגרד, 1008, ויקימדיה קומונס"><small>התמונה תיכנס במקום שבו עומד הסמן בגוף הכתבה.</small></div></div>
       <fieldset><legend>יצירת אמנות וקרדיט</legend>
         <div class="imgbox"><div class="pv" id="pv">${a.art.img ? `<img src="${esc(a.art.img)}" alt="">` : 'אין תמונה'}</div>
           <div class="f" style="flex:1 1 220px"><label for="eI">העלאת תמונה</label><input type="file" id="eI" accept="image/jpeg,image/png,image/webp"><input type="text" id="eU" placeholder="או הדביקי כתובת של תמונה (https://…)" value=""><small>רק יצירות אנושיות עם זכויות שימוש מתאימות. התמונה מוקטנת אוטומטית.</small>
@@ -194,7 +194,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
           <div class="f"><label for="aY">שנה</label><input type="text" id="aY" value="${esc(a.art.year)}"></div>
           <div class="f"><label for="aS">מקור</label><input type="text" id="aS" value="${esc(a.art.source)}" placeholder="למשל The Met Open Access"></div></div>
         <div class="f"><label for="aP">מיקוד התמונה בעמוד הראשי</label><select id="aP">${[['top','למעלה (פנים בחלק העליון)'],['center','מרכז'],['bottom','למטה']].map(([v,t]) => `<option value="${v}"${(a.art.pos || 'top') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><small>קובע איזה חלק של התמונה נשאר גלוי כשהיא נחתכת.</small></div>
-        <div class="f"><label for="aL">רישיון</label><input type="text" id="aL" value="${esc(a.art.license)}" placeholder="למשל נחלת הכלל, CC0"></div>
+        <div class="f"><label for="aL">רישיון</label><input type="text" id="aL" value="${esc(a.art.license)}" placeholder="למשל CC BY 4.0 (רק כשנדרש)"></div>
       </fieldset>
       <fieldset><legend>פרסום</legend>
         <div class="grid2"><div class="f"><label for="eW">תאריך ושעת פרסום</label><input type="datetime-local" id="eW" value="${toLocal(a.date)}"><small>תאריך עתידי = הכתבה מתוזמנת ותעלה מעצמה.</small></div>
