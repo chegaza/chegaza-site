@@ -247,7 +247,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => '?a=' + encodeURIComponent(a.id);
   const COL = /^\[\[\s*קולאז׳?\s*:\s*([\s\S]+)\]\]$/;
-  const IMG = /^\[\[\s*תמונה\s*:\s*(\S+)\s*(?:\|\s*([^\]]*))?\]\]$/;
+  const IMG = /^\[\[\s*תמונה\s*:\s*(\S+)\s*(?:\|\s*([\s\S]*?))?\s*\]\]$/;
   const collageHtml = (items, credit) => `<figure class="collage n${items.length}"><div class="cg">${items.map(x => `<figure class="ci"><img src="${esc(x.u)}" alt="${esc(x.l || '')}" loading="lazy">${x.l ? `<span>${esc(x.l)}</span>` : ''}</figure>`).join('')}</div>${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`;
   const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, x, u) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`);
   const capHtml = (c, link) => c || link ? `<figcaption>${c ? esc(c) : ''}${link ? `${c ? ' · ' : ''}<a href="${esc(link)}" target="_blank" rel="noopener">למקור</a>` : ''}</figcaption>` : '';
