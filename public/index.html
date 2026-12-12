@@ -6,7 +6,7 @@
 <title>צ׳גזה · Chegaza – מגזין מיסטיקה, כישוף ומגיה</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='46' fill='%231A1714'/%3E%3Cpath d='M0,-46 A46,46 0 0 1 0,46 A20,46 0 0 0 0,-46Z' fill='%23EFE9DC'/%3E%3C/svg%3E">
 <meta name="description" content="צ׳גזה (Chegaza) – מגזין עצמאי על מאגיה, כישוף, פולקלור, אנתרופולוגיה ותרבות, מסודר לפי מחזור הירח.">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="core.css">
 <style>
 :root{--f-head:'Frank Ruhl Libre',serif;--f-body:'Assistant',sans-serif;--f-rashi:'Noto Rashi Hebrew',serif;--w-head:700;
@@ -26,13 +26,15 @@ body{font-size:18px;line-height:1.6}
 .acc button:focus-visible{outline:2px solid var(--accent)}
 /* כותרת העיתון */
 .plate{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;border-top:5px solid var(--line);padding-top:14px}
-.ear{border:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;max-width:280px}
+.ear{padding:10px 0;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;max-width:280px}
 .ear.l{justify-self:end;text-align:left;flex-direction:row-reverse}
 .ear .js-moon{width:58px;background:var(--plate)}
 .ear b{font:700 17px var(--f-head);display:block}
 .plate h1{margin:0;font:900 clamp(80px,14vw,200px)/.85 var(--f-head);text-align:center;letter-spacing:-.01em}
 .plate h1 a{text-decoration:none}
-.tagline{text-align:center;font-family:var(--f-rashi);color:var(--accent);font-size:clamp(16px,1.8vw,20px);margin:8px 0 10px}
+.tagline{text-align:center;font:500 clamp(16px,1.7vw,19px) var(--f-head);letter-spacing:.03em;color:var(--accent);margin:8px 0 10px}
+.tagline .en{font:italic 600 1.18em/1 "Cormorant Garamond",serif;letter-spacing:.03em}
+.ear .today{font:600 14px var(--f-body);color:var(--soft);margin-inline-end:4px}
 .dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;border-block:3px double var(--line);padding:7px 0;font:600 15px var(--f-body)}
 .dateline nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .dl-sun{color:var(--soft);font-weight:600}
@@ -133,11 +135,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 
   <header>
     <div class="plate">
-      <div class="ear"><button type="button" class="js-moon"></button><span><b data-moon="name">הירח</b><span data-moon="pct"></span><br><span data-moon="dir"></span></span></div>
+      <div class="ear"><button type="button" class="js-moon"></button><span><b><span class="today">היום:</span><span data-moon="name">הירח</span></b><span data-moon="pct"></span><br><span data-moon="dir"></span></span></div>
       <h1><a href="#">צ׳גזה</a></h1>
       <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
     </div>
-    <div class="tagline">מגזין מיסטיקה, כישוף ומגיה · <span lang="en" dir="ltr" style="font-family:var(--f-body);letter-spacing:.04em">Chegaza</span></div>
+    <div class="tagline">מגזין מיסטיקה, כישוף ומגיה · <span class="en" lang="en" dir="ltr">Chegaza</span></div>
     <div class="dateline"><span class="dl-date"><span data-date="greg"></span> · <span data-date="he"></span></span><span class="dl-sun" data-sun></span>
       <nav aria-label="קטגוריות"><a href="#">כישוף</a><a href="#">פולקלור</a><a href="#">נפש</a><a href="#">נשים והיסטוריה</a><a href="#">אמנות</a><a href="#">סמלים</a><a href="#">טקסים</a><a href="#">טורים</a></nav></div>
     <div class="moonrow" aria-label="מחזור הירח הנוכחי"><div class="mr-h"><b>לוח הלילות · לילה <span id="nightNo">—</span></b><span id="cTxt"></span></div><div class="days" id="days"></div></div>
