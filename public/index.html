@@ -126,7 +126,13 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .ap .hero{margin:0 0 30px}.ap .hero img,.ap figure img{width:100%;height:auto;display:block;border:1px solid var(--line)}
 .ap .bd{font:400 20px/1.85 var(--f-head)}.ap .bd p{margin:0 0 1.1em}
 .ap .bd h2{font:900 30px/1.15 var(--f-head);margin:1.6em 0 .5em}
-.ap figure{margin:1.8em 0}.ap figure.tall{max-width:360px;margin-inline:auto}
+.ap figure{margin:1.8em 0}.ap figure.wide{width:min(1100px,94vw);margin-inline:calc(50% - min(550px,47vw))}
+.ap figure.side{float:left;width:44%;margin:.4em 0 1em 1.6em}.ap h2,.ap .box,.ap .pull,.ap figure.wide,.ap .collage{clear:both}
+@media(max-width:760px){.ap figure.side{float:none;width:auto;margin:1.6em 0}}
+.ap .pull cite{display:block;font:400 15px var(--f-body);color:var(--soft);margin-top:10px;font-style:normal}
+.ap .box{border:1px solid var(--line);background:var(--field);padding:18px 22px;margin:2em 0;font:400 17px/1.65 var(--f-body)}.ap .box h3{font:900 20px var(--f-head);margin:0 0 8px;color:var(--accent)}.ap .box p{margin:0 0 .7em}
+.draftbar{background:var(--accent);color:#fff;font:600 14px var(--f-body);padding:8px 14px;margin-bottom:18px}
+.ap figure.tall{max-width:360px;margin-inline:auto}
 .ap .bd a,.ap figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ap ul.src{font:400 15px/1.6 var(--f-body);padding-inline-start:1.2em;margin:0 0 1.2em}.ap ul.src li{margin-bottom:.45em}.ap .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2em}.ap .tags span{font:500 13px var(--f-body);border:1px solid var(--line,#c9bfae);padding:3px 10px;border-radius:99px}
 .rcls{display:inline-block;font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px;margin-inline-start:10px;vertical-align:middle}
 .ap table.rec{width:100%;border-collapse:collapse;font:400 15px/1.5 var(--f-body);margin:22px 0 30px;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
@@ -263,7 +269,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => '?a=' + encodeURIComponent(a.id);
   const COL = /^\[\[\s*קולאז׳?\s*:\s*([\s\S]+)\]\]$/;
-  const IMG = /^\[\[\s*תמונה\s*:\s*(\S+)\s*(?:\|\s*([\s\S]*?))?\s*\]\]$/;
+  const IMG = /^\[\[\s*תמונה(\s+רחבה|\s+צד)?\s*:\s*(\S+)\s*(?:\|\s*([\s\S]*?))?\s*\]\]$/;
+  const QUO = /^\[\[\s*ציטוט\s*:\s*([\s\S]+?)\s*(?:\|\s*([\s\S]*?))?\s*\]\]$/;
+  const BOX = /^\[\[\s*מסגרת\s*:\s*([\s\S]+?)\]\]$/;
   const collageHtml = (items, credit) => `<figure class="collage n${items.length}"><div class="cg">${items.map(x => `<figure class="ci"><img src="${esc(x.u)}" alt="${esc(x.l || '')}" loading="lazy">${x.l ? `<span>${esc(x.l)}</span>` : ''}</figure>`).join('')}</div>${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`;
   const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, x, u) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`);
   const capHtml = (c, link) => c || link ? `<figcaption>${c ? esc(c) : ''}${link ? `${c ? ' · ' : ''}<a href="${esc(link)}" target="_blank" rel="noopener">למקור</a>` : ''}</figcaption>` : '';
@@ -275,13 +283,18 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const lines = String(a.body || '').replace(/\r/g, '').split('\n');
     const blocks = []; let cur = [];
     const flush = () => { if (cur.length) blocks.push(cur.join('\n').trim()); cur = []; };
-    for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || COL.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
+    for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || COL.test(t) || QUO.test(t) || BOX.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
     flush();
     let out = [], n = 0;
     for (const b of blocks.filter(Boolean)) {
       const m = b.match(IMG);
-      if (m) { const url = m[1]; if (!/^(https:\/\/|\/)/.test(url)) continue;
-        out.push(`<figure${/column|tall/i.test(url) ? ' class="tall"' : ''}><img src="${esc(url)}" alt="${esc(m[2] || '')}" loading="lazy">${m[2] ? `<figcaption>${inl(m[2])}</figcaption>` : ''}</figure>`); continue; }
+      if (m) { const url = m[2], kind = (m[1] || '').trim(); if (!/^(https:\/\/|\/)/.test(url)) continue;
+        const cls = kind === 'רחבה' ? 'wide' : kind === 'צד' ? 'side' : /column|tall/i.test(url) ? 'tall' : '';
+        out.push(`<figure${cls ? ` class="${cls}"` : ''}><img src="${esc(url)}" alt="${esc((m[3] || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'))}" loading="lazy">${m[3] ? `<figcaption>${inl(m[3])}</figcaption>` : ''}</figure>`); continue; }
+      const qm = b.match(QUO);
+      if (qm) { out.push(`<blockquote class="pull">״${esc(qm[1])}״${qm[2] ? `<cite>${inl(qm[2])}</cite>` : ''}</blockquote>`); continue; }
+      const bm = b.match(BOX);
+      if (bm) { const [t0, ...rest] = bm[1].split(';;').map(x => x.trim()).filter(Boolean); out.push(`<aside class="box"><h3>${esc(t0)}</h3>${rest.map(x => `<p>${inl(x)}</p>`).join('')}</aside>`); continue; }
       const cm = b.match(COL);
       if (cm) { const parts = cm[1].split(';;').map(x => x.trim()).filter(Boolean); let credit = '';
         const items = parts.filter(x => { if (x.startsWith('קרדיט:')) { credit = x.slice(6).trim(); return false; } return true; }).map(x => { const [u, l] = x.split('|').map(y => (y || '').trim()); return { u, l }; }).filter(x => /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
@@ -290,12 +303,12 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       const ls = b.split('\n');
       if (ls.every(x => /^- /.test(x))) { out.push(`<ul class="src">${ls.map(x => `<li>${inl(x.slice(2))}</li>`).join('')}</ul>`); continue; }
       out.push(`<p>${inl(b).replace(/\n/g, '<br>')}</p>`); n++;
-      if (n === 2 && a.quote) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
+      if (n === 2 && a.quote && !/\[\[\s*ציטוט/.test(a.body || '')) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
     }
     return out.join('');
   }
   function drawArticle(D, id) {
-    const a = D.articles.find(x => x.id === id && ChContent.state(x) === 'published');
+    const a = D.articles.find(x => x.id === id && (ChContent.state(x) === 'published' || x.body)); const isDraft = a && ChContent.state(a) !== 'published';
     document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
     ['front', 'pages', 'adBox'].concat(['stripMid']).forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
@@ -303,7 +316,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     document.title = a.title + ' · צ׳גזה';
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
-    host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">ארכיון הכשפים והטקסים · רשומה ${recNo(R)}</span>${R.cls ? `<span class="rcls">${esc(R.cls)}</span>` : ''}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
+    host.innerHTML = `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">ארכיון הכשפים והטקסים · רשומה ${recNo(R)}</span>${R.cls ? `<span class="rcls">${esc(R.cls)}</span>` : ''}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
       <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}${R ? recHtml(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
       <div class="bd">${bodyHtml(a)}</div>${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
