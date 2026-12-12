@@ -307,6 +307,7 @@ ChAstro.sun = function (date, lat, lon) {
     const btn = $('#msgBtn'); if (btn) { btn.textContent = 'המסר היומי שלך'; btn.disabled = true; }
   }
   function initMsg() {
+    if (!$('#msgText')) return; // באתר הזה המסר נפתח בחלון סטורי (draw.js)
     const saved = store.get('chegza-msg');
     if (saved && saved.day === today()) showMsg(saved.text, false);
     $('#msgBtn')?.addEventListener('click', () => {
