@@ -136,7 +136,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .sform{max-width:680px;margin-top:20px}.sform h2{font:900 26px var(--f-head);margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .sf{display:flex;flex-direction:column;gap:5px;margin-bottom:18px}.sf label,.sf .lab{font:600 16px var(--f-body)}.sf small{font:400 14px/1.4 var(--f-body);color:var(--soft)}.req{font-weight:400;color:var(--soft);font-size:13px}
 .sf input[type=text],.sf input[type=email],.sf textarea,.sf select{font:400 17px/1.5 var(--f-body);background:var(--field);color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:0}.sf textarea{min-height:110px;resize:vertical}
-.opt{display:flex;gap:10px;align-items:flex-start;font:400 16px/1.5 var(--f-body);padding:4px 0}.opt input{margin-top:5px;accent-color:var(--accent)}.consent{margin:18px 0 8px}
+.opt{display:flex;gap:10px;align-items:flex-start;font:400 16px/1.5 var(--f-body);padding:4px 0}.opt input{margin-top:5px;accent-color:var(--accent)}.consent a{color:var(--accent)}.consent{margin:18px 0 8px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.snote{font:400 14px/1.5 var(--f-body);color:var(--soft)}
 .sbtn{font:700 17px var(--f-body);background:var(--ink);color:var(--bg);border:0;padding:13px 26px;cursor:pointer;margin-top:8px}.sbtn:disabled{opacity:.6}.smsg{font:500 15px var(--f-body);color:var(--accent);min-height:1.4em}
 .sintro{font:400 17px/1.6 var(--f-body);border-inline-start:3px solid var(--accent);padding-inline-start:14px;margin:0 0 8px}
@@ -240,7 +240,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     <div id="pages"></div>
     <div class="ad" id="adBox"><button type="button" id="msgBtn">המסר היומי שלך</button></div>
   </main>
-  <footer><span>צ׳גזה · Chegaza · מגזין שחי לפי הירח</span><span data-moon="src"></span></footer>
+  <footer><span>צ׳גזה · Chegaza · מגזין שחי לפי הירח · <a href="/?privacy" style="color:inherit">מדיניות פרטיות</a></span><span data-moon="src"></span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
 <script src="content.js"></script>
@@ -329,7 +329,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="sf"><label for="f_contact">טלפון</label><small>לא חובה. לא יפורסם.</small><input type="text" id="f_contact"></div>
       <label class="opt"><input type="checkbox" id="f_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות. (לא חובה. ההשלמה תתקבל גם בלי זה.)</label>
       <input type="text" id="f_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="opt consent"><input type="checkbox" id="f_consent"> הסכמה: צ׳גזה רשאית לשמור את ההשלמה, לערוך אותה ולפרסם אותה במגזין עם ראשי התיבות של השם וארץ המוצא.</label>
+      <label class="opt consent"><input type="checkbox" id="f_consent"> הסכמה: צ׳גזה רשאית לשמור את ההשלמה, לערוך אותה ולפרסם אותה במגזין עם ראשי התיבות של השם וארץ המוצא. <a href="/?privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</label>
       <p class="snote">כל השלמה נבדקת לפני שהיא נכנסת לרשומה.</p>
       <button type="submit" class="sbtn">שליחת ההשלמה</button><p id="fMsg" class="smsg" aria-live="polite"></p></form>`;
     const form = document.getElementById('fillForm'), msg = document.getElementById('fMsg'), v = k => document.getElementById('f_' + k).value.trim();
@@ -349,6 +349,23 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       } catch (err) { msg.textContent = 'אין חיבור כרגע. כדאי לנסות שוב בעוד רגע.'; }
       btn.disabled = false;
     });
+  }
+  function drawPrivacy() {
+    document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
+    ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
+    let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
+    document.title = 'מדיניות פרטיות · צ׳גזה';
+    host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">צ׳גזה</span><h1>מדיניות פרטיות</h1>
+      <p class="deck">צ׳גזה אוספת עדויות על טקסים ומנהגים כדי לתעד ולשמר אותם. כאן מוסבר מה נשמר, למה, ואיך אפשר לבקש שינוי או מחיקה.</p>
+      <div class="bd">
+      <h2>מה נשמר</h2><p>כשנשלחת עדות או השלמה, נשמרים התוכן שלה, השם אם נמסר, כתובת המייל, הטלפון אם נמסר, וההסכמות שסומנו.</p>
+      <h2>מה מתפרסם</h2><p>רק הטקס עצמו, ראשי התיבות של השם וארץ המוצא. השם המלא, המייל והטלפון לא מתפרסמים לעולם. חלק שסומן כאסור לפרסום לא מתפרסם אף פעם. כל עדות נקראת ונערכת לפני פרסום.</p>
+      <h2>דיוור</h2><p>מידע ותוכן מצ׳גזה נשלחים אך ורק למי שאישר קבלת תוכן. עדות יכולה להתפרסם גם בלי אישור כזה. המייל של מי שלא אישר משמש רק לשאלות על העדות שלו. בכל מייל של דיוור תהיה אפשרות להסיר את עצמך מהרשימה.</p>
+      <h2>שיתוף ואחסון</h2><p>המידע לא נמכר ולא נמסר לאף גורם. הוא מאוחסן אצל Cloudflare, שמספקת לאתר אחסון ותשתית, ועשוי להישמר בשרתים מחוץ לישראל. לצורך התצוגה האתר טוען גופנים מ־Google Fonts.</p>
+      <h2>הגנה מפני הצפה</h2><p>כדי להגביל את מספר השליחות ממכשיר אחד, נשמר לזמן קצר קוד מוצפן שנגזר מכתובת ה־IP. הקוד נמחק אחרי כיממה.</p>
+      <h2>במכשיר שלך</h2><p>האתר שומר בדפדפן את המסר היומי ונתוני הירח, כדי שלא ייטענו כל פעם מחדש. המידע הזה לא נשלח אלינו.</p>
+      <h2>עיון, תיקון ומחיקה</h2><p>בכל שלב אפשר לבקש לראות את המידע שנשמר, לתקן אותו, או למחוק עדות ואת הפרטים שנשלחו איתה: <a href="mailto:ifat.gy@gmail.com">ifat.gy@gmail.com</a></p>
+      <p class="snote">עודכן: דצמבר 2026</p></div>`;
   }
   function drawShare() {
     document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
@@ -385,7 +402,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
         ${f('contact', 'טלפון', 'לא חובה. לא יפורסם.')}
         <label class="opt"><input type="checkbox" id="s_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות. (לא חובה. העדות תתקבל גם בלי זה.)</label>
         <input type="text" id="s_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="opt consent"><input type="checkbox" id="s_consent"> הסכמה: צ׳גזה רשאית לשמור את העדות, לערוך אותה ולפרסם במגזין את הטקס עם ראשי התיבות של השם וארץ המוצא. חלק שסומן כאסור לפרסום לא יפורסם.</label>
+        <label class="opt consent"><input type="checkbox" id="s_consent"> הסכמה: צ׳גזה רשאית לשמור את העדות, לערוך אותה ולפרסם במגזין את הטקס עם ראשי התיבות של השם וארץ המוצא. חלק שסומן כאסור לפרסום לא יפורסם. <a href="/?privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</label>
         <p class="snote">כל עדות נקראת ונערכת לפני פרסום, ושום דבר לא עולה לאתר בלי בדיקה. אפשר לבקש בכל שלב להסיר עדות.</p>
         <button type="submit" class="sbtn">שליחת העדות</button><p id="sMsg" class="smsg" aria-live="polite"></p>
       </form>`;
@@ -414,6 +431,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const qid = new URLSearchParams(location.search).get('a');
     if (qid) { drawArticle(ChContent.load(), qid); return; }
     if (new URLSearchParams(location.search).has('share')) { drawShare(); return; }
+    if (new URLSearchParams(location.search).has('privacy')) { drawPrivacy(); return; }
     const D = ChContent.load(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
     let fullAge = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) fullAge -= SYN;
     const kAt = a => ChAstro.illumination(new Date(ph.prevNew.getTime() + a * 86400000)) / 100;
