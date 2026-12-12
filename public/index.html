@@ -304,9 +304,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">ארכיון הכשפים והטקסים · רשומה ${recNo(R)}</span>${R.cls ? `<span class="rcls">${esc(R.cls)}</span>` : ''}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}${R ? recHtml(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">מכירים את המנהג? עזרו להשלים את מה שחסר ←</a>` : '') : ''}
+      <h1>${esc(a.title)}</h1>${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}${R ? recHtml(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
-      <div class="bd">${bodyHtml(a)}</div>${R ? '<p class="sharebox">מכירים את המנהג הזה בגרסה אחרת, או טקס אחר מהבית? <a href="/?share">ספרו לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
+      <div class="bd">${bodyHtml(a)}</div>${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
   }
   function drawFill(id, host) {
@@ -316,23 +316,23 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     document.title = 'השלמה לרשומה ' + recNo(R) + ' · צ׳גזה';
     host.innerHTML = `<a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a><span class="kick">ארכיון הכשפים והטקסים · השלמה לרשומה ${recNo(R)}</span>
       <h1>${esc(a.title)}</h1>
-      <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. אם אתם מכירים את המנהג הזה, עזרו לנו להשלים את מה שחסר.</p>
-      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שזכור לך שהיה. מלאו רק את מה שאתם יודעים, והשאירו את השאר ריק. מה שלא ידוע, כתבו "לא ידוע".</p>
+      <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. היכרות עם המנהג הזה יכולה לעזור להשלים את מה שחסר.</p>
+      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שזכור לך שהיה. אפשר למלא רק את מה שידוע, ולהשאיר את השאר ריק. מה שלא ידוע, אפשר לכתוב "לא ידוע".</p>
       <form id="fillForm" class="sform" novalidate><h2>מה חסר ברשומה</h2>
       ${miss.map(([k, l]) => `<div class="sf"><label for="f_${k}">${l}</label><small>כרגע ברשומה: ${esc(R[k] || 'ריק')}</small><input type="text" id="f_${k}" data-k="${k}"></div>`).join('')}
-      <div class="sf"><label for="f_how">יש לכם עוד פרטים על אופן הביצוע או על המילים שנאמרות?</label><small>גרסה אחרת של המנהג אצלכם גם חשובה. ציינו מאיזו משפחה או קהילה היא.</small><textarea id="f_how"></textarea></div>
-      <h2>עליכם</h2>
-      <div class="sf"><label for="f_witness">השם שלכם</label><input type="text" id="f_witness"></div>
-      <div class="sf"><label for="f_community">מאיזו קהילה או מסורת משפחתית אתם מכירים את המנהג?</label><input type="text" id="f_community"></div>
+      <div class="sf"><label for="f_how">יש עוד פרטים על אופן הביצוע או על המילים שנאמרות?</label><small>גרסה אחרת של המנהג גם חשובה. כדאי לציין מאיזו משפחה או קהילה היא.</small><textarea id="f_how"></textarea></div>
+      <h2>פרטים אישיים</h2>
+      <div class="sf"><label for="f_witness">שם</label><input type="text" id="f_witness"></div>
+      <div class="sf"><label for="f_community">מאיזו קהילה או מסורת משפחתית המנהג מוכר לך?</label><input type="text" id="f_community"></div>
       <div class="sf"><span class="lab">איך לפרסם את השם?</span>
         <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
         <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
         <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
-      <div class="sf"><label for="f_email">מייל <span class="req">(חובה)</span></label><small>כדי שנוכל לחזור אליכם עם שאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="f_email" dir="ltr" autocomplete="email" required></div>
+      <div class="sf"><label for="f_email">מייל <span class="req">(חובה)</span></label><small>לשאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="f_email" dir="ltr" autocomplete="email" required></div>
       <div class="sf"><label for="f_contact">טלפון</label><small>לא חובה. לא יפורסם.</small><input type="text" id="f_contact"></div>
       <label class="opt"><input type="checkbox" id="f_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות.</label>
       <input type="text" id="f_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="opt consent"><input type="checkbox" id="f_consent"> אני מסכים/ה שצ׳גזה תשמור את ההשלמה, תערוך אותה ותפרסם אותה במגזין לפי הבחירה שלמעלה.</label>
+      <label class="opt consent"><input type="checkbox" id="f_consent"> הסכמה: צ׳גזה רשאית לשמור את ההשלמה, לערוך אותה ולפרסם אותה במגזין לפי הבחירה שלמעלה.</label>
       <p class="snote">כל השלמה נבדקת לפני שהיא נכנסת לרשומה.</p>
       <button type="submit" class="sbtn">שליחת ההשלמה</button><p id="fMsg" class="smsg" aria-live="polite"></p></form>`;
     const form = document.getElementById('fillForm'), msg = document.getElementById('fMsg'), v = k => document.getElementById('f_' + k).value.trim();
@@ -340,16 +340,16 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const fill = {}; form.querySelectorAll('[data-k]').forEach(i => { if (i.value.trim()) fill[i.dataset.k] = i.value.trim(); });
-      if (!Object.keys(fill).length && !v('how')) { msg.textContent = 'מלאו לפחות שדה אחד.'; return; }
+      if (!Object.keys(fill).length && !v('how')) { msg.textContent = 'צריך למלא לפחות שדה אחד.'; return; }
       const okMail = x => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
-      if (!okMail(v('email'))) { msg.textContent = 'כתבו כתובת מייל תקינה.'; document.getElementById('f_email').focus(); return; }
+      if (!okMail(v('email'))) { msg.textContent = 'כתובת המייל לא תקינה.'; document.getElementById('f_email').focus(); return; }
       if (!document.getElementById('f_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
       const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
       try {
         const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ forRecord: a.id, fill, name: 'השלמה לרשומה ' + recNo(R) + ': ' + a.title, how: v('how'), witness: v('witness'), community: v('community'), contact: v('contact'), email: v('email'), updates: document.getElementById('f_updates').checked, publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', consent: true, website: v('website') }) });
         if (r.ok) { form.innerHTML = `<h2>תודה. ההשלמה הגיעה.</h2><p class="deck">נבדוק אותה ונעדכן את הרשומה.</p><a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a>`; return; }
-        msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. נסו שוב מחר.' : 'השליחה לא הצליחה. נסו שוב בעוד רגע.';
-      } catch (err) { msg.textContent = 'אין חיבור כרגע. נסו שוב בעוד רגע.'; }
+        msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. אפשר לשלוח שוב מחר.' : 'השליחה לא הצליחה. כדאי לנסות שוב בעוד רגע.';
+      } catch (err) { msg.textContent = 'אין חיבור כרגע. כדאי לנסות שוב בעוד רגע.'; }
       btn.disabled = false;
     });
   }
@@ -362,36 +362,36 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     if (forId) { drawFill(forId, host); return; }
     const f = (id, label, help = '', big = false, req = false) => `<div class="sf"><label for="s_${id}">${label}${req ? ' <span class="req">(חובה)</span>' : ''}</label>${help ? `<small>${help}</small>` : ''}${big ? `<textarea id="s_${id}"${req ? ' required' : ''}></textarea>` : `<input type="text" id="s_${id}"${req ? ' required' : ''}>`}</div>`;
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">ארכיון הכשפים והטקסים</span>
-      <h1>יש טקס במשפחה שלכם?</h1>
-      <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. מים אחרי היוצאים לדרך, לחש של סבתא, עשן שמגרש עין רעה: ספרו לנו מה אתם מכירים.</p>
-      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שזכור לך שהיה: מה שראיתם, שמעתם או עשיתם, בלי להשלים ובלי לייפות. מה שלא ידוע לכם, כתבו "לא ידוע". גם זה מידע חשוב.</p>
+      <h1>יש טקס במשפחה?</h1>
+      <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. מים אחרי היוצאים לדרך, לחש של סבתא, עשן שמגרש עין רעה: כאן אפשר לספר לנו עליהם.</p>
+      <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שזכור לך שהיה: מה שנראה, נשמע או נעשה, בלי השלמות ובלי ייפוי. מה שלא ידוע, אפשר לכתוב "לא ידוע". גם זה מידע חשוב.</p>
       <form id="shareForm" class="sform" novalidate>
         <h2>הטקס</h2>
-        ${f('name', 'איך קוראים לטקס או למנהג?', 'במילים שלכם.', false, true)}
+        ${f('name', 'איך קוראים לטקס או למנהג?', 'במילים שלך.', false, true)}
         ${f('orig', 'יש לו שם בשפת המקור?', 'למשל בערבית יהודית, בלדינו, ביידיש. אפשר בכתב עברי.')}
-        ${f('how', 'מה עושים, ואיך?', 'תארו בדיוק, צעד אחרי צעד, כמו שראיתם או למדתם.', true, true)}
-        ${f('words', 'נאמרות מילים, לחש או תפילה?', 'אם כן, כתבו אותם בנוסח המקורי, כמה שאפשר.', true)}
+        ${f('how', 'מה עושים, ואיך?', 'תיאור מדויק, צעד אחרי צעד, כפי שזכור לך.', true, true)}
+        ${f('words', 'נאמרות מילים, לחש או תפילה?', 'אם כן, בנוסח המקורי, ככל שזכור.', true)}
         ${f('lang', 'באיזו שפה נאמרות המילים?')}
-        ${f('purpose', 'למה עושים את זה? מה אומרים במשפחה?', 'רק מה שאומרים אצלכם. אין צורך לחפש הסבר.', true)}
+        ${f('purpose', 'למה עושים את זה? מה אומרים במשפחה?', 'רק מה שנאמר במשפחה. אין צורך לחפש הסבר.', true)}
         ${f('materials', 'אילו חומרים וחפצים משתמשים?')}
         ${f('when', 'מתי עושים את זה? יש זמנים, מועדים או תנאים?')}
         <h2>מאיפה זה מגיע</h2>
         ${f('community', 'מאיזו קהילה או מסורת משפחתית?')}
         ${f('country', 'מה ארץ המוצא של המשפחה?')}
-        ${f('learned', 'ממי למדתם את הטקס?')}
-        <div class="sf"><label for="s_practices">אתם מקיימים אותו בעצמכם?</label><select id="s_practices"><option value="">בחרו</option><option>כן</option><option>לפעמים</option><option>לא, רק ראיתי</option></select></div>
-        ${f('secret', 'יש חלק שאסור לפרסם?', 'ידע שנמסר לכם בסוד או שאינו מיועד לכולם. נשמור אותו ולא נפרסם אותו.', true)}
-        <h2>עליכם</h2>
-        ${f('witness', 'השם שלכם')}
+        ${f('learned', 'ממי נלמד הטקס?')}
+        <div class="sf"><label for="s_practices">הטקס מתקיים אצלך עד היום?</label><select id="s_practices"><option value="">בחירה</option><option>כן</option><option>לפעמים</option><option>לא, רק זיכרון</option></select></div>
+        ${f('secret', 'יש חלק שאסור לפרסם?', 'ידע שנמסר בסוד או שאינו מיועד לכולם. הוא יישמר ולא יפורסם.', true)}
+        <h2>פרטים אישיים</h2>
+        ${f('witness', 'שם')}
         <div class="sf"><span class="lab">איך לפרסם את העדות?</span>
           <label class="opt"><input type="radio" name="pub" value="full"> עם השם המלא</label>
           <label class="opt"><input type="radio" name="pub" value="first"> עם השם הפרטי בלבד</label>
           <label class="opt"><input type="radio" name="pub" value="anon" checked> בעילום שם</label></div>
-        <div class="sf"><label for="s_email">מייל <span class="req">(חובה)</span></label><small>כדי שנוכל לחזור אליכם עם שאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="s_email" dir="ltr" autocomplete="email" required></div>
+        <div class="sf"><label for="s_email">מייל <span class="req">(חובה)</span></label><small>לשאלות לפני הפרסום. לא יפורסם.</small><input type="email" id="s_email" dir="ltr" autocomplete="email" required></div>
         ${f('contact', 'טלפון', 'לא חובה. לא יפורסם.')}
         <label class="opt"><input type="checkbox" id="s_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על כתבות ורשומות חדשות.</label>
         <input type="text" id="s_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="opt consent"><input type="checkbox" id="s_consent"> אני מסכים/ה שצ׳גזה תשמור את העדות, תערוך אותה ותפרסם אותה במגזין לפי הבחירה שלמעלה. חלק שסומן כאסור לפרסום לא יפורסם.</label>
+        <label class="opt consent"><input type="checkbox" id="s_consent"> הסכמה: צ׳גזה רשאית לשמור את העדות, לערוך אותה ולפרסם אותה במגזין לפי הבחירה שלמעלה. חלק שסומן כאסור לפרסום לא יפורסם.</label>
         <p class="snote">כל עדות נקראת ונערכת לפני פרסום, ושום דבר לא עולה לאתר בלי בדיקה. אפשר לבקש בכל שלב להסיר עדות.</p>
         <button type="submit" class="sbtn">שליחת העדות</button><p id="sMsg" class="smsg" aria-live="polite"></p>
       </form>`;
@@ -400,19 +400,19 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const v = k => document.getElementById('s_' + k).value.trim();
-      if (!v('name')) { msg.textContent = 'כתבו איך קוראים לטקס.'; document.getElementById('s_name').focus(); return; }
-      if (!v('how')) { msg.textContent = 'תארו מה עושים בטקס.'; document.getElementById('s_how').focus(); return; }
+      if (!v('name')) { msg.textContent = 'חסר שם הטקס.'; document.getElementById('s_name').focus(); return; }
+      if (!v('how')) { msg.textContent = 'חסר תיאור של מה שעושים בטקס.'; document.getElementById('s_how').focus(); return; }
       const okMail = x => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
-      if (!okMail(v('email'))) { msg.textContent = 'כתבו כתובת מייל תקינה.'; document.getElementById('s_email').focus(); return; }
+      if (!okMail(v('email'))) { msg.textContent = 'כתובת המייל לא תקינה.'; document.getElementById('s_email').focus(); return; }
       if (!document.getElementById('s_consent').checked) { msg.textContent = 'כדי לשלוח צריך לסמן את ההסכמה.'; return; }
       const data = { consent: true, publishAs: form.querySelector('[name=pub]:checked')?.value || 'anon', practices: document.getElementById('s_practices').value, website: v('website') };
       ['name', 'orig', 'how', 'words', 'lang', 'purpose', 'materials', 'when', 'community', 'country', 'learned', 'secret', 'witness', 'contact', 'email'].forEach(k => data[k] = v(k)); data.updates = document.getElementById('s_updates').checked;
       const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
       try {
         const r = await fetch('/api/testimonies', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
-        if (r.ok) { form.innerHTML = '<h2>תודה. העדות הגיעה.</h2><p class="deck">נקרא אותה בעיון. אם השארתם דרך ליצירת קשר, ייתכן שנחזור אליכם עם שאלות לפני הפרסום.</p><a class="back" href="/">→ חזרה לעמוד הראשון</a>'; return; }
-        msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. נסו שוב מחר.' : 'השליחה לא הצליחה. נסו שוב בעוד רגע.';
-      } catch (err) { msg.textContent = 'אין חיבור כרגע. נסו שוב בעוד רגע.'; }
+        if (r.ok) { form.innerHTML = '<h2>תודה. העדות הגיעה.</h2><p class="deck">העדות תיקרא בעיון. אם יהיו שאלות לפני הפרסום, נחזור במייל.</p><a class="back" href="/">→ חזרה לעמוד הראשון</a>'; return; }
+        msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה עדויות מהמכשיר הזה. אפשר לשלוח שוב מחר.' : 'השליחה לא הצליחה. כדאי לנסות שוב בעוד רגע.';
+      } catch (err) { msg.textContent = 'אין חיבור כרגע. כדאי לנסות שוב בעוד רגע.'; }
       btn.disabled = false;
     });
   }
@@ -460,7 +460,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="rest">${side.map(sideCard).join('')}</div></div>
       ${grid.length ? `<div class="mgrid">${grid.map(gridCard).join('')}</div>` : ''}
       ${soon.length ? `<div class="soonrow"><span class="kick">בקרוב</span>${soon.map(a => `<span class="soon-t">${esc(a.title)}</span>`).join('')}</div>` : ''}</section>
-      ${recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>ארכיון הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p></div><a class="sharelink" href="/?share">יש טקס במשפחה שלכם? ספרו לנו ←</a></div>
+      ${recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>ארכיון הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p></div><a class="sharelink" href="/?share">יש טקס במשפחה? אפשר לספר לנו ←</a></div>
       <div class="arows">${recs.map(a => `<a class="arow" href="${link(a)}"><span class="ano">${recNo(a.record)}</span><span class="at"><b>${esc(a.title)}</b><small>${esc(a.record.community || '')}</small></span>${a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`).join('')}</div></section>` : ''}`;
     document.querySelector('[data-ad-slot]')?.remove();
   }
