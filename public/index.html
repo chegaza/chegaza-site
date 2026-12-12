@@ -130,6 +130,12 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .ap figcaption{font:400 14px/1.45 var(--f-body);color:var(--soft);margin-top:8px}
 .ap .pull{font:700 clamp(26px,3.4vw,34px)/1.25 var(--f-head);color:var(--accent);border-block:3px double var(--line);padding:20px 0;margin:1.6em 0;text-align:center}
 @media(max-width:760px){.ap{text-align:right}.ap .bd{font-size:19px}}
+.ap .collage{margin:2em 0}.ap .cg{display:grid;grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;aspect-ratio:4/3}
+.ap .ci{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--plate);margin:0}
+.ap .ci img{width:100%;height:100%;object-fit:cover;display:block;border:0}
+.ap .ci:nth-child(1){grid-row:span 2}.ap .ci:nth-child(2){grid-column:span 2;transform:rotate(-.6deg)}.ap .ci:nth-child(3){transform:rotate(.8deg)}.ap .ci:nth-child(4){transform:rotate(-.5deg)}
+.ap .ci span{position:absolute;inset-block-end:8px;inset-inline-start:8px;background:var(--bg);color:var(--ink);font:600 13px var(--f-body);padding:3px 8px;border:1px solid var(--line)}
+@media(max-width:760px){.ap .cg{grid-template-columns:1fr 1fr;grid-template-rows:260px 160px 160px;aspect-ratio:auto}.ap .ci:nth-child(1){grid-row:span 2}.ap .ci:nth-child(2){grid-column:auto}.ap .ci:nth-child(4){grid-column:span 2}}
 </style>
 </head>
 <body>
@@ -174,18 +180,23 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => '?a=' + encodeURIComponent(a.id);
+  const COL = /^\[\[\s*קולאז׳?\s*:\s*([\s\S]+)\]\]$/;
   const IMG = /^\[\[\s*תמונה\s*:\s*(\S+)\s*(?:\|\s*([^\]]*))?\]\]$/;
   function bodyHtml(a) {
     const lines = String(a.body || '').replace(/\r/g, '').split('\n');
     const blocks = []; let cur = [];
     const flush = () => { if (cur.length) blocks.push(cur.join('\n').trim()); cur = []; };
-    for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
+    for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || COL.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
     flush();
     let out = [], n = 0;
     for (const b of blocks.filter(Boolean)) {
       const m = b.match(IMG);
       if (m) { const url = m[1]; if (!/^(https:\/\/|\/)/.test(url)) continue;
         out.push(`<figure${/column|tall/i.test(url) ? ' class="tall"' : ''}><img src="${esc(url)}" alt="${esc(m[2] || '')}" loading="lazy">${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ''}</figure>`); continue; }
+      const cm = b.match(COL);
+      if (cm) { const parts = cm[1].split(';;').map(x => x.trim()).filter(Boolean); let credit = '';
+        const items = parts.filter(x => { if (x.startsWith('קרדיט:')) { credit = x.slice(6).trim(); return false; } return true; }).map(x => { const [u, l] = x.split('|').map(y => (y || '').trim()); return { u, l }; }).filter(x => /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
+        out.push(`<figure class="collage"><div class="cg">${items.map(x => `<figure class="ci"><img src="${esc(x.u)}" alt="${esc(x.l || '')}" loading="lazy">${x.l ? `<span>${esc(x.l)}</span>` : ''}</figure>`).join('')}</div>${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`); continue; }
       if (b.startsWith('## ')) { out.push(`<h2>${esc(b.slice(3))}</h2>`); continue; }
       out.push(`<p>${esc(b).replace(/\n/g, '<br>')}</p>`); n++;
       if (n === 2 && a.quote) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
