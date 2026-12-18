@@ -331,7 +331,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const recCard = a => { const r = a.record, p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
     return `<a class="rcard" href="${link(a)}">${r.kind ? `<span class="rk">${esc(r.kind)}</span>` : ''}<b>${esc(a.title)}</b>${g.length ? `<span class="ingrow" aria-label="מה צריך: ${esc(g.join(', '))}">${g.map(t => iart(t) || `<span class="ri">${esc(t)}</span>`).join('')}</span>` : ''}${a.deck ? `<p>${esc(a.deck)}</p>` : ''}<span class="rm">${esc([r.region || r.community, r.cls].filter(Boolean).join(' · '))}</span>${p.length ? `<span class="rf">${esc(p.join(' · '))}</span>` : ''}</a>`; };
   const recTags = r => { const p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
-    return p.length || g.length ? `<div class="rtags">${p.length ? `<p><b>בעיה</b>${p.map(t => `<a href="${termUrl('problem', t)}">${esc(t)}</a>`).join('')}</p>` : ''}${g.length ? `<p><b>מרכיבים</b>${g.map(t => `<a href="${termUrl('ingredient', t)}">${esc(t)}</a>`).join('')}</p>` : ''}</div>` : ''; };
+    return p.length || g.length ? `<div class="rtags">${p.length ? `<p><b>מטרה</b>${p.map(t => `<a href="${termUrl('problem', t)}">${esc(t)}</a>`).join('')}</p>` : ''}${g.length ? `<p><b>מרכיבים</b>${g.map(t => `<a href="${termUrl('ingredient', t)}">${esc(t)}</a>`).join('')}</p>` : ''}</div>` : ''; };
   function bodyHtml(a) {
     const lines = String(a.body || '').replace(/\r/g, '').split('\n');
     const blocks = []; let cur = [];
@@ -447,14 +447,14 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     if (mode === 'rituals') {
       const q = new URLSearchParams(location.search), view = q.get('rituals'), prob = q.get('problem'), ingr = q.get('ingredient');
       const cur = view === 'problems' ? 'problems' : view === 'ingredients' ? 'ingredients' : 'all';
-      const nav = `<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['all', '/?rituals', 'כל הטקסים'], ['problems', '/?rituals=problems', 'לפי בעיה'], ['ingredients', '/?rituals=ingredients', 'לפי מרכיב']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+      const nav = `<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['all', '/?rituals', 'כל הטקסים'], ['problems', '/?rituals=problems', 'לפי מטרה'], ['ingredients', '/?rituals=ingredients', 'לפי מרכיב']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
       const head = (kick, title, deck) => `<a class="back" href="${kick === 'טקסים' ? '/' : '/?rituals'}">→ ${kick === 'טקסים' ? 'לעמוד הראשון' : 'למאגר הטקסים'}</a><span class="kick">${esc(kick)}</span><h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}<p class="rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק. כשפים שכללו פגיעה בבעלי חיים לא נכנסו למאגר צ׳גזה.</p>${nav}`;
       const rows = list => `<div class="rcards">${list.map(recCard).join('')}</div>`;
       if (view === 'problems') { // הבעיות, ותחת כל אחת הרשומות שלה
         const idx = ChContent.ritualIndex(recs, 'problems');
-        document.title = 'לפי בעיה · מאגר הטקסים · צ׳גזה';
-        host.innerHTML = head('מאגר הכשפים והטקסים', 'טקסים לפי בעיה', 'למה עשו את הטקס: הבעיה או הבקשה שהוא נועד לטפל בה, כפי שהיא מוגדרת במסורת שבה תועד.')
-          + (idx.length ? idx.map(([t, list]) => `<h2><a class="tl" href="${termUrl('problem', t)}">${esc(t)}</a><span class="tn">${list.length}</span></h2>${rows(list)}`).join('') : '<p class="anone">עוד אין רשומות שסווגו לפי בעיה.</p>');
+        document.title = 'לפי מטרה · מאגר הטקסים · צ׳גזה';
+        host.innerHTML = head('מאגר הכשפים והטקסים', 'טקסים לפי מטרה', 'למה עשו את הטקס: המטרה או הבקשה, כפי שהיא מוגדרת במסורת שבה תועד.')
+          + (idx.length ? idx.map(([t, list]) => `<h2><a class="tl" href="${termUrl('problem', t)}">${esc(t)}</a><span class="tn">${list.length}</span></h2>${rows(list)}`).join('') : '<p class="anone">עוד אין רשומות שסווגו לפי מטרה.</p>');
         return;
       }
       if (view === 'ingredients') { // אינדקס א״ב של צמחים, חומרים וחפצים
@@ -469,11 +469,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       }
       // המאגר: כרטיסים כמו באתר מתכונים, עם מסננים שאפשר לשלב
       const arts = pub.filter(a => !isRec(a) && a.category === 'טקסים ומחזוריות');
-      const FILT = [['problem', 'בעיה', r => ChContent.terms(r.problems)], ['ingredient', 'מרכיב', r => ChContent.terms(r.ingredients)], ['kind', 'סוג', r => r.kind ? [r.kind] : []], ['region', 'אזור', r => r.region ? [r.region] : []], ['cls', 'סוג הידע', r => r.cls ? [r.cls] : []]];
+      const FILT = [['problem', 'מטרה', r => ChContent.terms(r.problems)], ['ingredient', 'מרכיב', r => ChContent.terms(r.ingredients)], ['kind', 'סוג', r => r.kind ? [r.kind] : []], ['region', 'אזור', r => r.region ? [r.region] : []], ['cls', 'סוג הידע', r => r.cls ? [r.cls] : []]];
       const opts = FILT.map(([k, l, get]) => [k, l, get, [...new Set(recs.flatMap(a => get(a.record)))].sort((x, y) => x.localeCompare(y, 'he'))]).filter(f => f[3].length);
       document.title = 'מאגר הטקסים · צ׳גזה';
       host.innerHTML = head('טקסים', 'מאגר הכשפים והטקסים', 'טקסים, כשפים ומנהגים, כל אחד עם הסיבה שבגללה עשו אותו, מה צריך, איך עשו אותו ומאיפה התיעוד. <a href="/?share">יש טקס במשפחה? אפשר לספר לנו</a>')
-        + (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, בעיה או מרכיב" value="${esc(q.get('q') || '')}">
+        + (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, מטרה או מרכיב" value="${esc(q.get('q') || '')}">
           <div class="rfilt">${opts.map(([k, l, , vals]) => `<label>${l}<select data-f="${k}"><option value="">הכול</option>${vals.map(v => `<option${q.get(k) === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}</div>
           <p class="rcount" aria-live="polite"><span id="rnum"></span><button type="button" id="rclear" hidden>ניקוי הסינון</button></p><div class="rcards" id="rlist"></div>` : '<p>עוד אין רשומות.</p>')
         + (arts.length ? `<h2>כתבות על טקסים</h2><div class="arows">${arts.map(item).join('')}</div>` : '');
