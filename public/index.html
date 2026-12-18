@@ -270,7 +270,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
     </div>
     <div class="dateline"><span class="dl-date"><span data-date="greg"></span> · <span data-date="he"></span></span><span class="dl-sun" data-sun></span>
-      <nav aria-label="קטגוריות"><a href="/?c=כישוף ומאגיה">כישוף</a><a href="/?c=פולקלור ומסורות">פולקלור</a><a href="/?c=נפש ותודעה">נפש</a><a href="/?c=נשים והיסטוריה">נשים והיסטוריה</a><a href="/?c=אמנות ותרבות">אמנות</a><a href="/?c=סמלים וקמעות">סמלים</a><a href="/?rituals">טקסים</a><a href="/?c=טורים אישיים">טורים</a></nav></div>
+      <nav aria-label="קטגוריות"><a href="/?c=כישוף ומאגיה">כישוף</a><a href="/?c=פולקלור ומסורות">פולקלור</a><a href="/?c=נפש ותודעה">נפש</a><a href="/?c=נשים והיסטוריה">נשים והיסטוריה</a><a href="/?c=אמנות ותרבות">אמנות</a><a href="/?c=סמלים וקמעות">סמלים</a><a href="/?rituals">מאגר הטקסים</a><a href="/?c=טורים אישיים">טורים</a></nav></div>
     <div class="moonrow" aria-label="מחזור הירח הנוכחי"><div class="mr-h"><span id="nightNo" hidden></span><span id="cTxt"></span></div><div class="days" id="days"></div></div>
   </header>
 
@@ -284,9 +284,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   <footer><span>צֶ׳גָזָה · Chegaza · מגזין שחי לפי הירח · <a href="/?privacy" style="color:inherit">מדיניות פרטיות</a></span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
-<script src="rituals-research.js?v=4"></script>
+<script src="rituals-research.js?v=5"></script>
 <script src="ingredient-art.js?v=5"></script>
-<script src="content.js?v=5"></script>
+<script src="content.js?v=6"></script>
 <script src="core.js"></script>
 <script src="draw.js" defer></script>
 <script>
@@ -380,7 +380,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
   }
   function drawFill(id, host) {
-    const a = ChContent.load().articles.find(x => x.id === id && x.record);
+    const a = LOAD().articles.find(x => x.id === id && x.record);
     if (!a) { host.innerHTML = '<a class="back" href="/">→ לעמוד הראשון</a><p>הרשומה לא נמצאה.</p>'; return; }
     const R = a.record, miss = REC_F.filter(([k]) => k !== 'witness' && k !== 'collected' && (!R[k] || /^(לא ידוע|להשלמה)/.test(R[k])));
     document.title = 'השלמה לרשומה: ' + a.title + ' · צ׳גזה';
@@ -483,7 +483,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
         const run = () => { const v = inp.value.trim().toLowerCase(), sel = {}; host.querySelectorAll('[data-f]').forEach(x => { if (x.value) sel[x.dataset.f] = x.value; });
           const hits = recs.filter(a => (!v || hay(a).includes(v)) && opts.every(([k, , get]) => !sel[k] || get(a.record).includes(sel[k])));
           list.innerHTML = hits.map(recCard).join('') || '<p class="anone">לא נמצאו טקסים. אפשר לנסות מילה אחרת או להסיר מסנן.</p>';
-          document.getElementById('rnum').textContent = hits.length === recs.length ? `${recs.length} טקסים במאגר` : `${hits.length} מתוך ${recs.length} טקסים`;
+          document.getElementById('rnum').textContent = hits.length === recs.length ? (recs.length === 1 ? 'טקס אחד במאגר' : `${recs.length} טקסים במאגר`) : `${hits.length} מתוך ${recs.length} טקסים`;
           document.getElementById('rclear').hidden = !v && !Object.keys(sel).length;
           const ps = new URLSearchParams(); if (v) ps.set('q', inp.value.trim()); for (const k in sel) ps.set(k, sel[k]); history.replaceState(null, '', '/?rituals' + (ps.toString() ? '&' + ps : '')); };
         inp.addEventListener('input', run); host.querySelectorAll('[data-f]').forEach(x => x.addEventListener('change', run));
@@ -556,13 +556,19 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       btn.disabled = false;
     });
   }
+  // הטקסים ממקורות בדוקים (rituals-research.js) מוצגים באתר גם כשאינם שמורים בשרת. עותק שנשמר בממשק העריכה, לפי אותו מזהה, גובר עליהם.
+  function LOAD() {
+    const d = ChContent.load(), have = new Set(d.articles.map(a => a.id));
+    const extra = (window.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...a, status: 'published' }));
+    return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
+  }
   function draw() {
     const qid = new URLSearchParams(location.search).get('a');
-    if (qid) { drawArticle(ChContent.load(), qid); return; }
+    if (qid) { drawArticle(LOAD(), qid); return; }
     if (new URLSearchParams(location.search).has('share')) { drawShare(); return; }
     if (new URLSearchParams(location.search).has('privacy')) { drawPrivacy(); return; }
-    { const q = new URLSearchParams(location.search); if (q.has('rituals') || q.get('problem') || q.get('ingredient')) { drawList(ChContent.load(), 'rituals'); return; } if (q.get('c')) { drawList(ChContent.load(), 'cat', q.get('c')); return; } }
-    const D = ChContent.load(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
+    { const q = new URLSearchParams(location.search); if (q.has('rituals') || q.get('problem') || q.get('ingredient')) { drawList(LOAD(), 'rituals'); return; } if (q.get('c')) { drawList(LOAD(), 'cat', q.get('c')); return; } }
+    const D = LOAD(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
     let fullAge = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) fullAge -= SYN;
     const kAt = a => ChAstro.illumination(new Date(ph.prevNew.getTime() + a * 86400000)) / 100;
     document.getElementById('issueT').textContent = `גיליון ${D.issue.number} · ${D.issue.season}`;
