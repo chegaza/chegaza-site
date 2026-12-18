@@ -3,6 +3,16 @@ window.ChContent = (() => {
   const KEY = 'chegza-content-v1';
   const CATEGORIES = ['כישוף ומאגיה', 'פולקלור ומסורות', 'נפש ותודעה', 'נשים והיסטוריה', 'אמנות ותרבות', 'סמלים וקמעות', 'טקסים ומחזוריות', 'טורים אישיים'];
   const TYPES = ['מסה אישית', 'תחקיר היסטורי', 'כתבה מצולמת', 'סקירת יצירת אמנות', 'מדריך', 'ריאיון', 'רשומת ארכיון'];
+  // ארכיון הטקסים: סוגי ידע, והצעות לבעיות שהטקס נועד לטפל בהן (רשימה פתוחה, אפשר להוסיף כל מונח)
+  const KNOWLEDGE = ['תיעוד היסטורי', 'מחקר אקדמי', 'מסורת עממית', 'עדות אישית ומסורת שבעל פה'];
+  const PROBLEMS = ['אהבה וזוגיות', 'הגנה מעין הרע', 'הגנה על הבית', 'יציאה לדרך', 'פריון, הריון ולידה', 'הגנה על תינוקות וילדים', 'בריאות וריפוי', 'פרנסה ושפע', 'מזל', 'ניקוי וסילוק', 'מוות ואבל', 'ניבוי וחלומות', 'צדק ונקמה'];
+  // רשימת מונחים: מקבלת מערך או טקסט מופרד בפסיקים, ומחזירה מונחים נקיים בלי כפילויות
+  const terms = v => { const out = [], seen = new Set(); for (const x of (Array.isArray(v) ? v : String(v || '').split(/[,،\n]/))) { const t = String(x).replace(/\s+/g, ' ').trim(); if (t && !seen.has(t)) { seen.add(t); out.push(t); } } return out; };
+  // אינדקס: מונח → רשומות שבהן הוא מופיע, ממוין לפי א״ב
+  function ritualIndex(recs, field) {
+    const m = new Map(); for (const a of recs) for (const t of terms(a.record && a.record[field])) { if (!m.has(t)) m.set(t, []); m.get(t).push(a); }
+    return [...m.entries()].sort((x, y) => x[0].localeCompare(y[0], 'he'));
+  }
   const emptyArt = () => ({ img: '', artist: '', work: '', year: '', source: '', license: '' });
   function defaults() {
     const now = Date.now(), at = d => new Date(now + d * 86400000).toISOString(); // d<0: לפני כך וכך ימים, d>0: מתוזמן
@@ -60,7 +70,7 @@ window.ChContent = (() => {
   function phaseOf(n) { return n <= 4 ? 'מולד' : n <= 13 ? 'מתמלא' : n <= 17 ? 'מלא' : 'מתמעט'; }
   function state(a, now = Date.now()) { return a.status === 'draft' ? 'draft' : new Date(a.date) > now ? 'scheduled' : 'published'; }
   function credit(art) { const p = [art.work, art.artist, art.year].filter(Boolean).join(', '); return [p, art.source, art.license].filter(Boolean).join(' · '); }
-  return { KEY, API, fetchRemote, saveRemote, session, login, logout, upload, CATEGORIES, TYPES, emptyArt, defaults, load, save, reset, nightOf, phaseOf, state, credit };
+  return { KNOWLEDGE, PROBLEMS, terms, ritualIndex, KEY, API, fetchRemote, saveRemote, session, login, logout, upload, CATEGORIES, TYPES, emptyArt, defaults, load, save, reset, nightOf, phaseOf, state, credit };
 })();
 // המסרים מהמאגר שלך מוזנים למסר היומי
 try { window.CHEGZA_MESSAGES = JSON.parse(localStorage.getItem(window.CHEGZA_API ? 'chegza-remote-cache' : 'chegza-content-v1') || 'null')?.messages; } catch (e) {}
