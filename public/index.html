@@ -587,7 +587,10 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const FILL = { r001: { kind: 'אמונה עממית ומנהג', region: 'לוב', problems: ['הגנה מסכנות בדרך'], ingredients: ['מים'] } };
   // ניסוח מעודכן לשדה שנשמר בשרת. מחליף רק את הנוסח הישן, כך שעריכה חדשה בממשק העריכה גוברת.
   const FIX = { r001: { when: ['לפני יציאה מהבית לטיול', 'לפני יציאה מהבית לנסיעה מרוחקת או ממושכת'] } };
-  const fill = a => { const f = a.record && FILL[a.id], x = a.record && FIX[a.id]; if (!f && !x) return a; const r = { ...a.record };
+  // תיקון ניסוח בגוף כתבה שנשמרה בשרת. מחליף רק את הנוסח הישן, כך שעריכה חדשה בממשק העריכה גוברת.
+  const TXT = { p1_1797086739515: [['כדאי לדייק בהשפעה שלו, כי היא לא פשוטה.', 'כדאי לבחון בזהירות את ההשפעה שלו, כי היא לא פשוטה.']] };
+  const txt = a => { const t = TXT[a.id]; if (!t || typeof a.body !== 'string') return a; let b = a.body; for (const [o, n] of t) b = b.split(o).join(n); return b === a.body ? a : { ...a, body: b }; };
+  const fill = a0 => { const a = txt(a0), f = a.record && FILL[a.id], x = a.record && FIX[a.id]; if (!f && !x) return a; const r = { ...a.record };
     for (const k in f || {}) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k];
     for (const k in x || {}) if (r[k] === x[k][0]) r[k] = x[k][1]; return { ...a, record: r }; };
   function LOAD() {
