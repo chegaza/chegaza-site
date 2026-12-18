@@ -316,7 +316,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const termUrl = (kind, t) => `/?rituals&${kind}=${encodeURIComponent(t)}`;
   // תצוגת מתכון: תגיות, עובדות בקצרה, רשימת מצרכים, וכרטיס במאגר
   const recBadges = r => [r.kind, r.cls].filter(Boolean).length ? `<div class="rbadges">${[r.kind, r.cls].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
-  const recFacts = r => { const f = [['למה', r.purpose], ['איפה', [r.region, r.community].filter(Boolean).join(': ')], ['מתי', r.when], ['תקופת התיעוד', r.period], ['מקור התיעוד', r.source]].filter(([, v]) => v && !unk(v));
+  const recFacts = r => { const f = [['למה', r.purpose], ['איפה', r.community || r.region], ['מתי', r.when], ['תקופת התיעוד', r.period], ['מקור התיעוד', r.source]].filter(([, v]) => v && !unk(v));
     return f.length ? `<div class="rfacts">${f.map(([l, v]) => `<div><b>${l}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''; };
   const recIngr = r => { const g = ChContent.terms(r.ingredients);
     return `<aside class="ringbox"><h2>מה צריך</h2>${g.length ? `<ul>${g.map(t => `<li><a href="${termUrl('ingredient', t)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}${r.materials ? `<p>${esc(r.materials)}</p>` : ''}</aside>`; };
@@ -366,7 +366,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
     host.innerHTML = `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">מאגר הכשפים והטקסים</span>${recBadges(R)}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recFacts(R) + recTags(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
+      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recFacts(R) + recTags({ problems: R.problems }) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
       ${R ? `<div class="rcp">${recIngr(R)}<div><div class="bd">${bodyHtml(a)}</div>${recHtml(R)}</div></div>` : `<div class="bd">${bodyHtml(a)}</div>`}${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
