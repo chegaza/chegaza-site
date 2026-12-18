@@ -169,7 +169,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .rcp{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:34px;align-items:start}.rcp .bd{min-width:0}
 .ringbox li a{display:flex;align-items:center;gap:12px}
 .iart{display:inline-block;flex:none;width:36px;height:36px;object-fit:contain}
-.ingrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin:6px 0 6px;padding:5px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ingrow .iart{width:26px;height:26px}.ingtop{gap:4px 6px;margin:4px 0 12px}.ingtop .iart{width:32px;height:32px}
+.ingrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin:6px 0 6px;padding:5px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ingrow .iart{width:26px;height:26px}.ingtop{gap:4px 6px;margin:0 0 -16px;padding:0 0 4px;border:0}.ingtop .iart{width:32px;height:32px}
 .terms .iart{width:24px;height:24px;vertical-align:middle;margin-inline-end:8px}
 :root[data-ch=night] .iart{background:#E9E2D2;border-radius:4px}
 .artcredit{font:400 12px/1.4 var(--f-body);color:var(--soft);margin:8px 0 0}
@@ -286,7 +286,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 <script>window.CHEGZA_API = '/api';</script>
 <script src="rituals-research.js?v=5"></script>
 <script src="ingredient-art.js?v=5"></script>
-<script src="content.js?v=7"></script>
+<script src="content.js?v=8"></script>
 <script src="core.js"></script>
 <script src="draw.js" defer></script>
 <script>
@@ -374,7 +374,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
     host.innerHTML = `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">מאגר הכשפים והטקסים</span>${recBadges(R)}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${R && ChContent.terms(R.ingredients).length ? `<div class="ingrow ingtop" aria-label="מה צריך">${ChContent.terms(R.ingredients).map(t => iart(t)).join('')}</div>` : ''}${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recFacts(R) + recTags({ problems: R.problems }) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
+      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R && ChContent.terms(R.ingredients).length ? `<div class="ingrow ingtop" aria-label="מה צריך">${ChContent.terms(R.ingredients).map(t => iart(t)).join('')}</div>` : ''}${R ? recFacts(R) + recTags({ problems: R.problems }) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
       ${R ? `<div class="rcp">${recIngr(R)}<div><div class="bd">${bodyHtml(a)}</div>${recHtml(R)}</div></div>` : `<div class="bd">${bodyHtml(a)}</div>`}${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
@@ -559,8 +559,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   // הטקסים ממקורות בדוקים (rituals-research.js) מוצגים באתר גם כשאינם שמורים בשרת. עותק שנשמר בממשק העריכה, לפי אותו מזהה, גובר עליהם.
   // שדות אינדקס לרשומות שנשמרו בשרת בלי בעיה ומרכיב. מה שממלאים בממשק העריכה גובר.
   const FILL = { r001: { kind: 'אמונה עממית ומנהג', region: 'לוב', problems: ['הגנה מסכנות בדרך'], ingredients: ['מים'] } };
-  const fill = a => { const f = a.record && FILL[a.id]; if (!f) return a; const r = { ...a.record };
-    for (const k in f) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k]; return { ...a, record: r }; };
+  // ניסוח מעודכן לשדה שנשמר בשרת. מחליף רק את הנוסח הישן, כך שעריכה חדשה בממשק העריכה גוברת.
+  const FIX = { r001: { when: ['לפני יציאה מהבית לטיול', 'לפני יציאה מהבית לנסיעה מרוחקת או ממושכת'] } };
+  const fill = a => { const f = a.record && FILL[a.id], x = a.record && FIX[a.id]; if (!f && !x) return a; const r = { ...a.record };
+    for (const k in f || {}) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k];
+    for (const k in x || {}) if (r[k] === x[k][0]) r[k] = x[k][1]; return { ...a, record: r }; };
   function LOAD() {
     const d0 = ChContent.load(), d = { ...d0, articles: d0.articles.map(fill) }, have = new Set(d.articles.map(a => a.id));
     const extra = (window.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...a, status: 'published' }));
