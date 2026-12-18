@@ -12,7 +12,7 @@ window.ChArt = (() => {
     'קינמון': { p: '2/24/Cinnamomum_verum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-182.jpg', h: 641, c: [280, 415, 185], name: 'Cinnamomum verum, קינמון' }
   };
   // מסנן SVG: כל קו בתחריט הופך לדיו בגוון ירוק זית אחד, והנייר הלבן נעשה שקוף
-  const M = (r, g, b) => `0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} -0.34 -1.144 -0.116 0 1.55`;
+  const M = (r, g, b) => `0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} -0.34 -1.144 -0.116 1.55 0`;
   const addFilters = () => { if (document.getElementById('chOlive')) return;
     const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
     d.innerHTML = `<svg width="0" height="0"><filter id="chOlive" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${M(.37, .42, .16)}"/></filter><filter id="chOliveNight" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${M(.68, .72, .44)}"/></filter></svg>`;
