@@ -108,7 +108,7 @@ ChAstro.sun = function (date, lat, lon) {
 
   /* ---------- יום / לילה ---------- */
   const DEFAULT_POS = { lat: 32.08, lon: 34.78 }; // ברירת מחדל: מרכז הארץ (Asia/Jerusalem)
-  let pos = store.get('chegza-pos') || DEFAULT_POS, sunTimer = null;
+  let pos = DEFAULT_POS, sunTimer = null;
   function sunState(now = new Date()) {
     const s = ChAstro.sun(now, pos.lat, pos.lon);
     if (!s) return { night: false, next: new Date(now.getTime() + 3600000) };
@@ -132,13 +132,7 @@ ChAstro.sun = function (date, lat, lon) {
     const b = e.target.closest('[data-mode-btn]'); if (!b) return;
     store.set('chegza-mode', b.dataset.modeBtn); applyTheme();
   });
-  if (navigator.geolocation && !store.get('chegza-pos')) {
-    try {
-      navigator.geolocation.getCurrentPosition(p => {
-        pos = { lat: p.coords.latitude, lon: p.coords.longitude }; store.set('chegza-pos', pos); applyTheme();
-      }, () => {}, { timeout: 8000, maximumAge: 86400000 });
-    } catch (e) {}
-  }
+  // הזריחה והשקיעה מחושבות לפי מרכז הארץ, בלי לבקש מהקוראים את המיקום שלהם.
 
   /* ---------- תאריך ---------- */
   function dates() {
