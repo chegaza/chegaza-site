@@ -124,7 +124,8 @@ window.ChResearch = (() => {
   ];
   // טקסים שדורשים ללכוד, לפגוע או להרוג בעל חיים נשארים מחוץ לאתר (בקשת יפעת, 18.12.2026).
   // חומר מבעל חיים שכבר קיים ולא פוגע בו, כמו שערה, נשאר.
-  const OFF = new Set(['kaparot', 'uz-is-chiqar', 'kamba-rain', 'westafrica-fishing']);
+  // גם שיקוי האהבה עם העור מכף הרגל ירד מהאתר (בקשת יפעת, 18.12.2026). הרשומה נשארת בקובץ.
+  const OFF = new Set(['kaparot', 'uz-is-chiqar', 'kamba-rain', 'westafrica-fishing', 'gabun-iyele']);
   return R.filter(([slug]) => !OFF.has(slug)).map(([slug, title, deck, category, record, body], i) => ({ id: 'rd_' + slug, title, deck, category, type: 'רשומת ארכיון', quote: '', tags: '', seo: '', body,
     date: '2026-12-17T10:00:00.000Z', status: 'draft', cover: false, art: { img: '', artist: '', work: '', year: '', source: '', license: '' }, record: { no: i + 2, ...record } }));
 })();
