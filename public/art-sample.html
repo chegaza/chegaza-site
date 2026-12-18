@@ -25,7 +25,8 @@ p.deck{font:400 20px/1.5 'Frank Ruhl Libre',serif;color:#57514A;max-width:62ch}
 /* 1: full engraving on a solid frame, name on the thicker bottom edge */
 .frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fr{margin:0;background:var(--frame);padding:6px 6px 0}
-.fr img{display:block;width:100%;aspect-ratio:500/630;object-fit:cover;object-position:top;background:#EFE9DC}
+.fr img{display:block;width:100%;height:auto;background:#EFE9DC}
+.fr{display:flex;flex-direction:column;justify-content:space-between}
 .fr figcaption{color:var(--framet);font:700 17px/1 'Frank Ruhl Libre',serif;text-align:center;padding:9px 0 10px}
 
 /* 2: whole engraving in a round olive medallion */
