@@ -169,7 +169,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .rcp{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:34px;align-items:start}.rcp .bd{min-width:0}
 .ringbox li a{display:flex;align-items:center;gap:12px}
 .iart{display:inline-block;flex:none;width:64px;height:64px;object-fit:contain}
-.ingrow{display:flex;flex-wrap:wrap;gap:4px 6px;margin:2px 0 2px}.ingrow .iart{width:52px;height:52px}
+.ingrow{display:flex;flex-wrap:wrap;gap:4px 6px;margin:2px 0 2px}.ingrow .iart{width:52px;height:52px}.ingtop{gap:6px 10px;margin:6px 0 14px}.ingtop .iart{width:72px;height:72px}
 .terms .iart{width:40px;height:40px;vertical-align:middle;margin-inline-end:8px}
 :root[data-ch=night] .iart{background:#E9E2D2;border-radius:6px}
 .artcredit{font:400 12px/1.4 var(--f-body);color:var(--soft);margin:8px 0 0}
@@ -374,7 +374,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
     host.innerHTML = `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">מאגר הכשפים והטקסים</span>${recBadges(R)}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recFacts(R) + recTags({ problems: R.problems }) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
+      <h1>${esc(a.title)}</h1>${R && ChContent.terms(R.ingredients).length ? `<div class="ingrow ingtop" aria-label="מה צריך">${ChContent.terms(R.ingredients).map(t => iart(t)).join('')}</div>` : ''}${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recFacts(R) + recTags({ problems: R.problems }) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
       ${R ? `<div class="rcp">${recIngr(R)}<div><div class="bd">${bodyHtml(a)}</div>${recHtml(R)}</div></div>` : `<div class="bd">${bodyHtml(a)}</div>`}${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
