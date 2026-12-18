@@ -23,7 +23,7 @@
   document.body.append(box);
   function render() {
     const msg = todayMsg(), i = info();
-    $('#story').innerHTML = `<div class="ms-brand">צ׳גזה</div><div class="ms-kick">המסר שלך להיום</div>
+    $('#story').innerHTML = `<div class="ms-brand">צֶ׳גָזָה</div><div class="ms-kick">המסר שלך להיום</div>
       <div class="ms-moon">${i.moonSrc ? `<img src="${esc(i.moonSrc)}" alt="">` : ''}</div>
       <div class="ms-phase">${esc(i.phase)}${i.night ? ` · לילה ${esc(i.night)} במחזור` : ''}</div>
       <p class="ms-msg">${esc(msg)}</p>
@@ -55,7 +55,7 @@
     for (let k = 0; k < 140; k++) { x.fillStyle = `rgba(239,230,214,${.08 + rnd() * .35})`; const r = rnd() < .9 ? 1.2 : 2.2; x.beginPath(); x.arc(rnd() * W, rnd() * H, r, 0, 7); x.fill(); }
     x.strokeStyle = 'rgba(239,230,214,.75)'; x.lineWidth = 2; x.strokeRect(44, 44, W - 88, H - 88);
     x.strokeStyle = 'rgba(239,230,214,.32)'; x.strokeRect(58, 58, W - 116, H - 116);
-    x.fillStyle = ink; x.font = `900 104px "Frank Ruhl Libre", serif`; x.fillText('צ׳גזה', W / 2, 250);
+    x.fillStyle = ink; x.font = `900 104px "Frank Ruhl Libre", serif`; x.fillText('צֶ׳גָזָה', W / 2, 250);
     x.fillStyle = acc; x.font = `500 38px "Frank Ruhl Libre", serif`; x.fillText('המסר שלך להיום', W / 2, 315);
     const cy = 610, R = 210;
     const glow = x.createRadialGradient(W / 2, cy, R * .8, W / 2, cy, R * 1.9); glow.addColorStop(0, 'rgba(239,230,214,.16)'); glow.addColorStop(1, 'rgba(239,230,214,0)');

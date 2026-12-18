@@ -338,7 +338,7 @@ ChAstro.sun = function (date, lat, lon) {
     lines.push(line);
     const lh = 112, top = 960 - (lines.length * lh) / 2;
     lines.forEach((l, i) => x.fillText(l, 980, top + i * lh));
-    x.font = `900 120px ${v('--f-head') || 'serif'}`; x.textAlign = 'center'; x.fillText('צ׳גזה', 540, 1700);
+    x.font = `900 120px ${v('--f-head') || 'serif'}`; x.textAlign = 'center'; x.fillText('צֶ׳גָזָה', 540, 1700);
     x.font = `400 36px ${v('--f-body') || 'sans-serif'}`; x.fillText('מגזין מיסטיקה, כישוף ומגיה', 540, 1770);
     c.toBlob(b => {
       const url = URL.createObjectURL(b);
