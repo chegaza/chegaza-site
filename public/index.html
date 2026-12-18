@@ -318,7 +318,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const recNo = r => String(r && r.no || '').padStart(3, '0');
   const unk = v => /^(לא ידוע|להשלמה)/.test(v || '');
   const REC_SHOWN = ['purpose', 'community', 'period', 'materials', 'when'];
-  const recHtml = r => !REC_F.some(([k]) => r[k] && !REC_SHOWN.includes(k)) ? '' : `<table class="rec">${REC_F.filter(([k]) => r[k] && !REC_SHOWN.includes(k)).map(([k, l]) => `<tr><th>${l}</th><td${unk(r[k]) ? ' class="unk"' : ''}>${esc(r[k])}</td></tr>`).join('')}</table>`;
+  const recHtml = r => !REC_F.some(([k]) => r[k] && !REC_SHOWN.includes(k) && !/^להשלמה/.test(r[k])) ? '' : `<table class="rec">${REC_F.filter(([k]) => r[k] && !REC_SHOWN.includes(k) && !/^להשלמה/.test(r[k])).map(([k, l]) => `<tr><th>${l}</th><td${unk(r[k]) ? ' class="unk"' : ''}>${esc(r[k])}</td></tr>`).join('')}</table>`;
   // מאגר הטקסים: קישורים לאינדקס הבעיות ולאינדקס המרכיבים
   const termUrl = (kind, t) => `/?rituals&${kind}=${encodeURIComponent(t)}`;
   // תצוגת מתכון: תגיות, עובדות בקצרה, רשימת מצרכים, וכרטיס במאגר
@@ -340,8 +340,12 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const flush = () => { if (cur.length) blocks.push(cur.join('\n').trim()); cur = []; };
     for (const l of lines) { const t = l.trim(); if (!t) { flush(); continue; } if (IMG.test(t) || COL.test(t) || QUO.test(t) || BOX.test(t) || CTA.test(t) || t.startsWith('## ')) { flush(); blocks.push(t); continue; } cur.push(t); }
     flush();
+    // משפטים שעוד מחכים להשלמה לא מוצגים לקוראים (הם נשארים ברשומה), וגם לא כותרת שנשארה בלי תוכן.
+    const TBD = /^(?:[-*]\s*|\d+\.\s*)?\[?\s*להשלמה/;
+    const kept = blocks.map(b => b.startsWith('## ') ? b : b.split('\n').filter(x => !TBD.test(x.trim())).join('\n').trim()).filter(Boolean)
+      .filter((b, i, arr) => !b.startsWith('## ') || (i + 1 < arr.length && !arr[i + 1].startsWith('## ')));
     let out = [], n = 0;
-    for (const b of blocks.filter(Boolean)) {
+    for (const b of kept) {
       const m = b.match(IMG);
       if (m) { const url = m[2], kind = (m[1] || '').trim(); if (!/^(https:\/\/|\/)/.test(url)) continue;
         const cls = kind === 'רחבה' ? 'wide' : kind === 'צד' ? 'side' : /column|tall/i.test(url) ? 'tall' : '';
