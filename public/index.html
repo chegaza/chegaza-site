@@ -288,6 +288,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 <script>window.CHEGZA_API = '/api';</script>
 <script src="rituals-research.js?v=7"></script>
 <script src="art/works.js?v=1"></script>
+<script src="article-drafts.js?v=1"></script>
 <script src="art/art.js?v=1"></script>
 <script src="ingredient-art.js?v=5"></script>
 <script src="content.js?v=9"></script>
@@ -604,7 +605,11 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   function LOAD() {
     const d0 = ChContent.load(), d = { ...d0, articles: d0.articles.map(fill) }, have = new Set(d.articles.map(a => a.id));
     const extra = (window.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...a, status: 'published' }));
-    return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
+    let out = extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
+    // טיוטות כתבות (article-drafts.js) גוברות על אותו מזהה, רק בתצוגה המקדימה
+    const dr = /^(www\.)?chegaza\.com$/.test(location.hostname) ? [] : (window.ChArticleDrafts || []);
+    if (dr.length) { const ids = new Set(dr.map(x => x.id)); out = { ...out, articles: [...out.articles.filter(x => !ids.has(x.id)), ...dr] }; }
+    return out;
   }
   function draw() {
     const qid = new URLSearchParams(location.search).get('a');
