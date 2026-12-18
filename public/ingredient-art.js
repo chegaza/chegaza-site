@@ -1,27 +1,13 @@
-/* צ׳גזה – איורי מרכיבים (דוגמה).
-   ליטוגרפיות צבעוניות (לא תחריטים) מ־Köhler's Medizinal-Pflanzen (גרה, 1887), איורים של אמני הספר (וולטר מילר ואחרים).
-   נחלת הכלל, מתוך ויקישיתוף. לא נוצרו ב־AI. החיתוך והגוון הירוק נעשים בדפדפן, הקובץ המקורי לא משתנה. */
+/* צ׳גזה – איורי המרכיבים של המאגר.
+   איורים בירוק זית שהכינה יפעת. כל קובץ שקוף, בשם המרכיב, בתיקייה ingredients. */
 window.ChArt = (() => {
-  const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
-  const CREDIT = 'Köhler’s Medizinal-Pflanzen, גרה 1887. נחלת הכלל, ויקישיתוף';
-  // מונח → קובץ, גודל התמונה (רוחב 500), ותיבת חיתוך ריבועית [x, y, צלע]
-  const ART = {
-    'תפוח': { p: 'c/c9/Malus_domestica_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-108.jpg', h: 628, c: [100, 410, 180], name: 'Malus domestica, תפוח' },
-    'חיטה': { p: '0/01/Triticum_aestivum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-274.jpg', h: 609, c: [330, 55, 140], name: 'Triticum aestivum, חיטה' },
-    'זרעי קנבוס': { p: 'f/f9/Cannabis_sativa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-026.jpg', h: 650, c: [150, 150, 200], name: 'Cannabis sativa, קנבוס' },
-    'בוטנים': { p: 'a/a4/Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg', h: 650, c: [150, 150, 200], name: 'Arachis hypogaea, בוטן' }
-  };
-  // מסנן SVG: כל קו בתחריט הופך לדיו בגוון ירוק זית אחד, והנייר הלבן נעשה שקוף
-  const M = (r, g, b) => `0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} -0.34 -1.144 -0.116 1.55 0`;
-  const addFilters = () => { if (document.getElementById('chOlive')) return;
-    const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-    d.innerHTML = `<svg width="0" height="0"><filter id="chOlive" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${M(.37, .42, .16)}"/></filter><filter id="chOliveNight" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${M(.68, .72, .44)}"/></filter></svg>`;
-    document.body.prepend(d); };
-  if (document.body) addFilters(); else document.addEventListener('DOMContentLoaded', addFilters);
-  const url = a => W + a.p + '/500px-' + a.p.split('/').pop();
-  const style = a => { const [x, y, s] = a.c;
-    return `background-image:url('${url(a)}');background-size:${(500 / s * 100).toFixed(2)}% auto;background-position:${(x / (500 - s) * 100).toFixed(2)}% ${(y / (a.h - s) * 100).toFixed(2)}%`; };
-  const get = t => ART[String(t || '').trim()];
-  const html = (t, cls = '') => { const a = get(t); return a ? `<span class="iart ${cls}" role="img" aria-label="${a.name}" title="${a.name}" style="${style(a)}"></span>` : ''; };
-  return { html, has: t => !!get(t), terms: Object.keys(ART), CREDIT, ART };
+  const LABELS = ["תפוח","חיטה","שעורה","אגוזים","זרעי קנבוס","זרעי דלעת","בוטנים","בננות ירוקות","דקל שמן","הרמל / איסיריק","עלי שושן מים","צמחי מרפא","זר פרחים","שום","בצל","פיגם / רוטה","לענה","דודאים","ורבנה","פרע מחורר","דבקון","חוזרר","עוזרר","סמבוק","ערער","ליבנה","הדס","ערבה","כף תמר","אזוב / זעתר","ריחן","עלה דפנה","רוזמרין","ורד ומי ורדים","זית","רימון","תאנה","חינה","קצח","תירס","טבק","עשב מתוק","ארז","אגוז קולה","דלעת בקבוק","קנה סוכר","לבונה","מור","זעפרן","קינמון","ציפורן","פלפל שחור","לחם","מצה","פלוב","סוכר","דבש","ביצים","חלב","יין","שמן זית","חומץ","אורז","ממתקים ועוגות","קפה","תה","בירה","אלום","גיר","חרוזים","חרוזים כחולים","ברזל","עופרת","כסף","זהב","נחושת","כספית","גופרית","כחל / פוך","אלמוג","ענבר","טורקיז","אבן חורית","צור","זכוכית","מטבעות","תרנגולת","תרנגול","שפני סלע","עכבישי מים","לב כריש","דג מיובש","צדפים","צדפי קאורי","נוצות","עצמות","שיניים וניבים","קרן","פרסת סוס","עור נחש","צפרדע","שעווה","צמר","שומן","בגד של הבעל","שיער","ציפורניים","רוק","דם","עפר מעקבות רגליים","שן חלב","שליה / כותונת לידה","מפתח","מנעול","מראה","מסרק","נר","נרות","נר הבדלה","בקבוק","קערות","קערת מים","סיר חרס","טבעות","כובע","מפה","שולחן ערוך","קרסי דיג","מחטים","סיכות","סכין","מסמרים","מספריים","מטאטא","מסננת","פלך","פעמון","בובה","קמע כתוב","חמסה","עין נגד עין הרע","ספר תהלים","תוף","מקטרת","כוס","חבל","צבע אדום","חוט אדום","חוט כחול","אינדיגו","בד לבן","סרטים","קשרים בחוט","מים","מלח","אש","גחלים","קרח","עשן","אפר","עפר / אדמה","חול","מי ים","מי מעיין","טל","צנצנת","לבנדר","מרווה","שתן","עור מכף הרגל"];
+  // שמות במאגר שנכתבו אחרת מהשם שעל האיור
+  const ALIAS = {"שמן דקלים": "דקל שמן", "איסיריק (הרמל)": "הרמל / איסיריק", "הרמל": "הרמל / איסיריק", "איסיריק": "הרמל / איסיריק"};
+  const SET = new Set(LABELS);
+  const key = t => { t = String(t || '').trim(); return SET.has(t) ? t : (ALIAS[t] && SET.has(ALIAS[t]) ? ALIAS[t] : ''); };
+  const src = t => { const k = key(t); return k ? '/ingredients/' + encodeURIComponent(k.replace(' / ', ' - ')) + '.webp' : ''; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"})[c]);
+  const html = (t, cls = '') => { const s = src(t); return s ? '<img class="iart' + (cls ? ' ' + cls : '') + '" src="' + s + '" alt="' + esc(t) + '" title="' + esc(t) + '" loading="lazy" width="64" height="64">' : ''; };
+  return { html, src, has: t => !!key(t), LABELS };
 })();

@@ -168,8 +168,10 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .rfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:2px solid var(--line);border-bottom:2px solid var(--line);margin:22px 0 18px}.rfacts div{padding:12px 14px 12px 0}.rfacts div+div{border-inline-start:1px solid var(--hair);padding-inline-start:14px}.rfacts div.fs{grid-column:1/-1;border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--hair)}.rfacts b{display:block;font:600 13px var(--f-body);color:var(--soft);margin-bottom:3px}.rfacts span{font:400 16px/1.45 var(--f-body)}
 .rcp{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:34px;align-items:start}.rcp .bd{min-width:0}
 .ringbox li a{display:flex;align-items:center;gap:12px}
-.iart{display:inline-block;flex:none;width:64px;height:64px;background-repeat:no-repeat;background-color:transparent;filter:url(#chOlive);-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
-:root[data-ch=night] .iart{filter:url(#chOliveNight)}
+.iart{display:inline-block;flex:none;width:64px;height:64px;object-fit:contain}
+.ingrow{display:flex;flex-wrap:wrap;gap:4px 6px;margin:2px 0 2px}.ingrow .iart{width:52px;height:52px}
+.terms .iart{width:40px;height:40px;vertical-align:middle;margin-inline-end:8px}
+:root[data-ch=night] .iart{background:#E9E2D2;border-radius:6px}
 .artcredit{font:400 12px/1.4 var(--f-body);color:var(--soft);margin:8px 0 0}
 .ringbox{border:1px solid var(--line);background:var(--field,transparent);padding:16px 18px}.ringbox h2{font:900 22px var(--f-head);margin:0 0 10px}.ringbox ul{list-style:none;padding:0;margin:0 0 10px}.ringbox li{padding:6px 0;border-bottom:1px solid var(--hair);font:400 16px var(--f-body)}.ringbox li a{color:inherit;text-decoration:none}.ringbox li a:hover{color:var(--accent);text-decoration:underline}.ringbox p{font:400 14px/1.5 var(--f-body);color:var(--soft);margin:0}
 .ap ol.steps{counter-reset:st;list-style:none;padding:0;margin:0 0 1.4em}.ap ol.steps li{counter-increment:st;position:relative;padding:0 46px 14px 0;margin-bottom:12px;border-bottom:1px solid var(--hair);font:400 18px/1.6 var(--f-body)}.ap ol.steps li::before{content:counter(st);position:absolute;right:0;top:0;font:900 26px/1 var(--f-head);color:var(--accent)}
@@ -283,7 +285,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 </div>
 <script>window.CHEGZA_API = '/api';</script>
 <script src="rituals-research.js?v=3"></script>
-<script src="ingredient-art.js?v=3"></script>
+<script src="ingredient-art.js?v=4"></script>
 <script src="content.js?v=5"></script>
 <script src="core.js"></script>
 <script src="draw.js" defer></script>
@@ -325,9 +327,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     return f.length ? `<div class="rfacts">${f.map(([l, v]) => `<div${l === 'מקור התיעוד' ? ' class="fs"' : ''}><b>${l}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''; };
   const iart = t => window.ChArt ? ChArt.html(t) : '';
   const recIngr = r => { const g = ChContent.terms(r.ingredients);
-    return `<aside class="ringbox"><h2>מה צריך</h2>${g.length ? `<ul>${g.map(t => `<li><a href="${termUrl('ingredient', t)}">${iart(t)}<span>${esc(t)}</span></a></li>`).join('')}</ul>` : ''}${r.materials ? `<p>${esc(r.materials)}</p>` : ''}${g.some(t => window.ChArt && ChArt.has(t)) ? `<p class="artcredit">איורים: ${esc(ChArt.CREDIT)}</p>` : ''}</aside>`; };
+    return `<aside class="ringbox"><h2>מה צריך</h2>${g.length ? `<ul>${g.map(t => `<li><a href="${termUrl('ingredient', t)}">${iart(t)}<span>${esc(t)}</span></a></li>`).join('')}</ul>` : ''}${r.materials ? `<p>${esc(r.materials)}</p>` : ''}</aside>`; };
   const recCard = a => { const r = a.record, p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
-    return `<a class="rcard" href="${link(a)}">${r.kind ? `<span class="rk">${esc(r.kind)}</span>` : ''}<b>${esc(a.title)}</b>${a.deck ? `<p>${esc(a.deck)}</p>` : ''}<span class="rm">${esc([r.region || r.community, r.cls].filter(Boolean).join(' · '))}</span>${g.length ? `<span class="ri">מה צריך: ${esc(g.slice(0, 4).join(', '))}${g.length > 4 ? '…' : ''}</span>` : ''}${p.length ? `<span class="rf">${esc(p.join(' · '))}</span>` : ''}</a>`; };
+    return `<a class="rcard" href="${link(a)}">${r.kind ? `<span class="rk">${esc(r.kind)}</span>` : ''}<b>${esc(a.title)}</b>${g.length ? `<span class="ingrow" aria-label="מה צריך: ${esc(g.join(', '))}">${g.map(t => iart(t) || `<span class="ri">${esc(t)}</span>`).join('')}</span>` : ''}${a.deck ? `<p>${esc(a.deck)}</p>` : ''}<span class="rm">${esc([r.region || r.community, r.cls].filter(Boolean).join(' · '))}</span>${p.length ? `<span class="rf">${esc(p.join(' · '))}</span>` : ''}</a>`; };
   const recTags = r => { const p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
     return p.length || g.length ? `<div class="rtags">${p.length ? `<p><b>בעיה</b>${p.map(t => `<a href="${termUrl('problem', t)}">${esc(t)}</a>`).join('')}</p>` : ''}${g.length ? `<p><b>מרכיבים</b>${g.map(t => `<a href="${termUrl('ingredient', t)}">${esc(t)}</a>`).join('')}</p>` : ''}</div>` : ''; };
   function bodyHtml(a) {
@@ -461,7 +463,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
         document.title = 'לפי מרכיב · מאגר הטקסים · צ׳גזה';
         host.innerHTML = head('מאגר הכשפים והטקסים', 'טקסים לפי מרכיב', 'צמחים, חומרים וחפצים שמופיעים בטקסים שבמאגר. לחיצה על מרכיב מציגה את כל הטקסים שבהם הוא מופיע.')
           + (idx.length ? `<div class="letters">${[...groups.keys()].map(l => `<a href="#L-${encodeURIComponent(l)}">${esc(l)}</a>`).join('')}</div>`
-            + [...groups.entries()].map(([l, es]) => `<h2 id="L-${encodeURIComponent(l)}">${esc(l)}</h2><ul class="terms">${es.map(([t, list]) => `<li><a href="${termUrl('ingredient', t)}">${esc(t)}</a><span>${list.length}</span></li>`).join('')}</ul>`).join('')
+            + [...groups.entries()].map(([l, es]) => `<h2 id="L-${encodeURIComponent(l)}">${esc(l)}</h2><ul class="terms">${es.map(([t, list]) => `<li><a href="${termUrl('ingredient', t)}">${iart(t)}${esc(t)}</a><span>${list.length}</span></li>`).join('')}</ul>`).join('')
             : '<p class="anone">עוד אין רשומות שסומנו בהן מרכיבים.</p>');
         return;
       }
