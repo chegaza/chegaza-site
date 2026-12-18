@@ -122,6 +122,9 @@ window.ChResearch = (() => {
         source: 'Kikuta Haruka, Acta Slavica Iaponica 30 (2011), עמ׳ 69 עד 73' },
       '## אופן הביצוע\n\n1. מבשלים מאכל שמנוני כמו פלוב או מאפה מטוגן. לרוב שוחטים לשם כך תרנגולת.\n2. אוכלים יחד עם בני הבית והשכנים.\n3. האדם המבוגר או המלומד ביותר קורא פסוקים מהקוראן ומתפלל.\n4. בסוף מרימים את כפות הידיים ומעבירים אותן על הפנים.\n\n## לפי המקור\n\nבזמן התפילה מקדישים את הזכות הדתית (סבוב) לרוחות האבות ולמתים. לפי קיקוטה, קדרים בעיירה עורכים את הטקס ליד הכבשן ומטפטפים עליו מעט מדם התרנגולת, כדי לפתור בעיות בשריפת הכלים או לכבד את המורים שמתו.\n\n## מקורות\n\n- Kikuta Haruka, ״Ruh or Spirits of the Deceased as Mediators in Islamic Belief: The Case of a Town in Uzbekistan״, Acta Slavica Iaponica 30 (2011), עמ׳ 63 עד 78. [המאמר](https://src-h.slav.hokudai.ac.jp/publictn/acta/30/04KIKUTA.pdf)'],
   ];
-  return R.map(([slug, title, deck, category, record, body], i) => ({ id: 'rd_' + slug, title, deck, category, type: 'רשומת ארכיון', quote: '', tags: '', seo: '', body,
+  // טקסים שדורשים ללכוד, לפגוע או להרוג בעל חיים נשארים מחוץ לאתר (בקשת יפעת, 18.12.2026).
+  // חומר מבעל חיים שכבר קיים ולא פוגע בו, כמו שערה, נשאר.
+  const OFF = new Set(['kaparot', 'uz-is-chiqar', 'kamba-rain', 'westafrica-fishing']);
+  return R.filter(([slug]) => !OFF.has(slug)).map(([slug, title, deck, category, record, body], i) => ({ id: 'rd_' + slug, title, deck, category, type: 'רשומת ארכיון', quote: '', tags: '', seo: '', body,
     date: '2026-12-17T10:00:00.000Z', status: 'draft', cover: false, art: { img: '', artist: '', work: '', year: '', source: '', license: '' }, record: { no: i + 2, ...record } }));
 })();
