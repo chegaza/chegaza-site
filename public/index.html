@@ -448,7 +448,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       const q = new URLSearchParams(location.search), view = q.get('rituals'), prob = q.get('problem'), ingr = q.get('ingredient');
       const cur = view === 'problems' ? 'problems' : view === 'ingredients' ? 'ingredients' : 'all';
       const nav = `<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['all', '/?rituals', 'כל הטקסים'], ['problems', '/?rituals=problems', 'לפי בעיה'], ['ingredients', '/?rituals=ingredients', 'לפי מרכיב']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
-      const head = (kick, title, deck) => `<a class="back" href="${kick === 'טקסים' ? '/' : '/?rituals'}">→ ${kick === 'טקסים' ? 'לעמוד הראשון' : 'למאגר הטקסים'}</a><span class="kick">${esc(kick)}</span><h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}<p class="rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק.</p>${nav}`;
+      const head = (kick, title, deck) => `<a class="back" href="${kick === 'טקסים' ? '/' : '/?rituals'}">→ ${kick === 'טקסים' ? 'לעמוד הראשון' : 'למאגר הטקסים'}</a><span class="kick">${esc(kick)}</span><h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}<p class="rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק. כשפים שכללו פגיעה בבעלי חיים לא נכנסו למאגר צ׳גזה.</p>${nav}`;
       const rows = list => `<div class="rcards">${list.map(recCard).join('')}</div>`;
       if (view === 'problems') { // הבעיות, ותחת כל אחת הרשומות שלה
         const idx = ChContent.ritualIndex(recs, 'problems');
@@ -612,7 +612,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="rest">${side.map(sideCard).join('')}</div></div>
       ${grid.length ? `<div class="mgrid">${grid.map(gridCard).join('')}</div>` : ''}
       ${soon.length ? `<div class="soonrow"><span class="kick">בקרוב</span>${soon.map(a => `<span class="soon-t">${esc(a.title)}</span>`).join('')}</div>` : ''}</section>
-      ${recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>מאגר הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p><p class="pg-sub rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק.</p></div><a class="sharelink" href="/?share">יש טקס במשפחה? אפשר לספר לנו ←</a></div>
+      ${recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>מאגר הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p><p class="pg-sub rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק. כשפים שכללו פגיעה בבעלי חיים לא נכנסו למאגר צ׳גזה.</p></div><a class="sharelink" href="/?share">יש טקס במשפחה? אפשר לספר לנו ←</a></div>
       <div class="rcards">${recs.slice(0, 6).map(recCard).join('')}</div>${recs.length > 6 ? `<p><a class="sharelink" href="/?rituals">לכל ${recs.length} הטקסים במאגר ←</a></p>` : ''}</section>` : ''}`;
     document.querySelector('[data-ad-slot]')?.remove();
   }
