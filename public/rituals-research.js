@@ -11,7 +11,7 @@ window.ChResearch = (() => {
   const NA = 'Robert Hamill Nassau, Fetichism in West Africa: Forty Years\' Observation of Native Customs and Superstitions, ניו יורק 1904, פרק 12. [הפרק באתר sacred-texts](https://sacred-texts.com/book/fetichism-in-west-africa/chapter-xii-the-fetich-its-relations-to-daily-work-and-occupations-and-to-the-needs-of-life)';
   const nassau = { cls: 'תיעוד היסטורי', region: 'גבון', community: 'אזור גבון, לפי נסאו', period: 'סוף המאה ה־19', when: 'לא צוין' };
   const GP = 'M. A. Garcia Probert, Exploring the Life of Amulets in Palestine: From Healing and Protective Remedies to the Tawfik Canaan Collection of Palestinian Amulets, עבודת דוקטורט, אוניברסיטת ליידן 2021, טבלה 1. [העבודה במאגר של ליידן](https://scholarlypublications.universiteitleiden.nl/access/item%3A3245913/view)';
-  const canaan = { cls: 'מחקר אקדמי', kind: 'מגיה', region: 'פלסטין', community: 'ערבים פלסטינים, לפי האוסף של תאופיק כנען', period: 'המחצית הראשונה של המאה ה־20', when: 'לא צוין' };
+  const canaan = { cls: 'מחקר אקדמי', kind: 'מגיה', region: 'ארץ ישראל', community: 'ערבים פלסטינים, לפי האוסף של תאופיק כנען', period: 'המחצית הראשונה של המאה ה־20', when: 'לא צוין' };
   const HA = (p) => `J. E. Hanauer, Folk-lore of the Holy Land: Moslem, Christian and Jewish, לונדון 1907, עמ׳ ${p}. [הפרק באתר sacred-texts](https://sacred-texts.com/book/folk-lore-of-the-holy-land/xiii-some-magic-cures)`;
   const R = [
     ['berakhot-thumbs', 'שני האגודלים והזרע של יוסף', 'לחש קצר מהתלמוד הבבלי למי שנכנס לעיר וחושש מעין הרע.', 'כישוף ומאגיה',
