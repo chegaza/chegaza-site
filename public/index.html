@@ -286,7 +286,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 <script>window.CHEGZA_API = '/api';</script>
 <script src="rituals-research.js?v=5"></script>
 <script src="ingredient-art.js?v=5"></script>
-<script src="content.js?v=6"></script>
+<script src="content.js?v=7"></script>
 <script src="core.js"></script>
 <script src="draw.js" defer></script>
 <script>
@@ -557,8 +557,12 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     });
   }
   // הטקסים ממקורות בדוקים (rituals-research.js) מוצגים באתר גם כשאינם שמורים בשרת. עותק שנשמר בממשק העריכה, לפי אותו מזהה, גובר עליהם.
+  // שדות אינדקס לרשומות שנשמרו בשרת בלי בעיה ומרכיב. מה שממלאים בממשק העריכה גובר.
+  const FILL = { r001: { kind: 'אמונה עממית ומנהג', region: 'לוב', problems: ['הגנה מסכנות בדרך'], ingredients: ['מים'] } };
+  const fill = a => { const f = a.record && FILL[a.id]; if (!f) return a; const r = { ...a.record };
+    for (const k in f) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k]; return { ...a, record: r }; };
   function LOAD() {
-    const d = ChContent.load(), have = new Set(d.articles.map(a => a.id));
+    const d0 = ChContent.load(), d = { ...d0, articles: d0.articles.map(fill) }, have = new Set(d.articles.map(a => a.id));
     const extra = (window.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...a, status: 'published' }));
     return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
   }
