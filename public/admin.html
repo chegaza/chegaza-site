@@ -48,6 +48,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.55}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
 fieldset{border:1px solid var(--line);padding:14px 16px 4px;margin:0 0 16px}
 legend{font:900 19px var(--f-head);padding:0 6px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sugs button{all:unset;cursor:pointer;font:600 14px var(--f-body);border:1px solid var(--hair);padding:3px 10px;border-radius:99px}.sugs button:hover,.sugs button:focus-visible{border-color:var(--accent);color:var(--accent)}
 .moonline{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--field);border-inline-start:3px solid var(--accent);font-size:15px}
 .moonline svg{width:30px;height:30px;flex:none}
 .m-dark{fill:var(--moon-dark)}.m-lit{fill:var(--moon-lit)}.m-rim{fill:none;stroke:var(--line);stroke-width:3}
@@ -97,7 +98,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 
 <section data-panel="articles" class="wrap">
   <div class="list">
-    <div class="list-h"><div class="filters" role="group" aria-label="סינון" id="filters"></div><button type="button" class="btn pri" id="newBtn">כתבה חדשה</button></div>
+    <div class="list-h"><div class="filters" role="group" aria-label="סינון" id="filters"></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="newRec">רשומת טקס חדשה</button><button type="button" class="btn pri" id="newBtn">כתבה חדשה</button></span></div>
+    <div id="resBar"></div>
     <div id="rows"></div>
   </div>
   <div class="ed" id="editorPane"><button type="button" class="btn back" id="backBtn">→ חזרה לרשימה</button><div id="editor"><p class="empty">בחרי כתבה מהרשימה, או צרי כתבה חדשה.</p></div></div>
@@ -129,7 +131,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 </section>
 
 <script>window.CHEGZA_API = '/api';</script>
-<script src="content.js?v=2"></script>
+<script src="rituals-research.js?v=2"></script>
+<script src="content.js?v=4"></script>
 <script src="core.js"></script>
 <script>
 {
@@ -171,12 +174,51 @@ legend{font:900 19px var(--f-head);padding:0 6px}
         <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${a.cover ? '<span class="st cover">שער</span>' : ''}<span class="st ${st}">${ST[st]}</span></span>
         <small>${esc(a.category)} · ${fmt(a.date)} · לילה ${n} (${ChContent.phaseOf(n)})</small></button>`;
     }).join('') : '<p class="empty">אין כתבות בסינון הזה.</p>';
+    renderResBar();
   }
   $('#rows').addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (r) openEditor(r.dataset.id); });
+  // טקסים ממקורות בדוקים שעוד לא נכנסו לממשק: נכנסים כטיוטות, ומתפרסמים רק אחרי בדיקה
+  function renderResBar() {
+    const have = new Set(D.articles.map(a => a.id)), todo = (window.ChResearch || []).filter(a => !have.has(a.id));
+    $('#resBar').innerHTML = todo.length ? `<p class="empty" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${todo.length} טקסים למאגר, ממקורות שאפשר לבדוק, מחכים לבדיקה שלך.<button type="button" class="btn" id="resIn">הכנסה כטיוטות</button><span class="toast" id="resToast" aria-live="polite"></span></p>` : '';
+    $('#resIn')?.addEventListener('click', () => { let no = nextRecNo();
+      for (const a of todo) D.articles.push({ ...JSON.parse(JSON.stringify(a)), status: 'draft', date: new Date().toISOString(), record: { ...a.record, no: no++ } });
+      save($('#resToast'), 'נשמר. הטקסים נמצאים ברשימה כטיוטות, ולא מופיעים במגזין עד שתפרסמי אותם.'); renderRows(); renderResBar(); });
+  }
   $('#newBtn').addEventListener('click', () => {
     const a = { id: 'a' + Date.now(), title: '', category: ChContent.CATEGORIES[0], type: ChContent.TYPES[0], deck: '', quote: '', body: '', date: new Date().toISOString(), status: 'draft', cover: false, art: ChContent.emptyArt() };
     D.articles.push(a); openEditor(a.id);
   });
+
+  // רשומת טקס חדשה: נפתחת כטיוטה, עם מספר הרשומה הבא ותבנית לגוף הרשומה
+  const REC_TYPE = 'רשומת ארכיון';
+  const nextRecNo = () => Math.max(0, ...D.articles.filter(x => x.record).map(x => +x.record.no || 0)) + 1;
+  $('#newRec').addEventListener('click', () => {
+    const no = nextRecNo();
+    const a = { id: 'r' + String(no).padStart(3, '0') + '_' + Date.now().toString(36), title: '', category: 'פולקלור ומסורות', type: REC_TYPE, deck: '', quote: '', tags: '', seo: '',
+      body: '## אופן הביצוע\n\n[להשלמה]\n\n## מילים שנאמרות\n\n[להשלמה, או: לא נאמרות מילים]\n\n## מקורות\n\n- [מחבר, שם המקור, שנה, עמוד או פרק, קישור]',
+      date: new Date().toISOString(), status: 'draft', cover: false, art: ChContent.emptyArt(), record: { no, cls: '', problems: [], ingredients: [] } };
+    D.articles.push(a); openEditor(a.id);
+  });
+  const REC_ED = [['orig', 'שם בשפת המקור'], ['purpose', 'מטרה כפי שמוגדרת במסורת', 1], ['community', 'קהילה או מסורת'], ['originHistoric', 'מוצא היסטורי של המנהג'], ['period', 'תקופת התיעוד'],
+    ['materials', 'חומרים וחפצים (תיאור מלא)', 1], ['when', 'זמנים ותנאים'], ['originTestimony', 'ארץ המוצא של מוסר/ת העדות'], ['learned', 'ממי נלמד'], ['practices', 'האם מקיים/ת בעצמו/ה'], ['witness', 'מוסר/ת העדות (ראשי תיבות)'], ['collected', 'מועד איסוף העדות']];
+  const allTerms = field => [...new Set(D.articles.flatMap(x => x.record ? ChContent.terms(x.record[field]) : []))];
+  function recFields(a) {
+    const r = a.record || {}, cls = ChContent.KNOWLEDGE.includes(r.cls) || !r.cls ? ChContent.KNOWLEDGE : [r.cls, ...ChContent.KNOWLEDGE];
+    const sugs = (to, list) => list.length ? `<div class="sugs" data-to="${to}">${list.map(t => `<button type="button" data-add="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : '';
+    const probs = [...new Set([...ChContent.PROBLEMS, ...allTerms('problems')])], ingr = allTerms('ingredients');
+    return `<fieldset id="recFs"${a.type === REC_TYPE ? '' : ' hidden'}><legend>רשומת טקס בארכיון</legend>
+      <div class="grid2"><div class="f"><label for="rNo">מספר רשומה (פנימי, לא מוצג באתר)</label><input type="text" id="rNo" inputmode="numeric" value="${esc(r.no || nextRecNo())}"></div>
+        <div class="f"><label for="rKind">סוג (למסנן באתר)</label><input type="text" id="rKind" list="kindList" value="${esc(r.kind || '')}"><datalist id="kindList">${ChContent.KINDS.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+        <div class="f"><label for="rReg">אזור (למסנן באתר)</label><input type="text" id="rReg" value="${esc(r.region || '')}" placeholder="למשל: לוב, סקוטלנד, אשכנז"></div>
+        <div class="f"><label for="rCls">סוג הידע</label><select id="rCls"><option value="">בחירה</option>${cls.map(x => `<option${x === r.cls ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+      <div class="f"><label for="rSrc">מקור התיעוד, בקצרה</label><input type="text" id="rSrc" value="${esc(r.source || '')}" placeholder="למשל: Betz, The Greek Magical Papyri in Translation, 1986, PGM IV"><small>הרשימה המלאה של המקורות נשארת בגוף הרשומה, תחת ## מקורות.</small></div>
+      <div class="f"><label for="rP">בעיה שהטקס נועד לטפל בה (לאינדקס הבעיות)</label><input type="text" id="rP" value="${esc(ChContent.terms(r.problems).join(', '))}"><small>אפשר כמה, מופרדות בפסיקים. לחיצה על הצעה מוסיפה אותה.</small>${sugs('rP', probs)}</div>
+      <div class="f"><label for="rG">מרכיבים (לאינדקס הצמחים והמרכיבים)</label><input type="text" id="rG" value="${esc(ChContent.terms(r.ingredients).join(', '))}"><small>כל מרכיב בנפרד, מופרד בפסיקים, למשל: קינמון, מלח, נר לבן. כדאי לכתוב כל מרכיב תמיד באותו אופן, כדי שיתקבץ באינדקס.</small>${sugs('rG', ingr)}</div>
+      <div class="grid2">${REC_ED.map(([k, l, big]) => `<div class="f"${big ? ' style="grid-column:1/-1"' : ''}><label for="r_${k}">${l}</label>${big ? `<textarea id="r_${k}" style="min-height:70px">${esc(r[k] || '')}</textarea>` : `<input type="text" id="r_${k}" value="${esc(r[k] || '')}">`}</div>`).join('')}</div>
+      <small style="display:block;margin-bottom:12px">מה שלא ידוע: לכתוב "לא ידוע" או "להשלמה". שדה ריק לא מוצג באתר. אופן הביצוע, המילים והמקורות נכתבים בגוף הרשומה.</small>
+    </fieldset>`;
+  }
 
   /* ---- עורך כתבה ---- */
   function openEditor(id) {
@@ -195,6 +237,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
         <small>פסקאות מפרידים בשורה ריקה. כותרת ביניים: שורה שמתחילה ב־## . הציטוט המודגש נכנס אוטומטית אחרי הפסקה השנייה.</small>
         <div class="f" style="margin-top:6px"><label for="eBI">הוספת תמונה בתוך הכתבה</label><input type="file" id="eBI" accept="image/jpeg,image/png,image/webp">
         <input type="text" id="eBC" placeholder="כיתוב וקרדיט לתמונה, למשל: כתב יד לנינגרד, 1008, ויקימדיה קומונס"><small>התמונה תיכנס במקום שבו עומד הסמן בגוף הכתבה.</small></div></div>
+      ${recFields(a)}
       <fieldset><legend>יצירת אמנות וקרדיט</legend>
         <div class="imgbox"><div class="pv" id="pv">${a.art.img ? `<img src="${esc(a.art.img)}" alt="">` : 'אין תמונה'}</div>
           <div class="f" style="flex:1 1 220px"><label for="eI">העלאת תמונה</label><input type="file" id="eI" accept="image/jpeg,image/png,image/webp"><input type="text" id="eU" placeholder="או הדביקי כתובת של תמונה (https://…)" value=""><small>רק יצירות אנושיות עם זכויות שימוש מתאימות. התמונה מוקטנת אוטומטית.</small>
@@ -221,6 +264,9 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       $('#ml').innerHTML = `${svg(k, (d - ph.prevNew) / 86400000 < full)}<span>לילה ${n} · ${ChContent.phaseOf(n)} · ${(k * 100).toFixed(0)}% מואר. הכתבה תופיע בעמוד "${ChContent.phaseOf(n)}".</span>`;
     };
     $('#eW').addEventListener('input', upMoon); upMoon();
+    $('#eY').addEventListener('change', () => { $('#recFs').hidden = $('#eY').value !== REC_TYPE; });
+    $('#recFs').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; const inp = $('#' + b.parentNode.dataset.to), cur = ChContent.terms(inp.value);
+      if (!cur.includes(b.dataset.add)) inp.value = [...cur, b.dataset.add].join(', '); inp.focus(); });
     $('#eI').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return;
       $('#aToast').textContent = 'מעלה את התמונה…';
       shrink(f, !!ChContent.API).then(r => ChContent.API ? ChContent.upload(r) : r).then(url => { a.art.img = url; $('#pv').innerHTML = `<img src="${esc(url)}" alt="">`; $('#aToast').textContent = 'התמונה נטענה. אל תשכחי לשמור.'; })
@@ -238,6 +284,11 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       a.title = $('#eT').value.trim(); a.category = $('#eC').value; a.type = $('#eY').value; a.deck = $('#eD').value.trim(); a.quote = $('#eQ').value.trim(); a.body = $('#eB').value;
       a.art.artist = $('#aA').value.trim(); a.art.work = $('#aW').value.trim(); a.art.year = $('#aY').value.trim(); a.art.source = $('#aS').value.trim(); a.art.license = $('#aL').value.trim(); a.art.pos = $('#aP').value; a.art.link = $('#aK').value.trim(); a.tags = $('#eG').value.trim(); a.seo = $('#eM').value.trim();
       if ($('#eW').value) a.date = new Date($('#eW').value).toISOString();
+      if (a.type === REC_TYPE) {
+        const r = a.record = a.record || {}; r.no = +$('#rNo').value || r.no || nextRecNo(); r.cls = $('#rCls').value; r.source = $('#rSrc').value.trim(); r.kind = $('#rKind').value.trim(); r.region = $('#rReg').value.trim();
+        r.problems = ChContent.terms($('#rP').value); r.ingredients = ChContent.terms($('#rG').value);
+        for (const [k] of REC_ED) { const v = $('#r_' + k).value.trim(); if (v) r[k] = v; else delete r[k]; }
+      }
       a.status = $('#eP').checked ? 'published' : 'draft';
       if ($('#eS').checked) D.articles.forEach(x => x.cover = x === a); else a.cover = false;
       const st = ChContent.state(a);
@@ -336,7 +387,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     const body = [sec('אופן הביצוע', t.how, '[להשלמה]'), sec('מילים שנאמרות', t.words ? t.words + (t.lang ? `\n\n(שפה: ${t.lang})` : '') : '', '[להשלמה: האם נאמרות מילים]'), '## מקורות\n\n- עדות שנמסרה לצ׳גזה, ' + witnessName(t) + ', ' + new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }) + '.'].join('\n\n');
     const a = { id: 'r' + String(no).padStart(3, '0') + '_' + Date.now().toString(36), title: t.name, category: 'פולקלור ומסורות', type: 'רשומת ארכיון', deck: '', quote: '', body,
       date: new Date().toISOString(), status: 'draft', cover: false, tags: '', seo: '', art: { img: '', artist: '', work: '', year: '', source: '', license: '' }, fromTestimony: t.id,
-      record: { no, cls: 'עדות אישית ומסורת שבעל פה', orig: t.orig || 'להשלמה', purpose: t.purpose || 'להשלמה', community: t.community || 'להשלמה', originTestimony: t.country || 'להשלמה', originHistoric: 'לא ידוע', period: 'להשלמה', materials: t.materials || 'להשלמה', when: t.when || 'להשלמה', learned: t.learned || 'להשלמה', practices: t.practices || 'להשלמה', witness: initials(t.witness), collected: new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }) } };
+      record: { no, cls: 'עדות אישית ומסורת שבעל פה', orig: t.orig || 'להשלמה', purpose: t.purpose || 'להשלמה', community: t.community || 'להשלמה', originTestimony: t.country || 'להשלמה', originHistoric: 'לא ידוע', period: 'להשלמה', materials: t.materials || 'להשלמה', when: t.when || 'להשלמה', learned: t.learned || 'להשלמה', practices: t.practices || 'להשלמה', witness: initials(t.witness), collected: new Date(t.receivedAt).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }),
+        source: 'עדות שנמסרה לצ׳גזה, ' + witnessName(t), problems: [], ingredients: [] } };
     D.articles.push(a);
     try { await ChContent.saveRemote(D); toast.textContent = `נוצרה טיוטה: רשומה ${String(no).padStart(3, '0')}. היא ברשימת הכתבות.`; renderRows(); }
     catch (err) { D.articles.pop(); toast.textContent = 'השמירה לא הצליחה.'; }

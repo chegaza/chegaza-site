@@ -3,6 +3,18 @@ window.ChContent = (() => {
   const KEY = 'chegza-content-v1';
   const CATEGORIES = ['כישוף ומאגיה', 'פולקלור ומסורות', 'נפש ותודעה', 'נשים והיסטוריה', 'אמנות ותרבות', 'סמלים וקמעות', 'טקסים ומחזוריות', 'טורים אישיים'];
   const TYPES = ['מסה אישית', 'תחקיר היסטורי', 'כתבה מצולמת', 'סקירת יצירת אמנות', 'מדריך', 'ריאיון', 'רשומת ארכיון'];
+  // ארכיון הטקסים: סוגי ידע, והצעות לבעיות שהטקס נועד לטפל בהן (רשימה פתוחה, אפשר להוסיף כל מונח)
+  const KNOWLEDGE = ['תיעוד היסטורי', 'מחקר אקדמי', 'מסורת עממית', 'עדות אישית ומסורת שבעל פה'];
+  const PROBLEMS = ['אהבה וזוגיות', 'הגנה מעין הרע', 'הגנה על הבית', 'יציאה לדרך', 'פריון, הריון ולידה', 'הגנה על תינוקות וילדים', 'בריאות וריפוי', 'פרנסה ושפע', 'מזל', 'ניקוי וסילוק', 'מוות ואבל', 'ניבוי וחלומות', 'הסרת כישוף', 'צדק ונקמה'];
+  // סוג הטקס, לסינון במאגר
+  const KINDS = ['מגיה', 'כישוף', 'אמונה עממית ומנהג'];
+  // רשימת מונחים: מקבלת מערך או טקסט מופרד בפסיקים, ומחזירה מונחים נקיים בלי כפילויות
+  const terms = v => { const out = [], seen = new Set(); for (const x of (Array.isArray(v) ? v : String(v || '').split(/[,،\n]/))) { const t = String(x).replace(/\s+/g, ' ').trim(); if (t && !seen.has(t)) { seen.add(t); out.push(t); } } return out; };
+  // אינדקס: מונח → רשומות שבהן הוא מופיע, ממוין לפי א״ב
+  function ritualIndex(recs, field) {
+    const m = new Map(); for (const a of recs) for (const t of terms(a.record && a.record[field])) { if (!m.has(t)) m.set(t, []); m.get(t).push(a); }
+    return [...m.entries()].sort((x, y) => x[0].localeCompare(y[0], 'he'));
+  }
   const emptyArt = () => ({ img: '', artist: '', work: '', year: '', source: '', license: '' });
   function defaults() {
     const now = Date.now(), at = d => new Date(now + d * 86400000).toISOString(); // d<0: לפני כך וכך ימים, d>0: מתוזמן
@@ -21,7 +33,13 @@ window.ChContent = (() => {
         A(-21, 'למה פחדו מהלילה המואר?', 'כישוף ומאגיה', 'תחקיר היסטורי', 'על הירח המלא ועל מה שראו בו.'),
         A(3, 'להוסיף, לא לתקן: על כוונות שגדלות', 'נפש ותודעה', 'מסה אישית', 'על הרגע שבו משהו מתחיל לגדול.'),
         A(8, 'אמנות הוויתור: על ניקוי וסילוק', 'כישוף ומאגיה', 'מדריך', 'מה עושים עם מה שצריך לשחרר.'),
-        { ...A(5, 'טיוטה: הירח באמנות המזרח־תיכונית', 'אמנות ותרבות', 'סקירת יצירת אמנות', 'רעיון לכתבה, עדיין בכתיבה.'), status: 'draft' }],
+        { ...A(5, 'טיוטה: הירח באמנות המזרח־תיכונית', 'אמנות ותרבות', 'סקירת יצירת אמנות', 'רעיון לכתבה, עדיין בכתיבה.'), status: 'draft' },
+        // רשומות לתצוגה מקדימה בלבד, אף פעם לא בכתובות של האתר החי: עותק של רשומה 001, והרשומות ממקורות בדוקים (באתר החי הן נכנסות כטיוטות דרך ממשק העריכה)
+        ...(/^(www\.)?chegaza\.(com|pages\.dev)$/.test(location.hostname) ? [] : [{ ...A(-31, 'שפיכת מים אחרי היוצא לדרך', 'פולקלור ומסורות', 'רשומת ארכיון', ''),
+            body: '## אופן הביצוע\n\nכך תואר המנהג בעדות: "אמא ששופכת אחריי מים לפני יציאה לטיול."\n\n## מקורות\n\n- עדות אישית: י.ג., לוב, דצמבר 2026.',
+            record: { no: 1, cls: 'עדות אישית ומסורת שבעל פה', kind: 'אמונה עממית ומנהג', region: 'לוב', community: 'משפחה יהודית ממוצא טריפוליטאי, לוב', source: 'עדות אישית: י.ג., לוב, דצמבר 2026', problems: ['יציאה לדרך'], ingredients: ['מים'],
+              originTestimony: 'לוב (טריפולי), ארץ המוצא של המשפחה', originHistoric: 'לא ידוע', materials: 'מים. הכלי: להשלמה', when: 'לפני יציאה מהבית לטיול', learned: 'מהאם', witness: 'י.ג.', collected: 'דצמבר 2026' } },
+          ...(window.ChResearch || []).map(a => ({ ...a, status: 'published' }))])],
       messages: ['לא כל דבר שקט הוא שלו. לפעמים הוא רק מחכה שתשאלי את השאלה הנכונה.', 'גם לחשים עתיקים נכתבו בטיוטה.',
         'מה שסבתא קראה לו אמונה טפלה, היא קראה לו גם זיכרון.', 'אין צורך לשרוף את הגשרים. מספיק להפסיק לחצות אותם.',
         'היום מותר לך להיות לא מובנת. זה חלק מהקסם.', 'כל טקס מתחיל בהחלטה מה לא נכנס לחדר.'],
@@ -60,7 +78,7 @@ window.ChContent = (() => {
   function phaseOf(n) { return n <= 4 ? 'מולד' : n <= 13 ? 'מתמלא' : n <= 17 ? 'מלא' : 'מתמעט'; }
   function state(a, now = Date.now()) { return a.status === 'draft' ? 'draft' : new Date(a.date) > now ? 'scheduled' : 'published'; }
   function credit(art) { const p = [art.work, art.artist, art.year].filter(Boolean).join(', '); return [p, art.source, art.license].filter(Boolean).join(' · '); }
-  return { KEY, API, fetchRemote, saveRemote, session, login, logout, upload, CATEGORIES, TYPES, emptyArt, defaults, load, save, reset, nightOf, phaseOf, state, credit };
+  return { KNOWLEDGE, PROBLEMS, KINDS, terms, ritualIndex, KEY, API, fetchRemote, saveRemote, session, login, logout, upload, CATEGORIES, TYPES, emptyArt, defaults, load, save, reset, nightOf, phaseOf, state, credit };
 })();
 // המסרים מהמאגר שלך מוזנים למסר היומי
 try { window.CHEGZA_MESSAGES = JSON.parse(localStorage.getItem(window.CHEGZA_API ? 'chegza-remote-cache' : 'chegza-content-v1') || 'null')?.messages; } catch (e) {}
