@@ -178,6 +178,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .rsrc{border-inline-start:3px solid var(--accent);padding:4px 14px;margin:26px 0 0;font:400 15px/1.55 var(--f-body)}.rsrc b{display:block;font:600 13px var(--f-body);color:var(--soft)}
 @media(max-width:760px){.rcp{grid-template-columns:1fr;gap:20px}.rfacts div+div{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--hair)}}
 .idxnav{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 22px}.idxnav a{font:600 16px var(--f-body);color:inherit;text-decoration:none;padding:10px 16px 7px;border-bottom:3px solid transparent}.idxnav a[aria-current=page]{border-bottom-color:var(--accent)}.idxnav a:hover{color:var(--accent)}
+.swrap{position:relative}.sugg{position:absolute;inset-inline:0;top:100%;margin:-6px 0 0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--line);border-top:0;z-index:20;max-height:60vh;overflow:auto;box-shadow:0 8px 18px rgba(0,0,0,.12)}.sugg li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;font:400 17px var(--f-body);cursor:pointer;border-top:1px solid var(--hair)}.sugg li:first-child{border-top:0}.sugg li b{font-weight:700}.sugg li small{font:600 12px var(--f-body);color:var(--soft);white-space:nowrap}.sugg li:hover,.sugg li[aria-selected=true]{background:var(--field)}.sugg li.snone{cursor:default;color:var(--soft)}
 .asrch{width:100%;box-sizing:border-box;font:400 18px var(--f-body);padding:10px 12px;border:1px solid var(--line);background:transparent;color:inherit;margin:0 0 6px}.asrch:focus{outline:2px solid var(--accent);outline-offset:1px}.anone{font:400 16px var(--f-body);color:var(--soft)}
 .at small.rt{color:var(--accent)}.arow[hidden]{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rtags{margin:-6px 0 28px;font:400 15px var(--f-body)}.rtags p{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.rtags b{font-weight:600;color:var(--soft);min-width:72px}.rtags a{border:1px solid var(--line);padding:3px 11px;border-radius:99px;color:inherit;text-decoration:none}.rtags a:hover{border-color:var(--accent);color:var(--accent)}
@@ -479,20 +480,39 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       const opts = FILT.map(([k, l, get]) => [k, l, get, [...new Set(recs.flatMap(a => get(a.record)))].sort((x, y) => x.localeCompare(y, 'he'))]).filter(f => f[3].length);
       document.title = 'מאגר הטקסים · צ׳גזה';
       host.innerHTML = head('טקסים', 'מאגר הכשפים והטקסים', 'טקסים, כשפים ומנהגים, כל אחד עם הסיבה שבגללה עשו אותו, מה צריך, איך עשו אותו ומאיפה התיעוד. <a href="/?share">יש טקס במשפחה? אפשר לספר לנו</a>')
-        + (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, מטרה או מרכיב" value="${esc(q.get('q') || '')}">
+        + (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><div class="swrap"><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, מטרה או מרכיב" value="${esc(q.get('q') || '')}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="asugg"><ul class="sugg" id="asugg" role="listbox" aria-label="הצעות" hidden></ul></div>
           <div class="rfilt">${opts.map(([k, l, , vals]) => `<label>${l}<select data-f="${k}"><option value="">הכול</option>${vals.map(v => `<option${q.get(k) === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}</div>
           <p class="rcount" aria-live="polite"><span id="rnum"></span><button type="button" id="rclear" hidden>ניקוי הסינון</button></p><div class="rcards" id="rlist"></div>` : '<p>עוד אין רשומות.</p>')
         + (arts.length ? `<h2>כתבות על טקסים</h2><div class="arows">${arts.map(item).join('')}</div>` : '');
       const inp = document.getElementById('asrch'), list = document.getElementById('rlist');
       if (list) {
-        const hay = a => [a.title, a.deck, ...Object.values(a.record).flat()].filter(x => typeof x === 'string').join(' ').toLowerCase();
-        const run = () => { const v = inp.value.trim().toLowerCase(), sel = {}; host.querySelectorAll('[data-f]').forEach(x => { if (x.value) sel[x.dataset.f] = x.value; });
+        const norm = x => String(x).replace(/[\u0591-\u05C7]/g, '').toLowerCase();
+        const hay = a => norm([a.title, a.deck, ...Object.values(a.record).flat()].filter(x => typeof x === 'string').join(' '));
+        const run = () => { const v = norm(inp.value.trim()), sel = {}; host.querySelectorAll('[data-f]').forEach(x => { if (x.value) sel[x.dataset.f] = x.value; });
           const hits = recs.filter(a => (!v || hay(a).includes(v)) && opts.every(([k, , get]) => !sel[k] || get(a.record).includes(sel[k])));
           list.innerHTML = hits.map(recCard).join('') || '<p class="anone">לא נמצאו טקסים. אפשר לנסות מילה אחרת או להסיר מסנן.</p>';
           document.getElementById('rnum').textContent = hits.length === recs.length ? (recs.length === 1 ? 'טקס אחד במאגר' : `${recs.length} טקסים במאגר`) : `${hits.length} מתוך ${recs.length} טקסים`;
           document.getElementById('rclear').hidden = !v && !Object.keys(sel).length;
           const ps = new URLSearchParams(); if (v) ps.set('q', inp.value.trim()); for (const k in sel) ps.set(k, sel[k]); history.replaceState(null, '', '/?rituals' + (ps.toString() ? '&' + ps : '')); };
-        inp.addEventListener('input', run); host.querySelectorAll('[data-f]').forEach(x => x.addEventListener('change', run));
+        // הצעות שנפתחות מתחת לתיבת החיפוש עם כל אות: טקסים, מטרות, מרכיבים ואזורים
+        const sug = document.getElementById('asugg'), SK = [['problem', 'מטרה'], ['ingredient', 'מרכיב'], ['region', 'אזור']];
+        const pool = [...recs.map(a => ({ t: a.title, l: 'טקס', go: () => { location.href = link(a); } })),
+          ...SK.flatMap(([k, l]) => { const f = opts.find(o => o[0] === k); return f ? f[3].map(t => ({ t, l, go: () => { const el = host.querySelector(`[data-f="${k}"]`); el.value = t; inp.value = ''; close(); run(); } })) : []; })];
+        let shown = [], at = -1;
+        const close = () => { sug.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); at = -1; };
+        const mark = (t, v) => { const n = norm(t), i = n.indexOf(v); if (i < 0) return esc(t); let a = 0, b = 0; for (let j = 0, k = 0; j < t.length; j++) { if (!/[\u0591-\u05C7]/.test(t[j])) { if (k === i) a = j; if (k === i + v.length - 1) b = j + 1; k++; } } while (b < t.length && /[\u0591-\u05C7]/.test(t[b])) b++; return esc(t.slice(0, a)) + '<b>' + esc(t.slice(a, b)) + '</b>' + esc(t.slice(b)); };
+        const suggest = () => { const v = norm(inp.value.trim()); if (!v) { close(); return; }
+          shown = pool.filter(x => norm(x.t).includes(v)).sort((x, y) => (norm(y.t).startsWith(v) - norm(x.t).startsWith(v))).slice(0, 8); at = -1;
+          sug.innerHTML = shown.length ? shown.map((x, i) => `<li role="option" id="sg${i}" data-i="${i}"><span>${mark(x.t, v)}</span><small>${x.l}</small></li>`).join('') : '<li class="snone">אין הצעות למילה הזאת</li>';
+          sug.hidden = false; inp.setAttribute('aria-expanded', 'true'); };
+        const hi = i => { at = i; sug.querySelectorAll('[role=option]').forEach((li, j) => li.setAttribute('aria-selected', j === i ? 'true' : 'false')); if (i >= 0) inp.setAttribute('aria-activedescendant', 'sg' + i); };
+        sug.addEventListener('mousedown', e => e.preventDefault());
+        sug.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) shown[+li.dataset.i].go(); });
+        inp.addEventListener('keydown', e => { if (sug.hidden || !shown.length) return;
+          if (e.key === 'ArrowDown') { e.preventDefault(); hi((at + 1) % shown.length); } else if (e.key === 'ArrowUp') { e.preventDefault(); hi(at <= 0 ? shown.length - 1 : at - 1); }
+          else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); shown[at].go(); } else if (e.key === 'Escape') close(); });
+        inp.addEventListener('blur', () => setTimeout(close, 150)); inp.addEventListener('focus', suggest);
+        inp.addEventListener('input', () => { run(); suggest(); }); host.querySelectorAll('[data-f]').forEach(x => x.addEventListener('change', run));
         document.getElementById('rclear').addEventListener('click', () => { inp.value = ''; host.querySelectorAll('[data-f]').forEach(x => { x.value = ''; }); run(); });
         run(); }
       return;
