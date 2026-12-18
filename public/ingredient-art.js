@@ -8,6 +8,6 @@ window.ChArt = (() => {
   const key = t => { t = String(t || '').trim(); return SET.has(t) ? t : (ALIAS[t] && SET.has(ALIAS[t]) ? ALIAS[t] : ''); };
   const src = t => { const k = key(t); return k ? '/ingredients/' + encodeURIComponent(k.replace(' / ', ' - ')) + '.webp' : ''; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"})[c]);
-  const html = (t, cls = '') => { const s = src(t); return s ? '<img class="iart' + (cls ? ' ' + cls : '') + '" src="' + s + '" alt="' + esc(t) + '" title="' + esc(t) + '" loading="lazy" width="64" height="64">' : ''; };
+  const html = (t, cls = '') => { const s = src(t); return s ? '<img class="iart' + (cls ? ' ' + cls : '') + '" src="' + s + '" alt="' + esc(t) + '" title="' + esc(t) + '" loading="lazy" width="32" height="32">' : ''; };
   return { html, src, has: t => !!key(t), LABELS };
 })();
