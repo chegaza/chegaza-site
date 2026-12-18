@@ -1,15 +1,15 @@
 /* צ׳גזה – איורי מרכיבים (דוגמה).
-   תחריטים בוטניים מ־Köhler's Medizinal-Pflanzen (גרה, 1887), איורים של אמני הספר (וולטר מילר ואחרים).
+   ליטוגרפיות צבעוניות (לא תחריטים) מ־Köhler's Medizinal-Pflanzen (גרה, 1887), איורים של אמני הספר (וולטר מילר ואחרים).
    נחלת הכלל, מתוך ויקישיתוף. לא נוצרו ב־AI. החיתוך והגוון הירוק נעשים בדפדפן, הקובץ המקורי לא משתנה. */
 window.ChArt = (() => {
   const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
   const CREDIT = 'Köhler’s Medizinal-Pflanzen, גרה 1887. נחלת הכלל, ויקישיתוף';
   // מונח → קובץ, גודל התמונה (רוחב 500), ותיבת חיתוך ריבועית [x, y, צלע]
   const ART = {
-    'אגוזים': { p: 'b/b1/Juglans_regia_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-081.jpg', h: 658, c: [2, 494, 112], name: 'Juglans regia, אגוז המלך' },
     'תפוח': { p: 'c/c9/Malus_domestica_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-108.jpg', h: 628, c: [100, 410, 180], name: 'Malus domestica, תפוח' },
     'חיטה': { p: '0/01/Triticum_aestivum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-274.jpg', h: 609, c: [330, 55, 140], name: 'Triticum aestivum, חיטה' },
-    'קינמון': { p: '2/24/Cinnamomum_verum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-182.jpg', h: 641, c: [280, 415, 185], name: 'Cinnamomum verum, קינמון' }
+    'זרעי קנבוס': { p: 'f/f9/Cannabis_sativa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-026.jpg', h: 650, c: [150, 150, 200], name: 'Cannabis sativa, קנבוס' },
+    'בוטנים': { p: 'a/a4/Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg', h: 650, c: [150, 150, 200], name: 'Arachis hypogaea, בוטן' }
   };
   // מסנן SVG: כל קו בתחריט הופך לדיו בגוון ירוק זית אחד, והנייר הלבן נעשה שקוף
   const M = (r, g, b) => `0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} -0.34 -1.144 -0.116 1.55 0`;

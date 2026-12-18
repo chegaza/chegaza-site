@@ -48,24 +48,24 @@ p.deck{font:400 20px/1.5 'Frank Ruhl Libre',serif;color:#57514A;max-width:62ch}
 <body>
 <main>
 <h1>שלוש דרכים להציג מרכיבים</h1>
-<p class="deck">אותם ארבעה מרכיבים, בתוך תיבת ״מה צריך״ של עמוד טקס. בשתי הראשונות התחריט מופיע שלם, בלי חיתוך.</p>
+<p class="deck">ארבעה מרכיבים מטקסים שבמאגר, בתוך תיבת ״מה צריך״ של עמוד טקס. בשתי הראשונות האיור מופיע שלם, בלי חיתוך.</p>
 
 <h2>ביום</h2>
 <div class="row" id="day"></div>
 <h2>בלילה</h2>
 <div class="row night" id="night"></div>
 
-<p class="credit" style="color:#57514A;margin-top:28px">התחריטים: Köhler’s Medizinal-Pflanzen, גרה 1887, איורים של אמני הספר ובהם וולטר מילר. נחלת הכלל, מתוך ויקישיתוף. לא נוצרו ב־AI.</p>
+<p class="credit" style="color:#57514A;margin-top:28px">האיורים: ליטוגרפיות צבעוניות מתוך Köhler’s Medizinal-Pflanzen, גרה 1887, של אמני הספר ובהם וולטר מילר. נחלת הכלל, מתוך ויקישיתוף. לא נוצרו ב־AI.</p>
 </main>
 <script src="ingredient-art.js?v=3"></script>
 <script>
-const T = ['אגוזים','תפוח','חיטה','קינמון'];
+const T = ['תפוח','חיטה','זרעי קנבוס','בוטנים'];
 const src = t => { const p = ChArt.ART[t].p; return `https://upload.wikimedia.org/wikipedia/commons/thumb/${p}/330px-${p.split('/').pop()}`; };
 const alt = t => ChArt.ART[t].name;
-const credit = '<p class="credit">איורים: תחריטי קוהלר, 1887, נחלת הכלל</p>';
-const o1 = `<div class="pane"><h3>1. תחריט שלם במסגרת</h3><p class="what">כמו בקרוסלות: מסגרת בצבע אחד, השם על השוליים התחתונים</p>
-  <div class="box"><b>מה צריך</b><div class="frames">${T.map(t => `<figure class="fr"><img loading="lazy" alt="${alt(t)}" src="${src(t)}"><figcaption>${t}</figcaption></figure>`).join('')}</div>${credit}</div></div>`;
-const o2 = `<div class="pane"><h3>2. מדליון עגול</h3><p class="what">התחריט כולו בתוך עיגול, בירוק זית, כמו חותמת</p>
+const credit = '<p class="credit">איורים: ליטוגרפיות מתוך ספר הצמחים של קוהלר, 1887, נחלת הכלל</p>';
+const o1 = `<div class="pane"><h3>1. איור שלם במסגרת</h3><p class="what">כמו בקרוסלות: מסגרת בצבע אחד, השם על השוליים התחתונים</p>
+  <div class="box"><b>מה צריך</b><div class="frames">${T.map(t => `<figure class="fr"><img loading="lazy" alt="${alt(t)}" src="${src(t)}"><figcaption>${t}</figcaption></figure>`).join('')}</div><div class="tags" style="margin-top:12px"><span class="tag">אגוזים</span></div><p class="what" style="margin:6px 0 0">מרכיב שאין לו איור מקורי מתאים מופיע כתווית</p>${credit}</div></div>`;
+const o2 = `<div class="pane"><h3>2. מדליון עגול</h3><p class="what">האיור כולו בתוך עיגול, בירוק זית, כמו חותמת</p>
   <div class="box"><b>מה צריך</b><ul class="meds">${T.map(t => `<li><span class="med"><img loading="lazy" alt="${alt(t)}" src="${src(t)}"></span>${t}</li>`).join('')}</ul>${credit}</div></div>`;
 const o3 = `<div class="pane"><h3>3. בלי תמונות</h3><p class="what">תוויות בירוק זית, בסגנון עיתון ישן</p>
   <div class="box"><b>מה צריך</b><div class="tags">${T.map(t => `<span class="tag">${t}</span>`).join('')}</div></div></div>`;
