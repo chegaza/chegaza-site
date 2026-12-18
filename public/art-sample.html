@@ -4,59 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>דוגמה: איורי מרכיבים · צ׳גזה</title>
+<title>דוגמה: שלוש דרכים להציג מרכיבים · צ׳גזה</title>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EFE9DC;--ink:#1A1714;--soft:#57514A;--line:#1A1714;--hair:#C8BFAE;--field:#DDD4C2}
-.night{--bg:#15130F;--ink:#EDE5D3;--soft:#B0A794;--line:#EDE5D3;--hair:#3A352C;--field:#24201A}
-body{margin:0;background:#EFE9DC;color:#1A1714;font:400 17px/1.6 'Assistant',sans-serif}
-main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+:root{--bg:#EFE9DC;--ink:#1A1714;--soft:#57514A;--line:#1A1714;--hair:#C8BFAE;--field:#DDD4C2;--olive:#5E6B2A;--frame:#1A1714;--framet:#EFE9DC}
+.night{--bg:#15130F;--ink:#EDE5D3;--soft:#B0A794;--line:#EDE5D3;--hair:#3A352C;--field:#24201A;--olive:#AEB878;--frame:#EDE5D3;--framet:#15130F}
+body{margin:0;background:#EFE9DC;color:#1A1714;font:400 18px/1.6 'Assistant',sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
 h1{font:900 clamp(34px,5vw,54px)/1 'Frank Ruhl Libre',serif;margin:0 0 8px}
 h2{font:900 24px 'Frank Ruhl Libre',serif;margin:34px 0 12px;border-bottom:1px solid #1A1714;padding-bottom:6px}
-p.deck{font:400 20px/1.5 'Frank Ruhl Libre',serif;color:#57514A;max-width:60ch}
-.panes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.pane{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:18px}
-.pane h3{font:700 18px 'Frank Ruhl Libre',serif;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center}
-.grid figure{margin:0}.grid figcaption{font:600 15px 'Assistant';margin-top:6px}
-.iart{display:inline-block;width:120px;height:120px;background-repeat:no-repeat;filter:url(#chOlive);-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
-.night .iart{filter:url(#chOliveNight)}
-.box{background:var(--field);border:1px solid var(--line);padding:14px 16px;max-width:320px}
-.box b{font:900 20px 'Frank Ruhl Libre',serif;display:block;margin-bottom:6px}
-.box ul{list-style:none;margin:0;padding:0}.box li{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--hair)}
-.box .iart{width:56px;height:56px}
-.orig{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.orig img{width:100%;border:1px solid #C8BFAE}
-.credit{font-size:14px;color:#57514A}
-@media (max-width:760px){.panes{grid-template-columns:1fr}.grid,.orig{grid-template-columns:repeat(2,1fr)}}
+p.deck{font:400 20px/1.5 'Frank Ruhl Libre',serif;color:#57514A;max-width:62ch}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pane{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:16px}
+.pane h3{font:900 22px/1.2 'Frank Ruhl Libre',serif;margin:0 0 4px}
+.pane .what{font-size:16px;color:var(--soft);margin:0 0 12px}
+.box{background:var(--field);border:1px solid var(--line);padding:14px 16px}
+.box>b{font:900 21px 'Frank Ruhl Libre',serif;display:block;margin-bottom:10px}
+.credit{font-size:15px;color:var(--soft);margin:10px 0 0;line-height:1.45}
+
+/* 1: full engraving on a solid frame, name on the thicker bottom edge */
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fr{margin:0;background:var(--frame);padding:6px 6px 0}
+.fr img{display:block;width:100%;aspect-ratio:500/630;object-fit:cover;object-position:top;background:#EFE9DC}
+.fr figcaption{color:var(--framet);font:700 17px/1 'Frank Ruhl Libre',serif;text-align:center;padding:9px 0 10px}
+
+/* 2: whole engraving in a round olive medallion */
+.meds{list-style:none;margin:0;padding:0}
+.meds li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--hair);font:600 18px 'Assistant'}
+.meds li:last-child{border-bottom:0}
+.med{flex:none;width:78px;height:78px;border-radius:50%;border:1.5px solid var(--olive);box-shadow:inset 0 0 0 4px var(--field),inset 0 0 0 5px var(--olive);display:grid;place-items:center;overflow:hidden;background:var(--field)}
+.med img{height:64px;width:auto;filter:url(#chOlive)}
+.night .med img{filter:url(#chOliveNight)}
+
+/* 3: no images, olive labels in printed style */
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tag{font:700 19px/1 'Frank Ruhl Libre',serif;color:var(--olive);border:1.5px solid var(--olive);padding:9px 14px 8px;letter-spacing:.01em}
+.tag::before{content:'❧';font-size:15px;margin-left:7px;opacity:.85}
+
+@media (max-width:900px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
-<h1>דוגמה: איורי מרכיבים</h1>
-<p class="deck">ארבעה מרכיבים מתוך תחריטים בוטניים מ־1887, חתוכים וצבועים בגוון אחד של ירוק זית. אותו איור, ביום ובלילה.</p>
+<h1>שלוש דרכים להציג מרכיבים</h1>
+<p class="deck">אותם ארבעה מרכיבים, בתוך תיבת ״מה צריך״ של עמוד טקס. בשתי הראשונות התחריט מופיע שלם, בלי חיתוך.</p>
 
-<h2>האיורים</h2>
-<div class="panes">
-  <div class="pane"><h3>מצב יום</h3><div class="grid" id="g1"></div></div>
-  <div class="pane night"><h3>מצב לילה</h3><div class="grid" id="g2"></div></div>
-</div>
+<h2>ביום</h2>
+<div class="row" id="day"></div>
+<h2>בלילה</h2>
+<div class="row night" id="night"></div>
 
-<h2>בתיבת ״מה צריך״ בעמוד טקס</h2>
-<div class="panes">
-  <div class="pane"><div class="box" id="b1"></div></div>
-  <div class="pane night"><div class="box" id="b2"></div></div>
-</div>
-
-<h2>התחריטים המקוריים</h2>
-<div class="orig" id="o"></div>
-<p class="credit">המקור: Franz Eugen Köhler, Köhler’s Medizinal-Pflanzen in naturgetreuen Abbildungen, גרה 1887. האיורים של אמני הספר, ובהם וולטר מילר. נחלת הכלל, מתוך ויקישיתוף. לא נוצרו ב־AI. החיתוך והגוון נעשים בדפדפן, והקובץ המקורי לא משתנה.</p>
+<p class="credit" style="color:#57514A;margin-top:28px">התחריטים: Köhler’s Medizinal-Pflanzen, גרה 1887, איורים של אמני הספר ובהם וולטר מילר. נחלת הכלל, מתוך ויקישיתוף. לא נוצרו ב־AI.</p>
 </main>
 <script src="ingredient-art.js?v=3"></script>
 <script>
-const T = ChArt.terms, fig = t => `<figure>${ChArt.html(t)}<figcaption>${t}</figcaption></figure>`;
-g1.innerHTML = g2.innerHTML = T.map(fig).join('');
-b1.innerHTML = b2.innerHTML = '<b>מה צריך</b><ul>' + ['תפוח','אגוזים','חיטה'].map(t => `<li>${ChArt.html(t)}<span>${t}</span></li>`).join('') + '</ul>';
-o.innerHTML = T.map(t => { const a = ChArt.ART[t]; return `<figure style="margin:0"><img loading="lazy" alt="${a.name}" src="https://upload.wikimedia.org/wikipedia/commons/thumb/${a.p}/330px-${a.p.split('/').pop()}"><figcaption class="credit">${a.name}</figcaption></figure>`; }).join('');
+const T = ['אגוזים','תפוח','חיטה','קינמון'];
+const src = t => { const p = ChArt.ART[t].p; return `https://upload.wikimedia.org/wikipedia/commons/thumb/${p}/330px-${p.split('/').pop()}`; };
+const alt = t => ChArt.ART[t].name;
+const credit = '<p class="credit">איורים: תחריטי קוהלר, 1887, נחלת הכלל</p>';
+const o1 = `<div class="pane"><h3>1. תחריט שלם במסגרת</h3><p class="what">כמו בקרוסלות: מסגרת בצבע אחד, השם על השוליים התחתונים</p>
+  <div class="box"><b>מה צריך</b><div class="frames">${T.map(t => `<figure class="fr"><img loading="lazy" alt="${alt(t)}" src="${src(t)}"><figcaption>${t}</figcaption></figure>`).join('')}</div>${credit}</div></div>`;
+const o2 = `<div class="pane"><h3>2. מדליון עגול</h3><p class="what">התחריט כולו בתוך עיגול, בירוק זית, כמו חותמת</p>
+  <div class="box"><b>מה צריך</b><ul class="meds">${T.map(t => `<li><span class="med"><img loading="lazy" alt="${alt(t)}" src="${src(t)}"></span>${t}</li>`).join('')}</ul>${credit}</div></div>`;
+const o3 = `<div class="pane"><h3>3. בלי תמונות</h3><p class="what">תוויות בירוק זית, בסגנון עיתון ישן</p>
+  <div class="box"><b>מה צריך</b><div class="tags">${T.map(t => `<span class="tag">${t}</span>`).join('')}</div></div></div>`;
+day.innerHTML = night.innerHTML = o1 + o2 + o3;
 </script>
 </body>
 </html>
