@@ -9,6 +9,8 @@ window.ChArtPage = (() => {
   const url = w => '/?art=' + encodeURIComponent(w.slug);
   const creditLine = w => [w.titleHe, w.artist, w.year].filter(Boolean).join(', ');
   // חיתוך מהקובץ המקורי: מיכל בגודל הפרט, והתמונה המלאה ממוקמת בתוכו. בלי עיבוד ובלי השלמה.
+  const lab = (w, k, d) => (w.labels && k in w.labels) ? w.labels[k] : d;
+  const lb = (w, k, d) => { const v = lab(w, k, d); return v ? `<b>${esc(v)}</b> ` : ''; };
   const crop = (w, d, i, lazy) => { const [x, y, cw, ch] = d.rect, r = (cw * w.img.w) / (ch * w.img.h);
     return `<button type="button" class="acrop" data-zoom="${i}" style="aspect-ratio:${r.toFixed(4)}" aria-label="הגדלה: ${esc(d.title)}"><img src="${esc(w.img.full)}" alt="${esc(d.title)}: ${esc(d.seen.replace(/\{\d+\}/g, ''))}"${lazy ? ' loading="lazy"' : ''} decoding="async" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></button>`; };
   const meta = (w) => [
@@ -33,7 +35,7 @@ window.ChArtPage = (() => {
     const opts = F.map(([k, l, get, order]) => { const have = [...new Set(list.flatMap(get))]; return [k, l, get, order ? order.filter(t => have.includes(t)) : have.sort((a, b) => a.localeCompare(b, 'he'))]; });
     document.title = 'אמנות · צ׳גזה';
     host.innerHTML = `<div class="artwrap"><a class="back" href="/">→ לעמוד הראשון</a><span class="kick">אמנות</span><h1>אמנות</h1>
-      <p class="deck">יצירות שעוסקות בכישוף, בפולקלור ובטקסים, וכל אחת מהן בכתבה משלה: הפרטים, ההקשר והמקורות.</p>
+      <p class="deck">יצירות על כישוף ופולקלור שנתקענו מולן. בכל כתבה אנחנו נעמדות מול יצירה אחת ונכנסות לפרטים.</p>
       ${list.length ? `<div class="rfilt">${opts.map(([k, l, , vals]) => `<label>${l}<select data-f="${k}"><option value="">הכול</option>${vals.map(v => `<option${q.get(k) === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}</div><p class="rcount" aria-live="polite" id="anum"></p>` : ''}
       <div class="artg" id="artg"></div>
       <p class="amore"><a href="/?c=${encodeURIComponent('אמנות ותרבות')}">לכתבות על אמנות ותרבות במגזין ←</a></p></div>`;
@@ -65,9 +67,9 @@ window.ChArtPage = (() => {
       <section class="anat"><h2>אנטומיה של היצירה</h2>
       ${w.details.map((d, i) => `<article class="adet" id="d${i + 1}"><figure class="az">${crop(w, d, i, i > 0)}<figcaption>${esc(cap)}</figcaption></figure>
         <div class="adtx"><span class="anum">${i + 1}</span><h3>${esc(d.title)}</h3><span class="akt">${esc(d.kt)}</span>
-        <p><b>מה רואים.</b> ${ref(d.seen)}</p><p><b>ההקשר.</b> ${ref(d.context)}</p>${d.magic ? `<p><b>הקשר למאגיה.</b> ${ref(d.magic)}</p>` : ''}
+        <p>${lb(w,'seen','מה רואים.')}${ref(d.seen)}</p><p>${lb(w,'context','ההקשר.')}${ref(d.context)}</p>${d.magic ? `<p>${lb(w,'magic','הקשר למאגיה.')}${ref(d.magic)}</p>` : ''}
         <a class="aback" href="#awork">↑ חזרה ליצירה</a></div></article>`).join('')}</section>
-      <div class="atext ains"><h2>מה נשאר אחרי ההתבוננות</h2><p>${ref(w.insight)}</p></div>
+      <div class="atext ains"><h2>${esc(lab(w,'insight','מה נשאר אחרי ההתבוננות'))}</h2><p>${ref(w.insight)}</p></div>
       <section class="atext asrc"><h2>מקורות</h2><ol>${w.sources.map((s, i) => `<li id="src-${i + 1}">${s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)}</li>`).join('')}</ol>
       <p class="akey">סוגי הידע בפרטים: פרקטיקה מתועדת, דימוי אמנותי, סמל דתי, מסורת ספרותית, פרשנות מחקרית.</p></section>
       ${w.status !== 'published' && w.verify ? `<aside class="averify"><h2>לבדיקה לפני פרסום</h2><ul>${Object.values(w.verify).map(v => `<li>${esc(v)}</li>`).join('')}</ul></aside>` : ''}
