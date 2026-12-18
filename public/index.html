@@ -158,6 +158,19 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .pg-sub{font:400 15px/1.5 var(--f-body);color:var(--soft);margin:6px 0 0}
 .arows{display:flex;flex-direction:column}.arow{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}.arow:hover b{text-decoration:underline}
 .rnote{font-size:.85em;opacity:.8;margin:.3em 0 .8em}
+.rfilt{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;margin:0 0 10px}.rfilt label{display:flex;flex-direction:column;gap:4px;font:600 13px var(--f-body);color:var(--soft)}.rfilt select{font:400 16px var(--f-body);padding:8px 10px;border:1px solid var(--line);background:var(--field,transparent);color:var(--ink,inherit);border-radius:0}
+.rcount{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font:400 15px var(--f-body);color:var(--soft);margin:4px 0 18px}.rcount button{font:600 14px var(--f-body);background:none;border:0;border-bottom:1px solid var(--accent);color:var(--accent);padding:0;cursor:pointer}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin:0 0 30px}
+.rcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);padding:16px 18px 14px;color:inherit;text-decoration:none;background:var(--field,transparent)}.rcard:hover{border-color:var(--accent)}.rcard:hover b{text-decoration:underline}
+.rcard .rk{align-self:flex-start;font:600 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:1px 9px;border-radius:99px}.rcard b{font:700 21px/1.25 var(--f-head)}.rcard p{font:400 15px/1.5 var(--f-body);margin:0}
+.rcard .rm{font:400 13px var(--f-body);color:var(--soft)}.rcard .rf{font:600 13px var(--f-body);color:var(--accent);margin-top:auto;padding-top:6px;border-top:1px solid var(--hair)}.rcard .ri{font:400 13px var(--f-body);color:var(--soft)}
+.rbadges{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.rbadges span{font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px}
+.rfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:2px solid var(--line);border-bottom:2px solid var(--line);margin:22px 0 18px}.rfacts div{padding:12px 14px 12px 0}.rfacts div+div{border-inline-start:1px solid var(--hair);padding-inline-start:14px}.rfacts b{display:block;font:600 13px var(--f-body);color:var(--soft);margin-bottom:3px}.rfacts span{font:400 16px/1.45 var(--f-body)}
+.rcp{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:34px;align-items:start}.rcp .bd{min-width:0}
+.ringbox{border:1px solid var(--line);background:var(--field,transparent);padding:16px 18px}.ringbox h2{font:900 22px var(--f-head);margin:0 0 10px}.ringbox ul{list-style:none;padding:0;margin:0 0 10px}.ringbox li{padding:6px 0;border-bottom:1px solid var(--hair);font:400 16px var(--f-body)}.ringbox li a{color:inherit;text-decoration:none}.ringbox li a:hover{color:var(--accent);text-decoration:underline}.ringbox p{font:400 14px/1.5 var(--f-body);color:var(--soft);margin:0}
+.ap ol.steps{counter-reset:st;list-style:none;padding:0;margin:0 0 1.4em}.ap ol.steps li{counter-increment:st;position:relative;padding:0 46px 14px 0;margin-bottom:12px;border-bottom:1px solid var(--hair);font:400 18px/1.6 var(--f-body)}.ap ol.steps li::before{content:counter(st);position:absolute;right:0;top:0;font:900 26px/1 var(--f-head);color:var(--accent)}
+.rsrc{border-inline-start:3px solid var(--accent);padding:4px 14px;margin:26px 0 0;font:400 15px/1.55 var(--f-body)}.rsrc b{display:block;font:600 13px var(--f-body);color:var(--soft)}
+@media(max-width:760px){.rcp{grid-template-columns:1fr;gap:20px}.rfacts div+div{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--hair)}}
 .idxnav{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 22px}.idxnav a{font:600 16px var(--f-body);color:inherit;text-decoration:none;padding:10px 16px 7px;border-bottom:3px solid transparent}.idxnav a[aria-current=page]{border-bottom-color:var(--accent)}.idxnav a:hover{color:var(--accent)}
 .asrch{width:100%;box-sizing:border-box;font:400 18px var(--f-body);padding:10px 12px;border:1px solid var(--line);background:transparent;color:inherit;margin:0 0 6px}.asrch:focus{outline:2px solid var(--accent);outline-offset:1px}.anone{font:400 16px var(--f-body);color:var(--soft)}
 .at small.rt{color:var(--accent)}.arow[hidden]{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -265,7 +278,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   <footer><span>צ׳גזה · Chegaza · מגזין שחי לפי הירח · <a href="/?privacy" style="color:inherit">מדיניות פרטיות</a></span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
-<script src="content.js?v=3"></script>
+<script src="rituals-research.js?v=1"></script>
+<script src="content.js?v=4"></script>
 <script src="core.js"></script>
 <script src="draw.js" defer></script>
 <script>
@@ -296,14 +310,20 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const REC_F = [['orig','שם בשפת המקור'],['purpose','מטרה כפי שמוגדרת במסורת'],['community','קהילה או מסורת משפחתית'],['originTestimony','ארץ המוצא של מוסרת העדות'],['originHistoric','מוצא היסטורי של המנהג'],['period','תקופת התיעוד'],['materials','חומרים וחפצים'],['when','זמנים ותנאים'],['learned','ממי נלמד'],['practices','האם מקיימת בעצמה'],['witness','מוסרת העדות'],['collected','מועד איסוף העדות']];
   const recNo = r => String(r && r.no || '').padStart(3, '0');
   const unk = v => /^(לא ידוע|להשלמה)/.test(v || '');
-  const recHtml = r => `<table class="rec">${REC_F.filter(([k]) => r[k]).map(([k, l]) => `<tr><th>${l}</th><td${unk(r[k]) ? ' class="unk"' : ''}>${esc(r[k])}</td></tr>`).join('')}${r.source ? `<tr><th>מקור התיעוד</th><td${unk(r.source) ? ' class="unk"' : ''}>${esc(r.source)}</td></tr>` : ''}</table>`;
+  const REC_SHOWN = ['purpose', 'community', 'period', 'materials', 'when'];
+  const recHtml = r => !REC_F.some(([k]) => r[k] && !REC_SHOWN.includes(k)) ? '' : `<table class="rec">${REC_F.filter(([k]) => r[k] && !REC_SHOWN.includes(k)).map(([k, l]) => `<tr><th>${l}</th><td${unk(r[k]) ? ' class="unk"' : ''}>${esc(r[k])}</td></tr>`).join('')}</table>`;
   // מאגר הטקסים: קישורים לאינדקס הבעיות ולאינדקס המרכיבים
-  const termUrl = (kind, t) => `/?${kind}=${encodeURIComponent(t)}`;
+  const termUrl = (kind, t) => `/?rituals&${kind}=${encodeURIComponent(t)}`;
+  // תצוגת מתכון: תגיות, עובדות בקצרה, רשימת מצרכים, וכרטיס במאגר
+  const recBadges = r => [r.kind, r.cls].filter(Boolean).length ? `<div class="rbadges">${[r.kind, r.cls].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+  const recFacts = r => { const f = [['למה', r.purpose], ['איפה', [r.region, r.community].filter(Boolean).join(': ')], ['מתי', r.when], ['תקופת התיעוד', r.period], ['מקור התיעוד', r.source]].filter(([, v]) => v && !unk(v));
+    return f.length ? `<div class="rfacts">${f.map(([l, v]) => `<div><b>${l}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''; };
+  const recIngr = r => { const g = ChContent.terms(r.ingredients);
+    return `<aside class="ringbox"><h2>מה צריך</h2>${g.length ? `<ul>${g.map(t => `<li><a href="${termUrl('ingredient', t)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}${r.materials ? `<p>${esc(r.materials)}</p>` : ''}</aside>`; };
+  const recCard = a => { const r = a.record, p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
+    return `<a class="rcard" href="${link(a)}">${r.kind ? `<span class="rk">${esc(r.kind)}</span>` : ''}<b>${esc(a.title)}</b>${a.deck ? `<p>${esc(a.deck)}</p>` : ''}<span class="rm">${esc([r.region || r.community, r.cls].filter(Boolean).join(' · '))}</span>${g.length ? `<span class="ri">מה צריך: ${esc(g.slice(0, 4).join(', '))}${g.length > 4 ? '…' : ''}</span>` : ''}${p.length ? `<span class="rf">${esc(p.join(' · '))}</span>` : ''}</a>`; };
   const recTags = r => { const p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
     return p.length || g.length ? `<div class="rtags">${p.length ? `<p><b>בעיה</b>${p.map(t => `<a href="${termUrl('problem', t)}">${esc(t)}</a>`).join('')}</p>` : ''}${g.length ? `<p><b>מרכיבים</b>${g.map(t => `<a href="${termUrl('ingredient', t)}">${esc(t)}</a>`).join('')}</p>` : ''}</div>` : ''; };
-  const recRow = a => { const r = a.record, p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
-    const hay = [a.title, r.orig, r.community, r.originHistoric, r.purpose, r.materials, ...p, ...g].filter(Boolean).join(' ').toLowerCase();
-    return `<a class="arow" href="${link(a)}" data-s="${esc(hay)}"><span class="ano">${recNo(r)}</span><span class="at"><b>${esc(a.title)}</b><small>${esc(r.community || '')}</small>${p.length ? `<small class="rt">${esc(p.join(' · '))}</small>` : ''}</span>${r.cls ? `<span class="rcls">${esc(r.cls)}</span>` : ''}</a>`; };
   function bodyHtml(a) {
     const lines = String(a.body || '').replace(/\r/g, '').split('\n');
     const blocks = []; let cur = [];
@@ -329,6 +349,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
         out.push(`<aside class="cta"><h3>${esc(ps.shift() || '')}</h3>${ps.map(x => `<p>${inl(x)}</p>`).join('')}${/^(\/|https:\/\/)/.test(bu || '') ? `<a class="ctabtn" href="${esc(bu)}">${esc(bl)}</a>` : ''}</aside>`); continue; }
       if (b.startsWith('## ')) { const h = b.slice(3), pm = h.match(/^(.{1,30}?)\s+\|\s+(.+)$/); out.push(pm ? `<h2 class="stop"><span class="place">${esc(pm[1])}</span><span class="st">${esc(pm[2])}</span></h2>` : `<h2>${esc(h)}</h2>`); continue; }
       const ls = b.split('\n');
+      if (ls.every(x => /^\d+\. /.test(x))) { out.push(`<ol class="steps">${ls.map(x => `<li>${inl(x.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`); continue; }
       if (ls.every(x => /^- /.test(x))) { out.push(`<ul class="src">${ls.map(x => `<li>${inl(x.slice(2))}</li>`).join('')}</ul>`); continue; }
       out.push(`<p>${inl(b).replace(/\n/g, '<br>')}</p>`); n++;
       if (n === 2 && a.quote && !/\[\[\s*ציטוט/.test(a.body || '')) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
@@ -344,18 +365,18 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     document.title = a.title + ' · צ׳גזה';
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
-    host.innerHTML = `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">מאגר הכשפים והטקסים · רשומה ${recNo(R)}</span>${R.cls ? `<span class="rcls">${esc(R.cls)}</span>` : ''}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recHtml(R) + recTags(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
+    host.innerHTML = `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">מאגר הכשפים והטקסים</span>${recBadges(R)}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
+      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R ? recFacts(R) + recTags(R) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="/?share&for=${encodeURIComponent(a.id)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
       ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
-      <div class="bd">${bodyHtml(a)}</div>${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
+      ${R ? `<div class="rcp">${recIngr(R)}<div><div class="bd">${bodyHtml(a)}</div>${recHtml(R)}</div></div>` : `<div class="bd">${bodyHtml(a)}</div>`}${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/?share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
     const md = document.querySelector('meta[name="description"]'); if (md && (a.seo || a.deck)) md.setAttribute('content', a.seo || a.deck);
   }
   function drawFill(id, host) {
     const a = ChContent.load().articles.find(x => x.id === id && x.record);
     if (!a) { host.innerHTML = '<a class="back" href="/">→ לעמוד הראשון</a><p>הרשומה לא נמצאה.</p>'; return; }
     const R = a.record, miss = REC_F.filter(([k]) => k !== 'witness' && k !== 'collected' && (!R[k] || /^(לא ידוע|להשלמה)/.test(R[k])));
-    document.title = 'השלמה לרשומה ' + recNo(R) + ' · צ׳גזה';
-    host.innerHTML = `<a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a><span class="kick">מאגר הכשפים והטקסים · השלמה לרשומה ${recNo(R)}</span>
+    document.title = 'השלמה לרשומה: ' + a.title + ' · צ׳גזה';
+    host.innerHTML = `<a class="back" href="/?a=${encodeURIComponent(a.id)}">→ חזרה לרשומה</a><span class="kick">מאגר הכשפים והטקסים · השלמה לרשומה</span>
       <h1>${esc(a.title)}</h1>
       <p class="deck">צ׳גזה שמה לעצמה למטרה לתעד ולהנגיש ידע על טקסים מתרבויות שונות, כדי שהידע הזה לא ייעלם. היכרות עם המנהג הזה יכולה לעזור להשלים את מה שחסר.</p>
       <p class="sintro">אנחנו מבקשים תיעוד נאמן למה שזכור לך שהיה. אפשר למלא רק את מה שידוע, ולהשאיר את השאר ריק. מה שלא ידוע, אפשר לכתוב "לא ידוע".</p>
@@ -413,23 +434,14 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
     const pub = D.articles.filter(a => ChContent.state(a) === 'published').sort((x, y) => new Date(y.date) - new Date(x.date));
-    const recs = pub.filter(a => isRec(a) && a.record).sort((x, y) => (x.record.no || 0) - (y.record.no || 0));
+    const recs = pub.filter(a => isRec(a) && a.record).sort((x, y) => x.title.localeCompare(y.title, 'he'));
     const item = a => `<a class="arow" href="${link(a)}"><span class="at"><b>${esc(a.title)}</b><small>${esc(isRec(a) ? (a.record.community || '') : (a.deck || ''))}</small></span>${isRec(a) && a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`;
     if (mode === 'rituals') {
       const q = new URLSearchParams(location.search), view = q.get('rituals'), prob = q.get('problem'), ingr = q.get('ingredient');
-      const cur = prob || view === 'problems' ? 'problems' : ingr || view === 'ingredients' ? 'ingredients' : 'all';
-      const nav = `<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['all', '/?rituals', 'כל הרשומות'], ['problems', '/?rituals=problems', 'לפי בעיה'], ['ingredients', '/?rituals=ingredients', 'לפי מרכיב']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+      const cur = view === 'problems' ? 'problems' : view === 'ingredients' ? 'ingredients' : 'all';
+      const nav = `<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['all', '/?rituals', 'כל הטקסים'], ['problems', '/?rituals=problems', 'לפי בעיה'], ['ingredients', '/?rituals=ingredients', 'לפי מרכיב']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
       const head = (kick, title, deck) => `<a class="back" href="${kick === 'טקסים' ? '/' : '/?rituals'}">→ ${kick === 'טקסים' ? 'לעמוד הראשון' : 'למאגר הטקסים'}</a><span class="kick">${esc(kick)}</span><h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}<p class="rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק.</p>${nav}`;
-      const rows = list => `<div class="arows">${list.map(recRow).join('')}</div>`;
-      if (prob || ingr) { // כל הרשומות של מונח אחד
-        const field = prob ? 'problems' : 'ingredients', term = prob || ingr;
-        const hits = recs.filter(a => ChContent.terms(a.record[field]).includes(term));
-        document.title = term + ' · מאגר הטקסים · צ׳גזה';
-        host.innerHTML = head(prob ? 'אינדקס הבעיות' : 'אינדקס המרכיבים', term, hits.length ? `${hits.length === 1 ? 'רשומה אחת' : hits.length + ' רשומות'} במאגר ${prob ? 'נועדו לטפל בזה, לפי המסורת שבה תועדו' : 'כוללות את המרכיב הזה'}.` : '')
-          + (hits.length ? rows(hits) : `<p class="anone">עוד אין במאגר רשומות ${prob ? 'בנושא הזה' : 'עם המרכיב הזה'}.</p>`)
-          + `<p class="sharebox">מכירים טקס ${prob ? 'בנושא הזה' : 'עם המרכיב הזה'}? <a href="/?share">אפשר לספר לנו</a></p>`;
-        return;
-      }
+      const rows = list => `<div class="rcards">${list.map(recCard).join('')}</div>`;
       if (view === 'problems') { // הבעיות, ותחת כל אחת הרשומות שלה
         const idx = ChContent.ritualIndex(recs, 'problems');
         document.title = 'לפי בעיה · מאגר הטקסים · צ׳גזה';
@@ -447,17 +459,28 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
             : '<p class="anone">עוד אין רשומות שסומנו בהן מרכיבים.</p>');
         return;
       }
-      const arts = pub.filter(a => !isRec(a) && a.category === 'טקסים ומחזוריות'), qs = q.get('q') || '';
-      document.title = 'טקסים · צ׳גזה';
-      host.innerHTML = head('טקסים', 'מאגר הכשפים והטקסים', 'רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד. <a href="/?share">יש טקס במשפחה? אפשר לספר לנו</a>')
-        + (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, קהילה, בעיה או מרכיב" value="${esc(qs)}"><p class="anone" id="anone" hidden>לא נמצאו רשומות. אפשר לנסות מילה אחרת.</p>` + rows(recs) : '<p>עוד אין רשומות.</p>')
+      // המאגר: כרטיסים כמו באתר מתכונים, עם מסננים שאפשר לשלב
+      const arts = pub.filter(a => !isRec(a) && a.category === 'טקסים ומחזוריות');
+      const FILT = [['problem', 'בעיה', r => ChContent.terms(r.problems)], ['ingredient', 'מרכיב', r => ChContent.terms(r.ingredients)], ['kind', 'סוג', r => r.kind ? [r.kind] : []], ['region', 'אזור', r => r.region ? [r.region] : []], ['cls', 'סוג הידע', r => r.cls ? [r.cls] : []]];
+      const opts = FILT.map(([k, l, get]) => [k, l, get, [...new Set(recs.flatMap(a => get(a.record)))].sort((x, y) => x.localeCompare(y, 'he'))]).filter(f => f[3].length);
+      document.title = 'מאגר הטקסים · צ׳גזה';
+      host.innerHTML = head('טקסים', 'מאגר הכשפים והטקסים', 'טקסים, כשפים ומנהגים, כל אחד עם הסיבה שבגללה עשו אותו, מה צריך, איך עשו אותו ומאיפה התיעוד. <a href="/?share">יש טקס במשפחה? אפשר לספר לנו</a>')
+        + (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, בעיה או מרכיב" value="${esc(q.get('q') || '')}">
+          <div class="rfilt">${opts.map(([k, l, , vals]) => `<label>${l}<select data-f="${k}"><option value="">הכול</option>${vals.map(v => `<option${q.get(k) === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}</div>
+          <p class="rcount" aria-live="polite"><span id="rnum"></span><button type="button" id="rclear" hidden>ניקוי הסינון</button></p><div class="rcards" id="rlist"></div>` : '<p>עוד אין רשומות.</p>')
         + (arts.length ? `<h2>כתבות על טקסים</h2><div class="arows">${arts.map(item).join('')}</div>` : '');
-      const inp = document.getElementById('asrch');
-      if (inp) { const run = () => { const v = inp.value.trim().toLowerCase(); let n = 0;
-          host.querySelectorAll('.arow[data-s]').forEach(r => { const ok = !v || r.dataset.s.includes(v); r.hidden = !ok; if (ok) n++; });
-          document.getElementById('anone').hidden = n > 0;
-          const u = new URL(location.href); if (v) u.searchParams.set('q', inp.value.trim()); else u.searchParams.delete('q'); history.replaceState(null, '', u); };
-        inp.addEventListener('input', run); if (qs) run(); }
+      const inp = document.getElementById('asrch'), list = document.getElementById('rlist');
+      if (list) {
+        const hay = a => [a.title, a.deck, ...Object.values(a.record).flat()].filter(x => typeof x === 'string').join(' ').toLowerCase();
+        const run = () => { const v = inp.value.trim().toLowerCase(), sel = {}; host.querySelectorAll('[data-f]').forEach(x => { if (x.value) sel[x.dataset.f] = x.value; });
+          const hits = recs.filter(a => (!v || hay(a).includes(v)) && opts.every(([k, , get]) => !sel[k] || get(a.record).includes(sel[k])));
+          list.innerHTML = hits.map(recCard).join('') || '<p class="anone">לא נמצאו טקסים. אפשר לנסות מילה אחרת או להסיר מסנן.</p>';
+          document.getElementById('rnum').textContent = hits.length === recs.length ? `${recs.length} טקסים במאגר` : `${hits.length} מתוך ${recs.length} טקסים`;
+          document.getElementById('rclear').hidden = !v && !Object.keys(sel).length;
+          const ps = new URLSearchParams(); if (v) ps.set('q', inp.value.trim()); for (const k in sel) ps.set(k, sel[k]); history.replaceState(null, '', '/?rituals' + (ps.toString() ? '&' + ps : '')); };
+        inp.addEventListener('input', run); host.querySelectorAll('[data-f]').forEach(x => x.addEventListener('change', run));
+        document.getElementById('rclear').addEventListener('click', () => { inp.value = ''; host.querySelectorAll('[data-f]').forEach(x => { x.value = ''; }); run(); });
+        run(); }
       return;
     }
     const arts = pub.filter(a => a.category === cat);
@@ -572,7 +595,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       ${grid.length ? `<div class="mgrid">${grid.map(gridCard).join('')}</div>` : ''}
       ${soon.length ? `<div class="soonrow"><span class="kick">בקרוב</span>${soon.map(a => `<span class="soon-t">${esc(a.title)}</span>`).join('')}</div>` : ''}</section>
       ${recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>מאגר הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p><p class="pg-sub rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק.</p></div><a class="sharelink" href="/?share">יש טקס במשפחה? אפשר לספר לנו ←</a></div>
-      <div class="arows">${recs.map(a => `<a class="arow" href="${link(a)}"><span class="ano">${recNo(a.record)}</span><span class="at"><b>${esc(a.title)}</b><small>${esc(a.record.community || '')}</small></span>${a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`).join('')}</div></section>` : ''}`;
+      <div class="rcards">${recs.slice(0, 6).map(recCard).join('')}</div>${recs.length > 6 ? `<p><a class="sharelink" href="/?rituals">לכל ${recs.length} הטקסים במאגר ←</a></p>` : ''}</section>` : ''}`;
     document.querySelector('[data-ad-slot]')?.remove();
   }
   const CARDS = [
