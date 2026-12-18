@@ -286,7 +286,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 <script>window.CHEGZA_API = '/api';</script>
 <script src="rituals-research.js?v=5"></script>
 <script src="ingredient-art.js?v=5"></script>
-<script src="content.js?v=8"></script>
+<script src="content.js?v=9"></script>
 <script src="core.js"></script>
 <script src="draw.js" defer></script>
 <script>
@@ -326,8 +326,10 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   const recFacts = r => { const f = [['למה', r.purpose], ['איפה', r.community || r.region], ['מתי', r.when], ['תקופת התיעוד', r.period], ['מקור התיעוד', r.source]].filter(([, v]) => v && !unk(v));
     return f.length ? `<div class="rfacts">${f.map(([l, v]) => `<div${l === 'מקור התיעוד' ? ' class="fs"' : ''}><b>${l}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''; };
   const iart = t => window.ChArt ? ChArt.html(t) : '';
+  // בתיבת ״מה צריך״ לא מציגים משפט שעוד מחכה להשלמה, וגם לא משפט שרק חוזר על המרכיב היחיד ברשימה.
   const recIngr = r => { const g = ChContent.terms(r.ingredients);
-    return `<aside class="ringbox"><h2>מה צריך</h2>${g.length ? `<ul>${g.map(t => `<li><a href="${termUrl('ingredient', t)}">${iart(t)}<span>${esc(t)}</span></a></li>`).join('')}</ul>` : ''}${r.materials ? `<p>${esc(r.materials)}</p>` : ''}</aside>`; };
+    const m = (r.materials || '').split(/(?<=\.)\s+/).filter(x => !/להשלמה|^לא ידוע/.test(x)).join(' ').trim(), mOk = m && !g.includes(m.replace(/\.$/, ''));
+    return `<aside class="ringbox"><h2>מה צריך</h2>${g.length ? `<ul>${g.map(t => `<li><a href="${termUrl('ingredient', t)}">${iart(t)}<span>${esc(t)}</span></a></li>`).join('')}</ul>` : ''}${mOk ? `<p>${esc(m)}</p>` : ''}</aside>`; };
   const recCard = a => { const r = a.record, p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
     return `<a class="rcard" href="${link(a)}">${r.kind ? `<span class="rk">${esc(r.kind)}</span>` : ''}<b>${esc(a.title)}</b>${g.length ? `<span class="ingrow" aria-label="מה צריך: ${esc(g.join(', '))}">${g.map(t => iart(t) || `<span class="ri">${esc(t)}</span>`).join('')}</span>` : ''}${a.deck ? `<p>${esc(a.deck)}</p>` : ''}<span class="rm">${esc([r.region || r.community, r.cls].filter(Boolean).join(' · '))}</span>${p.length ? `<span class="rf">${esc(p.join(' · '))}</span>` : ''}</a>`; };
   const recTags = r => { const p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
