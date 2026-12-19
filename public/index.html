@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://svs.gsfc.nasa.gov"><link rel="preconnect" href="https://svs.gsfc.nasa.gov" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="art/art.css?v=1">
 <style>
 :root{--f-head:'Frank Ruhl Libre',serif;--f-body:'Assistant',sans-serif;--f-rashi:'Noto Rashi Hebrew',serif;--w-head:700;
   --bg:#EFE9DC;--ink:#1A1714;--soft:#57514A;--line:#1A1714;--hair:#C8BFAE;--accent:#9E2B25;--plate:#1A1714;--field:#DDD4C2;
@@ -273,7 +274,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
     </div>
     <div class="dateline"><span class="dl-date"><span data-date="greg"></span> · <span data-date="he"></span></span><span class="dl-sun" data-sun></span>
-      <nav aria-label="קטגוריות"><a href="/?c=כישוף ומאגיה">כישוף</a><a href="/?c=פולקלור ומסורות">פולקלור</a><a href="/?c=נפש ותודעה">נפש</a><a href="/?c=נשים והיסטוריה">נשים והיסטוריה</a><a href="/?c=אמנות ותרבות">אמנות</a><a href="/?c=סמלים וקמעות">סמלים</a><a href="/?rituals">מאגר הטקסים</a><a href="/?c=טורים אישיים">טורים</a></nav></div>
+      <nav aria-label="קטגוריות"><a href="/?c=כישוף ומאגיה">כישוף</a><a href="/?c=פולקלור ומסורות">פולקלור</a><a href="/?c=נפש ותודעה">נפש</a><a href="/?c=נשים והיסטוריה">נשים והיסטוריה</a><a href="/?art">אמנות</a><a href="/?c=סמלים וקמעות">סמלים</a><a href="/?rituals">מאגר הטקסים</a><a href="/?c=טורים אישיים">טורים</a></nav></div>
     <div class="moonrow" aria-label="מחזור הירח הנוכחי"><div class="mr-h"><span id="nightNo" hidden></span><span id="cTxt"></span></div><div class="days" id="days"></div></div>
   </header>
 
@@ -288,6 +289,8 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 </div>
 <script>window.CHEGZA_API = '/api';</script>
 <script src="rituals-research.js?v=7"></script>
+<script src="art/works.js?v=3"></script>
+<script src="art/art.js?v=2"></script>
 <script src="ingredient-art.js?v=5"></script>
 <script src="content.js?v=9"></script>
 <script src="core.js?v=2"></script>
@@ -428,6 +431,14 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       } catch (err) { msg.textContent = 'אין חיבור כרגע. כדאי לנסות שוב בעוד רגע.'; }
       btn.disabled = false;
     });
+  }
+  function drawArt() {
+    document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
+    ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
+    let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; document.querySelector('main').prepend(host); }
+    host.className = 'ap artp'; host.dataset.art = location.search;
+    const slug = new URLSearchParams(location.search).get('art'), arts = LOAD().articles.filter(a => ChContent.state(a) === 'published');
+    if (slug) ChArtPage.work(host, ChArtPage.works(), slug, arts); else ChArtPage.index(host, ChArtPage.works());
   }
   function drawPrivacy() {
     document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
@@ -605,6 +616,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     if (qid) { drawArticle(LOAD(), qid); return; }
     if (new URLSearchParams(location.search).has('share')) { drawShare(); return; }
     if (new URLSearchParams(location.search).has('privacy')) { drawPrivacy(); return; }
+    if (new URLSearchParams(location.search).has('art')) { const h = document.getElementById('apage'); if (h && h.dataset.art === location.search) return; drawArt(); return; }
     { const q = new URLSearchParams(location.search); if (q.has('rituals') || q.get('problem') || q.get('ingredient')) { drawList(LOAD(), 'rituals'); return; } if (q.get('c')) { drawList(LOAD(), 'cat', q.get('c')); return; } }
     const D = LOAD(), now = new Date(), ph = ChAstro.phases(now), age = (now - ph.prevNew) / 86400000, night = Math.floor(age) + 1;
     let fullAge = (ph.nextFull - ph.prevNew) / 86400000; if (ph.nextFull > ph.nextNew) fullAge -= SYN;
@@ -668,7 +680,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   let a0 = 'red'; try { a0 = localStorage.getItem('chegza-acc') || 'red'; } catch (e) {}
   setAcc(a0);
   document.addEventListener('click', e => {
-    const im = e.target.closest('.ap figure img, .strip .card img'); if (!im) return;
+    const im = e.target.closest('.ap figure img, .strip .card img'); if (im && im.closest('.artp')) return; if (!im) return;
     const cap = im.closest('figure').querySelector('figcaption, span')?.textContent || im.alt || '';
     const big = im.src.replace(/\/(960|1200|1280)px-/, '/1920px-');
     const box = document.createElement('div'); box.className = 'zbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'תמונה מוגדלת');
