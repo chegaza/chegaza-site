@@ -601,7 +601,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
   // ניסוח מעודכן לשדה שנשמר בשרת. מחליף רק את הנוסח הישן, כך שעריכה חדשה בממשק העריכה גוברת.
   const FIX = { r001: { when: ['לפני יציאה מהבית לטיול', 'לפני יציאה מהבית לנסיעה מרוחקת או ממושכת'] } };
   // תיקון ניסוח בגוף כתבה שנשמרה בשרת. מחליף רק את הנוסח הישן, כך שעריכה חדשה בממשק העריכה גוברת.
-  const TXT = { p1_1797086739515: [['כדאי לדייק בהשפעה שלו, כי היא לא פשוטה.', 'כדאי לבחון בזהירות את ההשפעה שלו, כי היא לא פשוטה.']] };
+  const TXT = { p1_1797086739515: [['כדאי לדייק בהשפעה שלו, כי היא לא פשוטה.', 'כדאי לבחון בזהירות את ההשפעה שלו, כי היא לא פשוטה.'], ['בנינווה במאה השביעית לפני הספירה.', 'בנינווה במאה השביעית לפני הספירה.\n\n[[תמונה: /media/maqlu-tablet-3-k2728-tall.jpg | הלוח השלישי של מקלו, ״שריפה״. נינווה, הספרייה של אשורבניפל, המאה ה־7 לפנה״ס, חימר. המוזיאון הבריטי, לונדון, K.2728. צילום: מתוך Robert W. Rogers, The Religion of Babylonia and Assyria, ניו יורק, 1908. Public Domain. [למקור](https://commons.wikimedia.org/wiki/File:The_religion_of_Babylonia_and_Assyria_especially_in_its_relations_to_Israel_%281908%29_%2814595837520%29.jpg)]]']] };
   const txt = a => { const t = TXT[a.id]; if (!t || typeof a.body !== 'string') return a; let b = a.body; for (const [o, n] of t) b = b.split(o).join(n); return b === a.body ? a : { ...a, body: b }; };
   const fill = a0 => { const a = txt(a0), f = a.record && FILL[a.id], x = a.record && FIX[a.id]; if (!f && !x) return a; const r = { ...a.record };
     for (const k in f || {}) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k];
