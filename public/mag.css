@@ -178,3 +178,5 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 @media(max-width:700px){.bowl{margin-inline:-12px}}
 /* מילון בטלפון: שם המונח, התמונה והקרדיט במרכז, כמו הקערה */
 @media(max-width:700px){.ap .glos .gf.tall{max-width:none}.b-out .lk-t,.b-out .lk-t bdi{text-align:center}.glos .gf img{display:block;object-position:center top;margin-inline:auto}.ap .glos .gf figcaption{text-align:center;text-wrap:balance}}
+/* הצילום של הציור של סרג׳נט כולל שוליים שחורים של הסריקה: חותכים אותם ומגדילים בחזרה לגודל המסגרת */
+img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
