@@ -187,3 +187,5 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 .c-list{list-style:none;margin:14px 0 0;padding:0}.c-list li{border-top:1px solid var(--hair)}.c-list button{width:100%;font:700 21px/1.25 var(--f-head);color:var(--ink);background:none;border:0;padding:14px 6px;min-height:48px;cursor:pointer;text-align:center}.c-list button:hover,.c-list button:focus-visible{color:var(--accent)}
 .c-go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0 0}.c-go button{font:700 19px/1 var(--f-body);color:var(--bg);background:var(--ink);border:1px solid var(--ink);padding:16px 28px;min-height:48px;cursor:pointer}.c-go .c-back{color:var(--ink);background:none}.c-go [hidden]{display:none}.c-go button:hover{color:var(--bg);background:var(--accent);border-color:var(--accent)}
 @media(max-width:700px){.c-stage{margin-inline:-14px}}
+/* הצילום של הציור של סרג׳נט כולל שוליים שחורים של הסריקה: חותכים אותם ומגדילים בחזרה לגודל המסגרת */
+img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
