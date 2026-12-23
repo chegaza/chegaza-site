@@ -164,7 +164,7 @@ window.ChArtWall = [
   "y": "בערך 1500",
   "c": "הגלריה הלאומית לאמנות, וושינגטון",
   "lic": "CC0",
-  "pos": "50% 20%",
+  "pos": "50% 0%",
   "alt": "תחריט בשחור־לבן. זקנה רוכבת לאחור על תיש, ומתחתיה ארבעה פוטי.",
   "s": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Albrecht_D%C3%BCrer%2C_Witch_Riding_on_a_Goat%2C_c._1500-1501%2C_NGA_6674.jpg/500px-Albrecht_D%C3%BCrer%2C_Witch_Riding_on_a_Goat%2C_c._1500-1501%2C_NGA_6674.jpg",
   "m": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Albrecht_D%C3%BCrer%2C_Witch_Riding_on_a_Goat%2C_c._1500-1501%2C_NGA_6674.jpg/960px-Albrecht_D%C3%BCrer%2C_Witch_Riding_on_a_Goat%2C_c._1500-1501%2C_NGA_6674.jpg",
@@ -196,7 +196,8 @@ window.ChArtWall = [
   "m": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg/1280px-Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg",
   "l": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg/1280px-Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg",
-  "wide": true
+  "wide": true,
+  "z": "1.03"
  },
  {
   "t": "קירקה הקנאית",
@@ -231,11 +232,12 @@ window.ChArtWall = [
   "c": "ספריית בודליאן, אוקספורד",
   "lic": "נחלת הכלל",
   "pos": "50% 50%",
-  "alt": "איור מכתב יד ערבי: דמות של שד בצבעים עזים.",
+  "alt": "איור מכתב יד ערבי. שד עם קרניים יושב בידיים שלובות, וסביבו דמויות קטנות.",
   "s": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Kitab_al-Bulhan_--_devil.jpg/500px-Kitab_al-Bulhan_--_devil.jpg",
   "m": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Kitab_al-Bulhan_--_devil.jpg",
   "l": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Kitab_al-Bulhan_--_devil.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Kitab_al-Bulhan_--_devil.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Kitab_al-Bulhan_--_devil.jpg",
+  "z": "1.12"
  },
  {
   "t": "הכישוף של מרלין",
@@ -257,7 +259,7 @@ window.ChArtWall = [
   "c": "מוזיאון וולטרס, בולטימור",
   "lic": "נחלת הכלל",
   "pos": "50% 30%",
-  "alt": "דמות מלאך מצוירת בקו שחור ובצבעים, מתוך מגילת תפילות מאגית.",
+  "alt": "מלאך כהה עור בגלימה צהובה מחזיק חרב, בקווים שחורים פשוטים.",
   "s": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Archangel_Phanuel%2C_Ethiopian_scroll.jpg/500px-Archangel_Phanuel%2C_Ethiopian_scroll.jpg",
   "m": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Archangel_Phanuel%2C_Ethiopian_scroll.jpg/960px-Archangel_Phanuel%2C_Ethiopian_scroll.jpg",
   "l": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Archangel_Phanuel%2C_Ethiopian_scroll.jpg/1280px-Archangel_Phanuel%2C_Ethiopian_scroll.jpg",
@@ -270,7 +272,7 @@ window.ChArtWall = [
   "c": "מוזיאון ברמינגהם, אלבמה",
   "lic": "נחלת הכלל",
   "pos": "50% 20%",
-  "alt": "אישה כהת שיער יושבת בין ספרים וכלי כישוף ומביטה ישר אל הצופה.",
+  "alt": "אישה בכיסוי ראש אדום ובשמלה בהירה יושבת על הרצפה ומחזיקה מטה. מאחוריה נר ארוך וגולגולת.",
   "s": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/L%27Envo%C3%BBteuse_%28The_Sorceress%29_Georges_Merle.jpg/500px-L%27Envo%C3%BBteuse_%28The_Sorceress%29_Georges_Merle.jpg",
   "m": "https://upload.wikimedia.org/wikipedia/commons/c/c8/L%27Envo%C3%BBteuse_%28The_Sorceress%29_Georges_Merle.jpg",
   "l": "https://upload.wikimedia.org/wikipedia/commons/c/c8/L%27Envo%C3%BBteuse_%28The_Sorceress%29_Georges_Merle.jpg",
@@ -287,7 +289,8 @@ window.ChArtWall = [
   "s": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Talismanic_Scroll_MET_DP119750.jpg/500px-Talismanic_Scroll_MET_DP119750.jpg",
   "m": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Talismanic_Scroll_MET_DP119750.jpg/960px-Talismanic_Scroll_MET_DP119750.jpg",
   "l": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Talismanic_Scroll_MET_DP119750.jpg/1280px-Talismanic_Scroll_MET_DP119750.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Talismanic_Scroll_MET_DP119750.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Talismanic_Scroll_MET_DP119750.jpg",
+  "z": "1.24"
  },
  {
   "t": "מעוף המכשפות",
