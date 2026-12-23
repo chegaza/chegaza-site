@@ -152,6 +152,9 @@ globalThis.ChRender = (() => {
     return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
   }
   const published = D => D.articles.filter(shown).sort((x, y) => new Date(y.date) - new Date(x.date));
+  // ארבע הכתבות הראשונות בעמוד הבית מופיעות גם כשהטקסט שלהן עוד לא מוכן, כמו באתר המקורי
+  const frontList = D => { const all = D.articles.filter(a => !isRec(a) && ChContent.state(a) === 'published').sort((x, y) => new Date(y.date) - new Date(x.date)), c = all.find(a => a.cover) || all[0]; return c ? [c, ...all.filter(a => a !== c).slice(0, 3)] : []; };
+  const soon = (D, a) => !hasText(a) && frontList(D).some(x => x.id === a.id);
   const rituals = D => published(D).filter(a => isRec(a) && a.record).sort((x, y) => x.title.localeCompare(y.title, 'he'));
 
   /* ---------- עמוד הבית ---------- */
@@ -166,7 +169,7 @@ globalThis.ChRender = (() => {
   function homeHtml(D) {
     // החלק הראשון של העמוד (שער, שתי כתבות וציטוט) הוא המבנה המקורי. לא משנים אותו.
     const pub = published(D), vis = pub.filter(a => !isRec(a)), recs = rituals(D), W = works();
-    const cover = vis.find(a => a.cover) || vis[0], others = vis.filter(a => a !== cover), duo = others.slice(0, 2), third = others[2], more = others.slice(3);
+    const top = frontList(D), cover = top[0], duo = top.slice(1, 3), third = top[3], more = vis.filter(a => !top.includes(a));
     const front = !cover ? '<p class="col">עוד לא פורסמו כתבות.</p>' :
       `<a class="story col lead" href="${link(cover)}">${artBox(cover, 'יצירת השער')}${cr(cover)}
         <span class="kick">${esc(cover.type)} · ${esc(cover.category)}</span><h2>${esc(cover.title)}</h2><p>${esc(cover.deck)}</p></a>
@@ -204,6 +207,7 @@ globalThis.ChRender = (() => {
 
   /* ---------- כתבה או רשומת טקס ---------- */
   function articleHtml(a, isDraft, D) {
+    if (D && soon(D, a)) { const c = ChContent.credit(a.art || {}); return `<header class="ah"><h1>${esc(a.title)}</h1></header>${colItems(a).length ? collageHtml(colItems(a), c) : ''}<div class="ai">${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}<p class="by">הכתבה הזאת עדיין בכתיבה.</p></div>${nextHtml(D, a.id)}`; }
     const c = ChContent.credit(a.art || {}), R = isRec(a) && a.record, bar = isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : '';
     if (!R) { const hero = colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" fetchpriority="high">${capHtml(c, a.art.link)}</figure>` : '';
       return `${bar}<header class="ah"><h1>${esc(a.title)}</h1></header>${hero}<div class="ai"><p class="deck">${esc(a.sub || a.deck || '')}</p><p class="by">${esc(a.type)}. ${minutes(a) === 1 ? 'דקת קריאה' : minutes(a) + ' דקות קריאה'}.</p></div><div class="bd">${bodyHtml(a)}</div>${D ? nextHtml(D, a.id) : ''}`; }
@@ -238,5 +242,5 @@ globalThis.ChRender = (() => {
   const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>המדור הזה עוד מחכה לכתבה הראשונה שלו. בינתיים אפשר לקרוא את <a href="/articles">כל הכתבות</a> או לעיין ב<a href="/rituals">מאגר הטקסים</a>.</p>'}</div>`;
   const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
-  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, MISSING };
+  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, MISSING };
 })();

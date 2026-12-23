@@ -30,7 +30,7 @@ function build(route, D, authed) {
   const works = A.published();
   switch (route.k) {
     case 'home': { const H = R.homeHtml(D); return { url: '/', title: HOME_T, share: HOME_T, desc: HOME_D, front: H.front, pages: H.pages, ld: [{ '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: NAME, alternateName: 'Chegaza', inLanguage: 'he', description: HOME_D, publisher: ORG }, ORG] }; }
-    case 'item': { const a = R.findItem(D, route.id); if (!a || !(R.shown(a) || (authed && a.body))) return null; return itemPage(a, !R.shown(a), D); }
+    case 'item': { const a = R.findItem(D, route.id); if (!a || !(R.shown(a) || R.soon(D, a) || (authed && a.body))) return null; return itemPage(a, !R.shown(a), D); }
     case 'work': { const w = works.find(x => x.slug === route.slug); if (!w) return null; const url = R.U.work(w.slug), t = `${w.titleHe}, ${w.artist}`, img = ogOf('work-' + w.slug, w.img.web);
       return { url, cls: 'ap artp', title: `${t} · אמנות · ${NAME}`, share: w.headline, desc: cut(w.seo), img, type: 'article', body: A.workHtml(w, works, R.published(D)),
         ld: [{ '@type': 'Article', headline: w.headline, description: cut(w.seo), image: abs(img), inLanguage: 'he', mainEntityOfPage: abs(url), author: ORG, publisher: ORG,
