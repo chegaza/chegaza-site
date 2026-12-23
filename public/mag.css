@@ -189,3 +189,4 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 @media(max-width:700px){.c-stage{margin-inline:-14px}}
 /* הצילום של הציור של סרג׳נט כולל שוליים שחורים של הסריקה: חותכים אותם ומגדילים בחזרה לגודל המסגרת */
 img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
+.ap .hero{overflow:hidden}
