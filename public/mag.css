@@ -176,3 +176,5 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 @media(max-width:700px){.lk .gf{float:none;width:100%;margin:0 0 16px!important}.ge dt .gf{margin-bottom:6px!important}.lk .gf img{max-height:360px}}
 .gf img{font:400 14px/1.4 var(--f-body)}
 @media(max-width:700px){.bowl{margin-inline:-12px}}
+/* מילון בטלפון: שם המונח, התמונה והקרדיט במרכז, כמו הקערה */
+@media(max-width:700px){.ap .glos .gf.tall{max-width:none}.b-out .lk-t,.b-out .lk-t bdi{text-align:center}.glos .gf img{display:block;object-position:center top;margin-inline:auto}.ap .glos .gf figcaption{text-align:center;text-wrap:balance}}
