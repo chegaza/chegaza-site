@@ -50,5 +50,6 @@ globalThis.ChOg = {
  "p2_1797086739515": "who-called.jpg",
  "a37_1": "why-chegaza.jpg",
  "work-waterhouse-magic-circle": "waterhouse-circle.jpg",
- "art": "museum.jpg"
+ "art": "museum.jpg",
+ "glossary": "glossary-bowl.jpg"
 };
