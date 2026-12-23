@@ -229,7 +229,7 @@ globalThis.ChRender = (() => {
   function ingredientsHtml(D) { const idx = ChContent.ritualIndex(rituals(D), 'ingredients'), groups = new Map();
     for (const e of idx) { const ch = (e[0].match(/[\p{L}]/u) || ['#'])[0].toUpperCase(); if (!groups.has(ch)) groups.set(ch, []); groups.get(ch).push(e); }
     return ritHead('ingredients', 'טקסים לפי מרכיב', 'צמחים, חומרים וחפצים שמופיעים בטקסים שבמאגר. לחיצה על מרכיב מציגה את כל הטקסים שבהם הוא מופיע.')
-      + (idx.length ? `<div class="letters">${[...groups.keys()].map(l => `<a href="#L-${enc(l)}">${esc(l)}</a>`).join('')}</div>` + [...groups.entries()].map(([l, es]) => `<h2 id="L-${enc(l)}">${esc(l)}</h2><ul class="terms">${es.map(([t, list]) => `<li><a href="${U.ingredient(t)}">${iart(t)}${esc(t)}</a><span>${list.length}</span></li>`).join('')}</ul>`).join('') : '<p class="anone">עוד אין רשומות שסומנו בהן מרכיבים.</p>'); }
+      + (idx.length ? `<div class="letters">${[...groups.keys()].map(l => `<a href="#L-${l.charCodeAt(0)}">${esc(l)}</a>`).join('')}</div>` + [...groups.entries()].map(([l, es]) => `<h2 id="L-${l.charCodeAt(0)}">${esc(l)}</h2><ul class="terms">${es.map(([t, list]) => `<li><a href="${U.ingredient(t)}">${iart(t)}${esc(t)}</a><span>${list.length}</span></li>`).join('')}</ul>`).join('') : '<p class="anone">עוד אין רשומות שסומנו בהן מרכיבים.</p>'); }
   // עמוד נושא: כל הטקסים של מטרה אחת או של מרכיב אחד
   const termTitle = (kind, t) => kind === 'goal' ? `${t}: טקסים ומנהגים` : `${t} בטקסים ובכישוף`;
   const termDeck = (kind, t, list) => { const reg = [...new Set(list.map(a => a.record.region).filter(Boolean))], n = list.length === 1 ? 'טקס מתועד אחד' : `${list.length} טקסים מתועדים`;
@@ -250,8 +250,8 @@ globalThis.ChRender = (() => {
     return `<div class="glos"><h1>מילון מונחים</h1><p class="g-hint">לחצו על מונח להרחבה</p>
       <details class="g-all" open><summary>חיפוש וכל ${glossary().length} המונחים לפי א״ב</summary>
       <label class="vh" for="gsrch">חיפוש במילון</label><input type="search" id="gsrch" class="asrch" placeholder="חיפוש מילה" autocomplete="off">
-      <nav class="letters" aria-label="לפי אות">${[...groups.keys()].map(l => `<a href="#L-${enc(l)}">${esc(l)}</a>`).join('')}</nav><p id="gnone" class="anone" aria-live="polite"></p>
-      ${[...groups.entries()].map(([l, list]) => `<section class="gl"><h2 id="L-${enc(l)}">${esc(l)}</h2><dl>${list.map(g => `<div class="ge" id="${g.id}" data-q="${esc(bare([g.t, g.o, g.alt].filter(Boolean).join(' ')).toLowerCase())}"><dt>${esc(g.t)}${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}${gFig(g)}</dt><dd><p>${esc(g.d)}</p>${g.more ? `<p class="gm">${g.more.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p>` : ''}${gRefs(g)}</dd></div>`).join('')}</dl></section>`).join('')}</details>
+      <nav class="letters" aria-label="לפי אות">${[...groups.keys()].map(l => `<a href="#L-${l.charCodeAt(0)}">${esc(l)}</a>`).join('')}</nav><p id="gnone" class="anone" aria-live="polite"></p>
+      ${[...groups.entries()].map(([l, list]) => `<section class="gl"><h2 id="L-${l.charCodeAt(0)}">${esc(l)}</h2><dl>${list.map(g => `<div class="ge" id="${g.id}" data-q="${esc(bare([g.t, g.o, g.alt].filter(Boolean).join(' ')).toLowerCase())}"><dt>${esc(g.t)}${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}${gFig(g)}</dt><dd><p>${esc(g.d)}</p>${g.more ? `<p class="gm">${g.more.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p>` : ''}${gRefs(g)}</dd></div>`).join('')}</dl></section>`).join('')}</details>
       <p class="sharebox">חסרה כאן מילה? אפשר לכתוב לנו: <a href="mailto:info@chegaza.com">info@chegaza.com</a></p></div>`;
   }
   const topicList = (D, c) => published(D).filter(a => a.category === c);
