@@ -15,7 +15,7 @@ window.ChArtPage = (() => {
     return `<button type="button" class="acrop" data-zoom="${i}" style="aspect-ratio:${r.toFixed(4)}" aria-label="הגדלה: ${esc(d.title)}"><img src="${esc(w.img.full)}" alt="${esc(d.title)}: ${esc(d.seen.replace(/\{\d+\}/g, ''))}"${lazy ? ' loading="lazy"' : ''} decoding="async" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></button>`; };
   const meta = (w) => [
     ['שם היצירה', `${esc(w.titleHe)} <span lang="en" dir="ltr">(${esc(w.titleOrig)})</span>`],
-    ['אמן', `${esc(w.artist)} <span lang="en" dir="ltr">${esc(w.artistOrig || '')}</span>${w.artistDates ? ` (${esc(w.artistDates)})` : ''}`],
+    ['אמן', `${esc(w.artist)}${w.artistOrig ? ` <span lang="en" dir="ltr">${esc(w.artistOrig)}</span>` : ''}${w.artistDates ? ` (${esc(w.artistDates)})` : ''}`],
     ['שנה', esc(w.year)], ['טכניקה', esc(w.technique)], ['מידות', esc(w.dims)],
     ['אוסף', `${esc(w.collection)}${w.accession ? `, מס׳ ${esc(w.accession)}` : ''}${w.creditLine ? `. ${esc(w.creditLine)}` : ''}`],
     ['רישיון', `${w.licenseUrl ? `<a href="${esc(w.licenseUrl)}" target="_blank" rel="noopener">${esc(w.license)}</a>` : esc(w.license)}`],
@@ -30,28 +30,32 @@ window.ChArtPage = (() => {
   }
 
   const DECK = 'יצירות על כישוף ופולקלור שנתקענו מולן. בכל כתבה אנחנו נעמדות מול יצירה אחת ונכנסות לפרטים.';
-  // הקיר: תמונות צמודות מקצה לקצה, בלי טקסט עליהן. יצירה עם כתבה נפתחת לכתבה, והשאר נפתחות בגדול עם הקרדיט.
-  const wallItems = works => [...works.map(w => ({ w, t: w.titleHe, a: w.artist, y: w.year, c: w.collection, lic: w.license, page: w.fileUrl, alt: w.alt, s: w.img.web.replace(/\/\d+px-/, '/500px-'), m: w.img.web, pos: '50% 62%' })), ...(window.ChArtWall || [])];
-  const wallCredit = x => [x.t, x.a, x.y].filter(Boolean).join(', ') + (x.c ? '. ' + x.c : '') + (x.lic ? '. ' + x.lic : '');
-  function wallHtml(works, limit) {
-    const all = wallItems(works), list = limit ? all.slice(0, limit) : all;
+  // הקיר: תמונות צמודות מקצה לקצה, ועל כל אחת פס דק עם הקרדיט. לחיצה מובילה לעמוד היצירה.
+  const wallWorks = works => [...works, ...(window.ChArtWall || [])];
+  const strip = w => `<span class="astrip"><b>${esc(w.titleHe)}</b><span>${esc([w.artist, w.year].filter(Boolean).join(', '))}</span><small>${esc(w.collection)} · ${esc(w.license.replace(/ \(.*\)/, ''))}</small></span>`;
+  function wall(list) {
     // הקיר תמיד נסגר בשורה מלאה: 5 עמודות במחשב, 2 בטלפון. מה שחסר בשורה האחרונה מתרחב.
-    const cells = list.reduce((n, x) => n + (x.wide ? 2 : 1), 0), miss = (5 - cells % 5) % 5, singles = list.filter(x => !x.wide), grow = new Set(miss ? singles.slice(-miss) : []), last = cells % 2 ? singles[singles.length - 1] : null;
-    return `<div class="awall">${list.map((x, i) => `<a class="${[x.wide ? 'wide' : '', grow.has(x) ? 'd2' : '', x === last ? 'm2' : ''].filter(Boolean).join(' ')}" href="${x.w ? url(x.w) : esc(x.page)}"${x.w ? '' : ` data-wall="${window.ChArtWall.indexOf(x)}"`} aria-label="${esc([x.t, x.a, x.y].filter(Boolean).join(', '))}"><img src="${esc(x.m)}" srcset="${x.wide ? '' : `${esc(x.s)} 500w, ${esc(x.m)} ${x.w ? 1280 : 960}w`}" sizes="(max-width:700px) 50vw, 20vw" alt="${esc(x.alt)}" style="object-position:${x.pos}${x.z ? `;scale:${x.z}` : ''}"${i > 4 ? ' loading="lazy"' : ''} decoding="async"></a>`.replace(' srcset=""', '').replace('<a class=""', '<a')).join('')}</div>`;
+    const cells = list.reduce((n, w) => n + (w.wide ? 2 : 1), 0), miss = (5 - cells % 5) % 5, singles = list.filter(w => !w.wide), grow = new Set(miss ? singles.slice(-miss) : []), last = cells % 2 ? singles[singles.length - 1] : null;
+    return `<div class="awall">${list.map((w, i) => { const cls = [w.wide ? 'wide' : '', grow.has(w) ? 'd2' : '', w === last ? 'm2' : ''].filter(Boolean).join(' '), tile = w.img.tile || w.img.web.replace(/\/\d+px-/, '/500px-');
+      return `<a${cls ? ` class="${cls}"` : ''} href="${url(w)}"><img src="${esc(w.img.web)}"${w.wide ? '' : ` srcset="${esc(tile)} 500w, ${esc(w.img.web)} 960w" sizes="(max-width:700px) 50vw, 20vw"`} alt="" style="object-position:${w.pos || '50% 75%'}${w.z ? `;scale:${w.z}` : ''}"${i > 4 ? ' loading="lazy"' : ''} decoding="async">${strip(w)}</a>`; }).join('')}</div>`;
   }
-  const indexHtml = list => `<div class="artwrap"><h1 class="vh">אמנות</h1>${wallHtml(list)}
-      <details class="awc"><summary>היצירות והקרדיטים</summary><ol>${wallItems(list).map(x => `<li><a href="${x.w ? url(x.w) : esc(x.page)}"${x.w ? '' : ' target="_blank" rel="noopener"'}>${esc(x.t)}</a>. ${esc([x.a, x.y].filter(Boolean).join(', '))}. ${esc(x.c)}. ${esc(x.lic)}</li>`).join('')}</ol></details></div>`;
+  const wallHtml = (works, limit) => wall(wallWorks(works).slice(0, limit || undefined));
+  const indexHtml = list => `<div class="artwrap"><h1 class="vh">אמנות</h1>${wallHtml(list)}</div>`;
   function index(host, works) { document.title = 'אמנות · צ׳גזה'; host.innerHTML = indexHtml(visible(works)); }
-  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('[data-wall]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault(); const x = window.ChArtWall[+a.dataset.wall];
-    zoom(`<img src="${esc(x.l)}" alt="${esc(x.alt)}">`, wallCredit(x));
-    const p = document.querySelector('.azb p'), l = document.createElement('a'); l.href = x.page; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'למקור'; l.addEventListener('click', ev => ev.stopPropagation()); p.append(' · ', l);
-    a.blur();
-  });
+  // עמוד קצר ליצירה מהקיר: התמונה, הקרדיט, הסיפור והמקורות, ואחריהם עוד חמש יצירות
+  function shortHtml(w, works) {
+    const all = wallWorks(works), at = all.findIndex(x => x.slug === w.slug), more = [...all.slice(at + 1), ...all.slice(0, at)].filter(x => !x.wide).slice(0, 5);
+    return `<div class="artwrap"><header class="ah"><h1>${esc(w.headline)}</h1></header>
+      <figure class="awork"><div class="aimg" style="--ar:${(w.img.w / w.img.h).toFixed(4)}"><img src="${esc(w.img.full)}" width="${w.img.w}" height="${w.img.h}" alt="${esc(w.alt)}" data-zoom="full" fetchpriority="high"></div>
+      <figcaption><dl class="acredit">${meta(w).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></figcaption></figure>
+      <div class="atext">${w.intro.map(p => `<p>${ref(p)}</p>`).join('')}</div>
+      <section class="atext asrc"><h2>מקורות</h2><ol>${w.sources.map((s, i) => `<li id="src-${i + 1}"><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ol></section>
+      <section class="amoreart"><h2>עוד יצירות</h2>${wall(more)}</section></div>`;
+  }
 
   // גוף העמוד כטקסט, משותף לדפדפן ולשרת
   function workHtml(w, all, articles) {
+    if (!w.details) return shortHtml(w, all);
     const cap = `פרט מתוך ${w.titleHe}, ${w.artist}, ${w.year}`;
     const rel = (w.related || []).map(s => all.find(x => x.slug === s)).filter(Boolean).slice(0, 3);
     const arts = (articles || []).filter(a => a.type !== 'רשומת ארכיון' && /אמנות|כישוף/.test(a.category || '')).slice(0, 3);
@@ -74,14 +78,14 @@ window.ChArtPage = (() => {
       </div>${ChRender.nextHtml({ articles: articles || [] }, w.slug)}`;
   }
   function work(host, works, slug, articles) {
-    const all = visible(works), w = all.find(x => x.slug === slug);
+    const all = visible(works), w = wallWorks(all).find(x => x.slug === slug);
     if (!w) { host.innerHTML = '<a class="back" href="/art">למדור האמנות</a><p>היצירה לא נמצאה, או שעוד לא פורסמה.</p>'; return; }
     document.title = `${w.titleHe}, ${w.artist} · אמנות · צ׳גזה`;
     const md = document.querySelector('meta[name="description"]'); if (md && w.seo) md.setAttribute('content', w.seo);
     const cap = `פרט מתוך ${w.titleHe}, ${w.artist}, ${w.year}`;
     host.innerHTML = workHtml(w, all, articles);
     const fig = host.querySelector('#awork'), btn = host.querySelector('.alook');
-    btn.addEventListener('click', () => { const on = !fig.classList.contains('look'); fig.classList.toggle('look', on); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'להסתיר את המספרים' : 'להתבונן מקרוב'; if (on) fig.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    if (btn) btn.addEventListener('click', () => { const on = !fig.classList.contains('look'); fig.classList.toggle('look', on); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'להסתיר את המספרים' : 'להתבונן מקרוב'; if (on) fig.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     host.addEventListener('click', e => {
       const z = e.target.closest('[data-zoom]'); if (!z) return;
       if (z.dataset.zoom === 'full') { zoom(`<img src="${esc(w.img.full)}" alt="${esc(w.alt)}">`, creditLine(w)); return; }
@@ -89,5 +93,5 @@ window.ChArtPage = (() => {
       zoom(`<div class="acrop zbig" style="aspect-ratio:${r.toFixed(4)};width:min(94vw,calc((100vh - 110px) * ${r.toFixed(4)}))"><img src="${esc(w.img.full)}" alt="${esc(d.title)}" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></div>`, `${d.title}. ${cap}`);
     });
   }
-  return { index, wallHtml, work, workHtml, indexHtml, creditLine, DECK, works: () => window.ChArtWorks || [], published: () => (window.ChArtWorks || []).filter(w => w.status === 'published') };
+  return { pages: () => wallWorks((window.ChArtWorks || []).filter(w => w.status === 'published')), index, wallHtml, work, workHtml, indexHtml, creditLine, DECK, works: () => window.ChArtWorks || [], published: () => (window.ChArtWorks || []).filter(w => w.status === 'published') };
 })();

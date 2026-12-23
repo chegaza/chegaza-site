@@ -31,7 +31,7 @@ function build(route, D, authed) {
   switch (route.k) {
     case 'home': { const H = R.homeHtml(D); return { url: '/', title: HOME_T, share: HOME_T, desc: HOME_D, front: H.front, pages: H.pages, ld: [{ '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: NAME, alternateName: 'Chegaza', inLanguage: 'he', description: HOME_D, publisher: ORG }, ORG] }; }
     case 'item': { const a = R.findItem(D, route.id); if (!a || !(R.shown(a) || R.soon(D, a) || (authed && a.body))) return null; return itemPage(a, !R.shown(a), D); }
-    case 'work': { const w = works.find(x => x.slug === route.slug); if (!w) return null; const url = R.U.work(w.slug), t = `${w.titleHe}, ${w.artist}`, img = ogOf('work-' + w.slug, w.img.web);
+    case 'work': { const w = A.pages().find(x => x.slug === route.slug); if (!w) return null; const url = R.U.work(w.slug), t = `${w.titleHe}, ${w.artist}`, img = ogOf('work-' + w.slug, w.img.web);
       return { url, cls: 'ap artp', title: `${t} · אמנות · ${NAME}`, share: w.headline, desc: cut(w.seo), img, type: 'article', body: A.workHtml(w, works, R.published(D)),
         ld: [{ '@type': 'Article', headline: w.headline, description: cut(w.seo), image: abs(img), inLanguage: 'he', mainEntityOfPage: abs(url), author: ORG, publisher: ORG,
           about: { '@type': 'VisualArtwork', name: w.titleHe, alternateName: w.titleOrig, creator: { '@type': 'Person', name: w.artist, alternateName: w.artistOrig }, dateCreated: w.year, artMedium: w.technique, image: w.img.web } },
@@ -78,7 +78,7 @@ function sitemap(D) {
   const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops']];
   const all = R.published(D), rits = R.rituals(D);
   for (const a of all) urls.push([R.link(a), a.date]);
-  for (const w of A.published()) urls.push([R.U.work(w.slug)]);
+  for (const w of A.pages()) urls.push([R.U.work(w.slug)]);
   for (const c of C.CATEGORIES) if (all.some(a => a.category === c)) urls.push([R.U.topic(c)]);
   for (const [k, f] of [['goal', 'problems'], ['ingredient', 'ingredients']]) for (const [t, l] of C.ritualIndex(rits, f)) if (l.length > 1) urls.push([R.U[k](t)]);
   const day = d => { const x = new Date(d); return d && !isNaN(x) ? `<lastmod>${x.toISOString().slice(0, 10)}</lastmod>` : ''; };
