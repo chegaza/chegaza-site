@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://svs.gsfc.nasa.gov"><link rel="preconnect" href="https://svs.gsfc.nasa.gov" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/core.css">
-<link rel="stylesheet" href="/art/art.css?v=4">
-<link rel="stylesheet" href="/mag.css?v=3">
+<link rel="stylesheet" href="/art/art.css?v=8">
+<link rel="stylesheet" href="/mag.css?v=4">
 <style>
 .ap .bd a,.ap figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ap ul.src{font:400 15px/1.6 var(--f-body);padding-inline-start:1.2em;margin:0 0 1.2em}.ap ul.src li{margin-bottom:.45em}.ap .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2em}.ap .tags span{font:500 13px var(--f-body);border:1px solid var(--line,#c9bfae);padding:3px 10px;border-radius:99px}
 .rcls{display:inline-block;font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px;margin-inline-start:10px;vertical-align:middle}
@@ -62,7 +62,7 @@
 @media(max-width:760px){.ap{text-align:right}.ap .bd{font-size:19px}}
 .ap .collage{margin:2em 0}.ap .cg{display:grid;grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;aspect-ratio:4/3}
 .ap .ci{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--plate);margin:0}
-.ap .ci img{width:100%;height:100%;object-fit:cover;display:block;border:0}
+.ap .ci img{width:100%;height:100%;object-fit:contain;display:block;border:0}
 .ap .ci:nth-child(1){grid-row:span 2}.ap .ci:nth-child(2){grid-column:span 2;transform:rotate(-.6deg)}.ap .ci:nth-child(3){transform:rotate(.8deg)}.ap .ci:nth-child(4){transform:rotate(-.5deg)}
 .ap .ci span{position:absolute;inset-block-end:8px;inset-inline-start:8px;background:var(--bg);color:var(--ink);font:600 13px var(--f-body);padding:3px 8px;border:1px solid var(--line)}
 @media(max-width:760px){.ap .cg{grid-template-columns:1fr 1fr;grid-template-rows:260px 160px 160px;aspect-ratio:auto}.ap .ci:nth-child(1){grid-row:span 2}.ap .ci:nth-child(2){grid-column:auto}.ap .ci:nth-child(4){grid-column:span 2}}
@@ -72,7 +72,7 @@
 .zbox p{color:#e9e2d4;font:400 14px/1.4 var(--f-body);margin:12px 0 0;text-align:center;max-width:720px}
 .zbox button{all:unset;cursor:pointer;color:#e9e2d4;font:400 34px/1 var(--f-body);padding:6px 10px;position:absolute;top:10px;inset-inline-end:14px}
 .art.mini{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:3px}
-.art.mini img{width:100%;height:100%;object-fit:cover;min-height:0}
+.art.mini img{width:100%;height:100%;object-fit:contain;min-height:0}
 .art.mini.n3 img:first-child{grid-row:span 2}.art.mini.n2{grid-template-rows:1fr}
 .ap .collage.n3 .cg{grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:5/4}.ap .collage.n3 .ci:nth-child(1){grid-row:span 2}.ap .collage.n3 .ci:nth-child(2){grid-column:auto}
 @media(max-width:760px){.ap .collage.n3 .cg{grid-template-rows:200px 200px}.ap .collage.n3 .ci:nth-child(4){grid-column:auto}}
@@ -134,13 +134,13 @@
   <footer><span class="f-n">צֶ׳גָזָה <span lang="en" dir="ltr">Chegaza</span></span><nav aria-label="תחתון"><a href="https://www.instagram.com/chegazamagazine/" target="_blank" rel="noopener">אינסטגרם</a><a href="/articles">כל הכתבות</a><a href="/article/why-chegaza">על המגזין</a><a href="/share">לספר על טקס</a><a href="/workshops">להזמין טקס או סדנה</a><a href="mailto:info@chegaza.com">כתבו לנו</a><a href="/privacy">פרטיות</a></nav><span>מגזין שחי לפי הירח</span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
-<script src="/rituals-research.js?v=7"></script>
-<script src="/art/works.js?v=10"></script>
-<script src="/art/art.js?v=9"></script>
-<script src="/ingredient-art.js?v=9"></script>
+<script src="/rituals-research.js?v=14"></script>
+<script src="/art/works.js?v=11"></script>
+<script src="/art/art.js?v=14"></script>
+<script src="/ingredient-art.js?v=14"></script>
 <script src="/content.js?v=10"></script>
 <script src="/edits.js?v=3"></script>
-<script src="/render.js?v=7"></script>
+<script src="/render.js?v=8"></script>
 <script src="/core.js?v=4"></script>
 <script src="/draw.js" defer></script>
 <script>

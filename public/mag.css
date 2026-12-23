@@ -65,6 +65,8 @@ h3{margin:4px 0 0;font:700 clamp(24px,2.2vw,30px)/1.15 var(--f-head)}
 .quote{font:500 clamp(26px,2.6vw,36px)/1.2 var(--f-head);text-align:center;padding:26px 22px!important}
 .quote span{display:block;font:600 14px var(--f-body);color:var(--soft);margin-top:10px}
 .art.has{padding:0;background:var(--plate)}.art img{width:100%;height:100%;object-fit:cover;display:block}
+/* יצירות מופיעות תמיד שלמות. היוצא מן הכלל: שיקוי האהבה (crop) */
+.art.has:not(.crop){background:none;border-color:transparent}.art.has:not(.crop) img{object-fit:contain;object-position:50% 50%!important}
 .art{background:var(--field);color:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-size:14px}
 .cr{font-size:13px;color:var(--soft);margin-top:6px}
 a.story{text-decoration:none;display:block}a.story:hover h2,a.story:hover h3{color:var(--accent)}
@@ -86,7 +88,7 @@ a.story{text-decoration:none;display:block}a.story:hover h2,a.story:hover h3{col
 /* סיפורים: כותרת, תמונה, טקסט */
 .sto,.lead{display:block;text-decoration:none;color:inherit}
 .sto:hover h2,.sto:hover h3{color:var(--accent)}
-.pic{background:var(--plate);overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic{overflow:hidden}.pic img{width:100%;height:100%;object-fit:contain;object-position:50% 50%!important;display:block}.pic.crop img{object-fit:cover}
 .sto .deck{margin:14px 0 0;font:400 19px/1.5 var(--f-head);color:var(--soft)}
 .open p{margin:0 0 .8em;font:400 20px/1.7 var(--f-head)}
 .go{font:600 16px var(--f-body);color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}

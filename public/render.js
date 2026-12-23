@@ -66,8 +66,10 @@ globalThis.ChRender = (() => {
   const shown = a => ChContent.state(a) === 'published' && hasText(a);
   const POS = { top: '50% 12%', center: '50% 50%', bottom: '50% 88%' };
   const colItems = a => (a.art && Array.isArray(a.art.collage) ? a.art.collage : []).filter(x => x && /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
+  // היצירה היחידה שמוצגת בחיתוך, לפי בקשה: שיקוי האהבה
+  const whole = (u, t) => /Love_Potion/i.test(u || '') || /שיקוי האהבה/.test(t || '') ? ' crop' : '';
   const artBox = (a, label) => colItems(a).length ? `<div class="art has mini n${colItems(a).length}">${colItems(a).map(x => `<img src="${esc(x.u)}" alt="${esc(x.l || '')}">`).join('')}</div>` : a.art && a.art.img
-    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || (/^\d+% \d+%$/.test(a.art.pos || '') ? a.art.pos : POS.top)}"></div>`
+    ? `<div class="art has${whole(a.art.img, a.art.work)}"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || (/^\d+% \d+%$/.test(a.art.pos || '') ? a.art.pos : POS.top)}"></div>`
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => U.item(a);
@@ -160,7 +162,7 @@ globalThis.ChRender = (() => {
   /* ---------- עמוד הבית ---------- */
   const works = () => (globalThis.ChArtWorks || []).filter(w => w.status === 'published');
   const minutes = a => Math.max(1, Math.round(String(a.body || '').split('## מקורות')[0].replace(/\[\[[^\]]*\]\]/g, '').split(/\s+/).length / 190));
-  const pic = (u, alt, pos, eager) => `<div class="pic"><img src="${esc(u)}" alt="${esc(alt || '')}" style="object-position:${pos || POS.top}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></div>`;
+  const pic = (u, alt, pos, eager) => `<div class="pic${whole(u, alt)}"><img src="${esc(u)}" alt="${esc(alt || '')}" style="object-position:${pos || POS.top}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></div>`;
   const posOf = a => POS[a.art && a.art.pos] || (/^\d+% \d+%$/.test((a.art && a.art.pos) || '') ? a.art.pos : POS.top);
   const picOf = (a, eager) => a.art && a.art.img ? pic(a.art.img, a.art.work || a.title, posOf(a), eager) : colItems(a)[0] ? pic(colItems(a)[0].u, colItems(a)[0].l, '', eager) : '';
   // הפסקה הראשונה של הכתבה, כדי שאפשר יהיה להתחיל לקרוא כבר בעמוד הבית
@@ -176,7 +178,7 @@ globalThis.ChRender = (() => {
        <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="${link(a)}">${artBox(a, 'יצירה')}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
         ${cover.quote ? `<div class="quote">״${esc(cover.quote)}״<span>מתוך מאמר השער</span></div>` : ''}
         ${third ? `<a class="story small" href="${link(third)}"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
-    const w = W[0], art = w && globalThis.ChArtPage ? `<section class="artf artwall"><h2 class="vh">אמנות</h2>${ChArtPage.wallHtml(W, 9)}<p class="awf"><a href="${U.work(w.slug)}">${esc(w.hook || w.headline)}</a><a href="/art">לכל היצירות</a></p></section>` : '';
+    const w = W[0], art = w && globalThis.ChArtPage ? `<section class="artf artwall"><h2 class="vh">אמנות</h2>${ChArtPage.wallHtml(W, 9)}<p class="awf"><a href="/art">לכל היצירות</a></p></section>` : '';
     const grid = more.length ? `<section class="more">${more.map(a => `<a class="sto" href="${link(a)}"><h3>${esc(a.title)}</h3>${picOf(a)}<p class="deck">${esc(a.deck)}</p></a>`).join('')}</section>` : '';
     const pick = [...recs.filter(a => /^(r001|rd_(witch-bottle|raunacht-13-wishes|havdalah-smoke|apple-mirror|sef-indulko|lying-in-circle|ru-ice-hole))$/.test(a.id)), ...recs].filter((a, i, l) => l.indexOf(a) === i).slice(0, 8);
     const arch = recs.length ? `<section class="arch"><div class="sec-h"><h2>מאגר הטקסים</h2><p>טקסים וכשפים מתועדים, כל אחד עם המקור שלו.</p></div><ul class="ritl">${pick.map(ritRow).join('')}</ul><p class="arch-f"><a href="/rituals">לכל ${recs.length} הטקסים</a><a href="/share">יש טקס במשפחה? לספר לנו</a></p></section>` : '';
