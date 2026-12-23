@@ -248,7 +248,7 @@ globalThis.ChRender = (() => {
   const bare = t => String(t).replace(/[\u0591-\u05C7]/g, '');
   const glossary = () => [...(globalThis.ChGlossary || [])].sort((x, y) => bare(x.t).localeCompare(bare(y.t), 'he'));
   const gSrc = ([n, u]) => !u ? esc(n) : u[0] === '/' ? `<a href="${esc(u)}">${esc(n)}</a>` : `<a href="${esc(encodeURI(decodeURI(u)))}" target="_blank" rel="noopener">${esc(n)}</a>`;
-  const gUrl = g => g.img.u[0] === '/' ? g.img.u : '/gimg/' + g.id;
+  const gUrl = g => g.img.u[0] === '/' ? g.img.u : '/gimg/' + g.id + (g.img.v ? '?v=' + g.img.v : '');
   const gFig = g => g.img ? `<figure class="gf${g.img.tall ? ' tall' : ''}"><img src="${esc(gUrl(g))}" alt="${esc(g.img.c)}" loading="lazy"><figcaption>${esc(g.img.c)}. ${esc(g.img.p)}. <a href="${esc(g.img.l)}" target="_blank" rel="noopener">לקובץ</a></figcaption></figure>` : '';
   const gRefs = g => `${g.b.length ? `<p class="gs"><b>ספרים:</b> ${g.b.map(b => `<bdi>${esc(b)}</bdi>`).join(' · ')}</p>` : ''}<p class="gs"><b>מקור:</b> ${g.s.map(gSrc).join(' · ')}</p>`;
   function glossaryHtml() {

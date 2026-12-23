@@ -5,7 +5,7 @@ import '../../public/glossary.js';
 export async function onRequestGet({ params, request, waitUntil }) {
   const g = globalThis.ChGlossary.find(x => x.id === params.id), src = g && g.img && g.img.u;
   if (!src || src[0] === '/') return new Response('not found', { status: 404 });
-  const cache = caches.default, key = new Request(new URL(request.url).origin + '/gimg/' + g.id);
+  const cache = caches.default, key = new Request(new URL(request.url).origin + '/gimg/' + g.id + (g.img.v ? '?v=' + g.img.v : ''));
   const hit = await cache.match(key); if (hit) return hit;
   for (let i = 0; i < 3; i++) {
     const r = await fetch(src, { headers: { 'user-agent': 'ChegazaMagazine/1.0 (https://chegaza.com; info@chegaza.com)' }, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 2592000, '400-599': 0 } } });
