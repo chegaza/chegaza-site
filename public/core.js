@@ -152,12 +152,6 @@ ChAstro.sun = function (date, lat, lon) {
   const https = u => String(u || '').replace(/^http:/, 'https:');
   const fmtDT = d => d.toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const fmtT = d => d.toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const RELATED = {
-    new: [['החושך שלפני: על לילות המולד במסורת', '#article'], ['איך מתחילים טקס כשאין כלום', '#article']],
-    waxing: [['להוסיף, לא לתקן: על כוונות שגדלות', '#article'], ['קמע הצמיחה בארכיון', '#archive']],
-    full: [['למה פחדו מהלילה המואר?', '#article'], ['הירח המלא באמנות', '#article']],
-    waning: [['אמנות הוויתור: על ניקוי וסילוק', '#article'], ['מלח, ברזל ועין', '#article']]
-  };
   function phaseName(pct, waxing) {
     if (pct < 2) return 'מולד';
     if (pct > 98) return 'ירח מלא';
@@ -276,7 +270,8 @@ ChAstro.sun = function (date, lat, lon) {
       ['קוטר נראה', (moon.diameter / 60).toFixed(1) + ' דקות קשת'], ['עלייה ישרה (J2000)', (moon.ra / 15).toFixed(2) + ' שעות'],
       ['נטייה (J2000)', moon.dec.toFixed(2) + '°'], ['ליברציה', `${moon.libLon.toFixed(1)}° אורך, ${moon.libLat.toFixed(1)}° רוחב`]);
     $('#mdD', dlg).innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-    $('#mdR', dlg).innerHTML = RELATED[bucket(moon.phase, waxing)].map(([t, h]) => `<li><a href="${h}" data-close>${esc(t)}</a></li>`).join('');
+    const rel = window.CHEGZA_RELATED || []; $('.md-rel', dlg).hidden = !rel.length;
+    $('#mdR', dlg).innerHTML = rel.map(([t, h]) => `<li><a href="${esc(h)}">${esc(t)}</a></li>`).join('');
     $('#mdS', dlg).textContent = srcLine();
     dlg.showModal();
   }

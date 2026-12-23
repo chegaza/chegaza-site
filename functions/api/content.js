@@ -1,23 +1,12 @@
 // תוכן המגזין: קריאה לכולם (רק מה שפורסם), כתיבה רק אחרי כניסה
 import { json, isAuthed, sameOrigin } from '../../lib/auth.js';
+import { publicView, readDoc } from '../../lib/doc.js';
 
 const KEY = 'content';
 
-function publicView(doc) {
-  const now = Date.now();
-  const articles = (doc.articles || []).flatMap(a => {
-    if (a.status === 'draft') return [];
-    if (new Date(a.date).getTime() > now) // מתוזמנת: רק כותרת ותאריך, ל"בקרוב"
-      return [{ id: a.id, title: a.title, date: a.date, status: 'published', category: a.category, art: {} }];
-    return [a];
-  });
-  return { ...doc, articles };
-}
-
 export async function onRequestGet({ request, env }) {
-  const raw = await env.CHEGAZA.get(KEY);
-  if (!raw) return json({ empty: true });
-  const doc = JSON.parse(raw);
+  const doc = await readDoc(request, env);
+  if (!doc) return json({ empty: true });
   return json(await isAuthed(request, env) ? doc : publicView(doc));
 }
 

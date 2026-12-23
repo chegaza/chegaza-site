@@ -1,0 +1,3 @@
+{ "version": 1,
+  "include": ["/", "/article/*", "/ritual/*", "/rituals", "/rituals/*", "/art", "/art/", "/artwork/*", "/topic/*", "/share", "/privacy", "/sitemap.xml", "/api/*", "/img/*", "/moonimg"],
+  "exclude": [] }
