@@ -83,6 +83,7 @@ globalThis.ChEdits = (() => {
     p2_1797086739515: {
       title: 'מי קרא לאמונה שלי תפלה?', sub: '', quote: '',
       deck: 'חמסה על הדלת, מלח מעבר לכתף, גרבי מזל שאסור לכבס. הכישוף הקטן שכולנו עושות, ואף אחת לא קוראת לו בשם.',
+      art: { img: 'https://upload.wikimedia.org/wikipedia/commons/3/3b/John_Singer_Sargent_Fum%C3%A9e_d%27Ambre_Gris.JPG', work: 'עשן ענבר (Fumée d\'ambre gris), שמן על בד', artist: 'ג׳ון סינגר סרג׳נט', year: '1880', source: 'מכון קלארק לאמנות, ויליאמסטאון, דרך ויקימדיה קומונס', license: 'Public Domain', link: 'https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_Fum%C3%A9e_d%27Ambre_Gris.JPG', pos: '50% 48%' },
       seo: 'מהחמסה של סבתא ועד גרבי המזל של שחקני בייסבול: למה אנחנו קוראות לטקסים שלנו אמונה תפלה, ומה הם בעצם.',
       body: `את הכישוף הראשון שלך למדת כנראה מסבתא. היא לא קראה לזה כישוף. היא רק אמרה לך לירוק שלוש פעמים, לא לפתוח מטרייה בבית ולא להכריז על משהו טוב לפני שקרה.
 
