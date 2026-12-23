@@ -25,7 +25,7 @@ globalThis.ChRender = (() => {
     item: a => (isRec(a) ? '/ritual/' : '/article/') + enc(slugOf(a)),
     work: slug => '/artwork/' + enc(slug),
     goal: t => '/rituals/goal/' + enc(termSlug(t)),
-    ingredient: t => '/rituals/ingredient/' + enc(termSlug(t)),
+    ingredient: t => '/rituals/ingredient/' + enc(termSlug(ChContent.canon(t))),
     topic: c => '/topic/' + (TOPIC_SLUGS[c] || enc(termSlug(c))),
     fill: a => '/share?for=' + enc(a.id)
   };
@@ -57,7 +57,7 @@ globalThis.ChRender = (() => {
     return { k: 'none' };
   }
   const findItem = (D, id) => D.articles.find(a => a.id === id) || D.articles.find(a => slugOf(a) === id) || D.articles.find(a => SLUGS[a.id] === id);
-  const findTerm = (idx, s) => idx.find(([t]) => t === s || termSlug(t) === s);
+  const findTerm = (idx, s) => idx.find(([t]) => t === s || termSlug(t) === s) || idx.find(([t]) => t === ChContent.canon(String(s).replace(/-/g, ' ')));
   const findTopic = s => ChContent.CATEGORIES.find(c => c === s || TOPIC_SLUGS[c] === s);
 
   /* ---------- מה מוצג לקוראים ---------- */
@@ -66,8 +66,12 @@ globalThis.ChRender = (() => {
   const shown = a => ChContent.state(a) === 'published' && hasText(a);
   const POS = { top: '50% 12%', center: '50% 50%', bottom: '50% 88%' };
   const colItems = a => (a.art && Array.isArray(a.art.collage) ? a.art.collage : []).filter(x => x && /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
-  const artBox = (a, label) => colItems(a).length ? `<div class="art has mini n${colItems(a).length}">${colItems(a).map(x => `<img src="${esc(x.u)}" alt="${esc(x.l || '')}">`).join('')}</div>` : a.art && a.art.img
-    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || (/^\d+% \d+%$/.test(a.art.pos || '') ? a.art.pos : POS.top)}"></div>`
+  // גדלים קטנים יותר לתמונות מוויקימדיה, כדי שהטלפון לא יוריד קובץ גדול מהצורך
+  const sset = (u, sizes) => { const m = /\/thumb\/.*\/(\d+)px-[^/]*$/.exec(u || ''); if (!m || +m[1] <= 500) return '';
+    return ` srcset="${[500, 960, 1280].filter(w => w <= +m[1]).map(w => `${esc(u.replace(/\/\d+px-(?=[^/]*$)/, `/${w}px-`))} ${w}w`).join(', ')}" sizes="${sizes}"`; };
+  const soonK = (a, k) => hasText(a) ? k : 'בקרוב · ' + k;
+  const artBox = (a, label, sizes = '(max-width:900px) 46vw, 260px') => colItems(a).length ? `<div class="art has mini n${colItems(a).length}">${colItems(a).map(x => `<img src="${esc(x.u)}"${sset(x.u, '(max-width:900px) 24vw, 130px')} alt="${esc(x.l || '')}">`).join('')}</div>` : a.art && a.art.img
+    ? `<div class="art has"><img src="${esc(a.art.img)}"${sset(a.art.img, sizes)} alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || (/^\d+% \d+%$/.test(a.art.pos || '') ? a.art.pos : POS.top)}"></div>`
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => U.item(a);
@@ -162,7 +166,7 @@ globalThis.ChRender = (() => {
   /* ---------- עמוד הבית ---------- */
   const works = () => (globalThis.ChArtWorks || []).filter(w => w.status === 'published');
   const minutes = a => Math.max(1, Math.round(String(a.body || '').split('## מקורות')[0].replace(/\[\[[^\]]*\]\]/g, '').split(/\s+/).length / 190));
-  const pic = (u, alt, pos, eager) => `<div class="pic"><img src="${esc(u)}" alt="${esc(alt || '')}" style="object-position:${pos || POS.top}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></div>`;
+  const pic = (u, alt, pos, eager) => `<div class="pic"><img src="${esc(u)}"${sset(u, '(max-width:900px) 94vw, 440px')} alt="${esc(alt || '')}" style="object-position:${pos || POS.top}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></div>`;
   const posOf = a => POS[a.art && a.art.pos] || (/^\d+% \d+%$/.test((a.art && a.art.pos) || '') ? a.art.pos : POS.top);
   const picOf = (a, eager) => a.art && a.art.img ? pic(a.art.img, a.art.work || a.title, posOf(a), eager) : colItems(a)[0] ? pic(colItems(a)[0].u, colItems(a)[0].l, '', eager) : '';
   // הפסקה הראשונה של הכתבה, כדי שאפשר יהיה להתחיל לקרוא כבר בעמוד הבית
@@ -173,11 +177,11 @@ globalThis.ChRender = (() => {
     const pub = published(D), vis = pub.filter(a => !isRec(a)), recs = rituals(D), W = works();
     const top = frontList(D), cover = top[0], duo = top.slice(1, 3), third = top[3], more = vis.filter(a => !top.includes(a));
     const front = !cover ? '<p class="col">עוד לא פורסמו כתבות.</p>' :
-      `<a class="story col lead" href="${link(cover)}">${artBox(cover, 'יצירת השער')}${cr(cover)}
-        <span class="kick">${esc(cover.type)} · ${esc(cover.category)}</span><h2>${esc(cover.title)}</h2><p>${esc(cover.deck)}</p></a>
-       <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="${link(a)}">${artBox(a, 'יצירה')}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
+      `<a class="story col lead" href="${link(cover)}">${artBox(cover, 'יצירת השער', '(max-width:900px) 92vw, 640px')}${cr(cover)}
+        <span class="kick">${esc(soonK(cover, cover.type + ' · ' + cover.category))}</span><h2>${esc(cover.title)}</h2><p>${esc(cover.deck)}</p></a>
+       <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="${link(a)}">${artBox(a, 'יצירה')}<span class="kick">${esc(soonK(a, a.category))}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
         ${cover.quote ? `<div class="quote">״${esc(cover.quote)}״<span>מתוך מאמר השער</span></div>` : ''}
-        ${third ? `<a class="story small" href="${link(third)}"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
+        ${third ? `<a class="story small" href="${link(third)}"><span class="kick">${esc(soonK(third, third.type))}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
     const w = W[0], art = w && globalThis.ChArtPage ? `<section class="artf artwall"><h2 class="vh">מוזיאון המגיה והמיסטיקה</h2>${ChArtPage.wallHtml(W, 10)}<p class="awf"><a href="/art">לכל היצירות</a></p></section>` : '';
     const grid = more.length ? `<section class="more">${more.map(a => `<a class="sto" href="${link(a)}"><h3>${esc(a.title)}</h3>${picOf(a)}<p class="deck">${esc(a.deck)}</p></a>`).join('')}</section>` : '';
     const pick = [...recs.filter(a => /^(r001|rd_(witch-bottle|raunacht-13-wishes|havdalah-smoke|apple-mirror|sef-indulko|lying-in-circle|ru-ice-hole))$/.test(a.id)), ...recs].filter((a, i, l) => l.indexOf(a) === i).slice(0, 8);

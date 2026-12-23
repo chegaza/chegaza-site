@@ -10,9 +10,11 @@ window.ChContent = (() => {
   const KINDS = ['מגיה', 'כישוף', 'אמונה עממית ומנהג', 'טקס קהילתי ודתי'];
   // רשימת מונחים: מקבלת מערך או טקסט מופרד בפסיקים, ומחזירה מונחים נקיים בלי כפילויות
   const terms = v => { const out = [], seen = new Set(); for (const x of (Array.isArray(v) ? v : String(v || '').split(/[,،\n]/))) { const t = String(x).replace(/\s+/g, ' ').trim(); if (t && !seen.has(t)) { seen.add(t); out.push(t); } } return out; };
+  // מרכיבים שהם אותו דבר בשם אחר, כדי שלא יהיו להם שני עמודים
+  const SAME = { 'נרות': 'נר', 'קערת מים': 'מים' }, canon = t => SAME[t] || t;
   // אינדקס: מונח → רשומות שבהן הוא מופיע, ממוין לפי א״ב
   function ritualIndex(recs, field) {
-    const m = new Map(); for (const a of recs) for (const t of terms(a.record && a.record[field])) { if (!m.has(t)) m.set(t, []); m.get(t).push(a); }
+    const m = new Map(); for (const a of recs) for (const t of new Set(terms(a.record && a.record[field]).map(x => field === 'ingredients' ? canon(x) : x))) { if (!m.has(t)) m.set(t, []); m.get(t).push(a); }
     return [...m.entries()].sort((x, y) => x[0].localeCompare(y[0], 'he'));
   }
   const emptyArt = () => ({ img: '', artist: '', work: '', year: '', source: '', license: '' });
@@ -78,7 +80,7 @@ window.ChContent = (() => {
   function phaseOf(n) { return n <= 4 ? 'מולד' : n <= 13 ? 'מתמלא' : n <= 17 ? 'מלא' : 'מתמעט'; }
   function state(a, now = Date.now()) { return a.status === 'draft' ? 'draft' : new Date(a.date) > now ? 'scheduled' : 'published'; }
   function credit(art) { const p = [art.work, art.artist, art.year].filter(Boolean).join(', '); return [p, art.source, art.license].filter(Boolean).join(' · '); }
-  return { KNOWLEDGE, PROBLEMS, KINDS, terms, ritualIndex, KEY, API, fetchRemote, saveRemote, session, login, logout, upload, CATEGORIES, TYPES, emptyArt, defaults, load, save, reset, nightOf, phaseOf, state, credit };
+  return { KNOWLEDGE, PROBLEMS, KINDS, terms, canon, ritualIndex, KEY, API, fetchRemote, saveRemote, session, login, logout, upload, CATEGORIES, TYPES, emptyArt, defaults, load, save, reset, nightOf, phaseOf, state, credit };
 })();
 // המסרים מהמאגר שלך מוזנים למסר היומי
 try { window.CHEGZA_MESSAGES = JSON.parse(localStorage.getItem(window.CHEGZA_API ? 'chegza-remote-cache' : 'chegza-content-v1') || 'null')?.messages; } catch (e) {}

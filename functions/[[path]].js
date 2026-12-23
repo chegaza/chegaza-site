@@ -18,7 +18,7 @@ const itemList = (list, url) => ({ '@type': 'CollectionPage', url: abs(url), inL
 function itemPage(a, draft, D) {
   const url = R.link(a), rec = R.isRec(a), r = a.record || {};
   const img = a.share || ogOf(a.id, a.art && a.art.img);
-  const desc = cut(a.seo || a.deck || a.sub || (rec ? [r.purpose, r.community].filter(Boolean).join('. ') : ''));
+  const desc = cut(a.seo || a.deck || a.sub || (!rec && !R.hasText(a) ? `בקרוב בצ׳גזה: ${a.title}.` : '') || (rec ? [r.purpose, r.community].filter(Boolean).join('. ') : ''));
   const parent = rec ? ['מאגר הטקסים', '/rituals'] : [a.category, R.U.topic(a.category)];
   return { url, desc, img, type: 'article', title: a.title + (rec ? ' · מאגר הטקסים' : '') + ' · ' + NAME, share: a.title, noindex: draft, body: R.articleHtml(a, draft, D), date: a.date,
     ld: [{ '@type': 'Article', headline: a.title, description: desc, image: abs(img), datePublished: a.date, inLanguage: 'he', mainEntityOfPage: abs(url), author: ORG, publisher: ORG,
@@ -37,7 +37,7 @@ function build(route, D, authed) {
           about: { '@type': 'VisualArtwork', name: w.titleHe, alternateName: w.titleOrig, creator: { '@type': 'Person', name: w.artist, alternateName: w.artistOrig }, dateCreated: w.year, artMedium: w.technique, image: w.img.web } },
           crumbs([[NAME, '/'], ['מוזיאון', '/art'], [w.titleHe, url]])] }; }
     case 'art': return { url: '/art', cls: 'ap artp', title: `מוזיאון המגיה והמיסטיקה: מכשפות וכישוף באמנות · ${NAME}`, share: 'מוזיאון המגיה והמיסטיקה · ' + NAME, desc: cut(A.DECK), img: ogOf('art'), body: A.indexHtml(works), ld: [crumbs([[NAME, '/'], ['מוזיאון', '/art']])] };
-    case 'articles': { const list = R.published(D).filter(a => !R.isRec(a)); return { url: '/articles', title: `כתבות על כישוף, מכשפות ואמונות · ${NAME}`, share: 'כתבות · ' + NAME, desc: 'תחקירים, מסות וקריאה באמנות: ההיסטוריה של המכשפות, אמונות תפלות וטקסים מהעולם.', body: R.articlesHtml(D), ld: [itemList(list, '/articles'), crumbs([[NAME, '/'], ['כתבות', '/articles']])] }; }
+    case 'articles': { const list = R.published(D).filter(a => !R.isRec(a)); return { url: '/articles', title: `כתבות על כישוף, מכשפות ואמונות · ${NAME}`, share: 'כתבות · ' + NAME, desc: 'תחקירים, מסות וקריאה באמנות: ההיסטוריה של המכשפות, אמונות תפלות וטקסים מהעולם.', img: ogOf('articles'), body: R.articlesHtml(D), ld: [itemList(list, '/articles'), crumbs([[NAME, '/'], ['כתבות', '/articles']])] }; }
     case 'rituals': { const list = R.rituals(D); return { url: '/rituals', title: `מאגר הכשפים והטקסים · ${NAME}`, share: 'מאגר הכשפים והטקסים', desc: cut(R.RIT_DECK.replace(/<a.*$/, '')), img: ogOf('rituals'), body: R.ritualsHtml(D), ld: [itemList(list, '/rituals'), crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals']])] }; }
     case 'goals': return { url: '/rituals/goals', title: `טקסים לפי מטרה · מאגר הטקסים · ${NAME}`, share: 'טקסים לפי מטרה', desc: 'טקסים וכשפים מתועדים לפי המטרה שלהם: אהבה, הגנה מעין הרע, ניבוי, ריפוי ועוד, עם המקור לכל אחד.', img: ogOf('rituals'), body: R.goalsHtml(D), ld: [crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals'], ['לפי מטרה', '/rituals/goals']])] };
     case 'ingredients': return { url: '/rituals/ingredients', title: `צמחים, חומרים וחפצים בטקסים · ${NAME}`, share: 'טקסים לפי מרכיב', desc: 'אינדקס הצמחים, החומרים והחפצים שמופיעים בטקסים שבמאגר צ׳גזה, עם כל הטקסים שבהם כל מרכיב מופיע.', img: ogOf('rituals'), body: R.ingredientsHtml(D), ld: [crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals'], ['לפי מרכיב', '/rituals/ingredients']])] };
@@ -46,8 +46,8 @@ function build(route, D, authed) {
       const [t, list] = e, url = R.U[route.k](t), title = R.termTitle(route.k, t);
       // עמוד עם טקס אחד בלבד נשאר נגיש לקוראים, אבל לא נשלח לגוגל עד שיצטרפו אליו עוד טקסים
       return { url, title: `${title} · ${NAME}`, share: title, desc: cut(R.termDeck(route.k, t, list)), img: ogOf(route.k + '-' + R.termSlug(t), ogOf('rituals')), noindex: list.length < 2, body: R.termHtml(D, route.k, t, list), ld: [itemList(list, url), crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals'], [t, url]])] }; }
-    case 'topic': { const c = R.findTopic(route.term); if (!c) return null; const list = R.topicList(D, c), url = R.U.topic(c); return { url, title: `${c} · ${NAME}`, share: `${c} · ${NAME}`, desc: `${c}: כתבות ורשומות מצ׳גזה, מגזין מיסטיקה, כישוף ומגיה.`, noindex: !list.length, body: R.topicHtml(D, c), ld: [itemList(list, url), crumbs([[NAME, '/'], [c, url]])] }; }
-    case 'glossary': { const L = R.glossary(), u = SITE + '/glossary'; return { url: '/glossary', title: `מילון מונחים: כישוף, מיסטיקה ומגיה · ${NAME}`, share: 'מילון מונחים · ' + NAME, desc: `מה זה קובן, יול, מולד ירח או גרימואר? ${L.length} מונחים מעולם הכישוף והמיסטיקה, עם פירוש קצר ומקור לכל אחד.`, img: ogOf('glossary'), body: R.glossaryHtml(),
+    case 'topic': { const c = R.findTopic(route.term); if (!c) return null; const list = R.topicList(D, c), url = R.U.topic(c); return { url, title: `${c} · ${NAME}`, share: `${c} · ${NAME}`, desc: `${c}: כתבות ורשומות מצ׳גזה, מגזין מיסטיקה, כישוף ומגיה.`, img: ogOf('topic-' + url.split('/').pop()), noindex: !list.length, body: R.topicHtml(D, c), ld: [itemList(list, url), crumbs([[NAME, '/'], [c, url]])] }; }
+    case 'glossary': { const L = R.glossary(), u = SITE + '/glossary'; return { url: '/glossary', title: `מילון מונחים: כישוף, מיסטיקה ומגיה · ${NAME}`, share: 'מילון מונחים · ' + NAME, desc: `מה זה קובן, יול, מולד ירח או גרימואר? ${L.length} מונחים מעולם הכישוף והמיסטיקה, עם הסבר, רקע ומקור לכל אחד.`, img: ogOf('glossary'), body: R.glossaryHtml(),
       ld: [{ '@type': 'DefinedTermSet', '@id': u, name: 'מילון המונחים של צ׳גזה', url: u, inLanguage: 'he', hasDefinedTerm: L.map(g => ({ '@type': 'DefinedTerm', name: g.t, ...(g.o ? { alternateName: g.o } : {}), description: g.d, url: u + '#' + g.id })) }, crumbs([[NAME, '/'], ['מילון מונחים', '/glossary']])] }; }
     case 'share': return { url: '/share', title: `יש טקס במשפחה? · ${NAME}`, share: 'יש טקס במשפחה?', desc: 'צ׳גזה מתעדת טקסים ומנהגים מתרבויות שונות, כדי שהידע הזה לא ייעלם. כאן אפשר לספר לנו על טקס מהבית.', noindex: !!route.forId, client: true };
     case 'workshops': { const t = 'טקסים וסדנאות על כישוף', d = 'טקס אישי בביקור פרטי, וסדנאות על כישוף ועל ההיסטוריה של המכשפות למסיבות רווקות ולערבי נשים.'; return { url: '/workshops', title: `${t} · ${NAME}`, share: 'טקסים וסדנאות', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(),
@@ -67,8 +67,10 @@ function head(p) {
     p.ld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': p.ld }).replace(/</g, '\\u003c')}</script>` : '', '<script>window.CHEGZA_SSR = 1;</script>'].filter(Boolean).join('\n');
 }
 
-function fillShell(shell, p) {
+function fillShell(shell, p, D) {
   const put = (s, k, v) => s.replace(k, () => v);
+  // מדור בלי כתבות לא מופיע בתפריט. הוא חוזר לבד כשמתפרסמת בו הכתבה הראשונה
+  for (const c of C.CATEGORIES) if (!R.topicList(D, c).length) shell = shell.replace(new RegExp(`<a href="${R.U.topic(c)}">[^<]*</a>`), '');
   let s = shell.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, () => head(p));
   if (p.front !== undefined) return put(put(s, '<!--FRONT-->', p.front), '<!--PAGES-->', p.pages);
   s = s.replace('<div class="moonrow"', '<div class="moonrow" hidden').replace('<section class="front"', '<section class="front" hidden').replace('<div id="pages"', '<div id="pages" hidden').replace('<section class="daily"', '<section class="daily" hidden');
@@ -90,6 +92,7 @@ function sitemap(D) {
 export async function onRequest(ctx) {
   const { request, env, next } = ctx, url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+  if (url.hostname === 'www.chegaza.com') return new Response(null, { status: 301, headers: { location: SITE + url.pathname + url.search } });
   const map = url.pathname === '/sitemap.xml', route = map ? { k: 'map' } : R.route(url.pathname, url.search);
   if (route.k === 'none') return next();
   try {
@@ -97,6 +100,8 @@ export async function onRequest(ctx) {
     const raw = await readDoc(request, env); if (!raw) throw new Error('no content');
     const D = R.merge(authed ? raw : publicView(raw));
     if (map) return new Response(sitemap(D), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    // מדורים כלליים בלי כתבות: אל המוזיאון ואל המאגר, שבהם התוכן נמצא
+    if (route.k === 'topic') { const c = R.findTopic(route.term), to = { 'אמנות ותרבות': '/art', 'טקסים ומחזוריות': '/rituals' }[c]; if (to && !R.topicList(D, c).length) return new Response(null, { status: 302, headers: { location: to } }); }
     let p = build(route, D, authed);
     // כתובת ישנה או כתובת שהשתנתה: מעבר קבוע לכתובת החדשה
     if (p && !(route.k === 'home')) {
@@ -113,7 +118,7 @@ export async function onRequest(ctx) {
     const shell = await (await env.ASSETS.fetch(new URL('/', url))).text();
     const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': authed ? 'private, no-store' : 'public, max-age=0, must-revalidate' };
     if (!isLive(request)) h['x-robots-tag'] = 'noindex';
-    return new Response(fillShell(shell, p), { status, headers: h });
+    return new Response(fillShell(shell, p, D), { status, headers: h });
   } catch (e) {
     console.error('page', e && e.stack || e);
     return env.ASSETS.fetch(new URL('/', url));

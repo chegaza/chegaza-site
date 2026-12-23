@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--SEO--><title>צ׳גזה · Chegaza – מגזין מיסטיקה, כישוף ומגיה</title>
 <meta name="description" content="צ׳גזה (Chegaza) – מגזין עצמאי על מאגיה, כישוף, פולקלור, אנתרופולוגיה ותרבות, מסודר לפי מחזור הירח."><!--/SEO-->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='46' fill='%231A1714'/%3E%3Cpath d='M0,-46 A46,46 0 0 1 0,46 A20,46 0 0 0 0,-46Z' fill='%23EFE9DC'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://svs.gsfc.nasa.gov"><link rel="preconnect" href="https://svs.gsfc.nasa.gov" crossorigin>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='46' fill='%231A1714'/%3E%3Cpath d='M0,-46 A46,46 0 0 1 0,46 A20,46 0 0 0 0,-46Z' fill='%23EFE9DC'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://assets.science.nasa.gov">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/core.css">
+<link rel="stylesheet" href="/core.css?v=2">
 <link rel="stylesheet" href="/art/art.css?v=23">
-<link rel="stylesheet" href="/mag.css?v=66">
+<link rel="stylesheet" href="/mag.css?v=67">
 <style>
 .ap .bd a,.ap figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ap ul.src{font:400 15px/1.6 var(--f-body);padding-inline-start:1.2em;margin:0 0 1.2em}.ap ul.src li{margin-bottom:.45em}.ap .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2em}.ap .tags span{font:500 13px var(--f-body);border:1px solid var(--line,#c9bfae);padding:3px 10px;border-radius:99px}
 .rcls{display:inline-block;font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px;margin-inline-start:10px;vertical-align:middle}
@@ -136,13 +136,13 @@
 <script>window.CHEGZA_API = '/api';</script>
 <script src="/rituals-research.js?v=17"></script>
 <script src="/art/works.js?v=23"></script>
-<script src="/art/art.js?v=24"></script>
+<script src="/art/art.js?v=25"></script>
 <script src="/ingredient-art.js?v=5"></script>
-<script src="/content.js?v=10"></script>
-<script src="/edits.js?v=18"></script>
+<script src="/content.js?v=11"></script>
+<script src="/edits.js?v=19"></script>
 <script src="/glossary.js?v=36"></script>
-<script src="/render.js?v=76"></script>
-<script src="/core.js?v=4"></script>
+<script src="/render.js?v=77"></script>
+<script src="/core.js?v=5"></script>
 <script src="/glossary-bowl.js?v=52"></script>
 <script src="/ritual-candle.js?v=1"></script>
 <script src="/draw.js" defer></script>
@@ -156,13 +156,15 @@
   }
   function until(d) { let m = Math.max(0, Math.round((d - Date.now()) / 60000)); const dd = Math.floor(m / 1440); m -= dd * 1440; const h = Math.floor(m / 60); return dd ? `${dd} ימים ו־${h} שעות` : `${h} שעות`; }
   const { link, isRec, REC_F, recNo, recCard } = ChRender;
+  // השרת כבר שלח כותרת מלאה לעמוד. לא מחליפים אותה, כדי שגוגל יראה כותרת אחת
+  const setTitle = x => { if (!window.CHEGZA_SSR) document.title = x; };
   function hideHome() { ['front', 'pages', 'daily'].forEach(k => { document.getElementById(k).hidden = true; }); document.querySelector('.moonrow').hidden = true; }
   function drawArticle(D, id) {
     const f0 = ChRender.findItem(D, id), a = f0 && (ChRender.shown(f0) || ChRender.soon(D, f0) || f0.body) ? f0 : null, isDraft = a && !ChRender.shown(a);
     hideHome();
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
     if (!a) { host.innerHTML = ChRender.MISSING; return; }
-    document.title = a.title + ' · צ׳גזה';
+    setTitle(a.title + ' · צ׳גזה');
     const c = ChContent.credit(a.art || {});
     const R = isRec(a) && a.record;
     host.innerHTML = ChRender.articleHtml(a, isDraft, D);
@@ -227,7 +229,7 @@
     let form = document.getElementById('workForm'); if (form && form.dataset.on) return;
     if (!form) { const host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; host.innerHTML = ChRender.workshopsHtml(); document.querySelector('main').prepend(host);
       hideHome(); form = document.getElementById('workForm'); }
-    form.dataset.on = '1'; document.title = 'טקס אישי וסדנאות · צ׳גזה';
+    form.dataset.on = '1'; setTitle('טקס אישי וסדנאות · צ׳גזה');
     const msg = document.getElementById('wMsg'), v = k => document.getElementById('w_' + k).value.trim();
     form.addEventListener('input', () => { msg.textContent = ''; });
     form.addEventListener('submit', async e => {
@@ -247,7 +249,7 @@
   function drawGlossary() {
     let inp = document.getElementById('gsrch'); if (inp && inp.dataset.on) return;
     if (!inp) { hideHome(); const host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; host.innerHTML = ChRender.glossaryHtml(); document.querySelector('main').prepend(host); inp = document.getElementById('gsrch'); }
-    inp.dataset.on = '1'; document.title = 'מילון מונחים · צ׳גזה'; ChBowl.start(document.querySelector('.glos'));
+    inp.dataset.on = '1'; setTitle('מילון מונחים · צ׳גזה'); ChBowl.start(document.querySelector('.glos'));
     const norm = x => x.replace(/[\u0591-\u05C7]/g, '').replace(/['’]/g, '׳').trim().toLowerCase();
     inp.addEventListener('input', () => { const v = norm(inp.value); let n = 0;
       document.querySelectorAll('.glos .gl').forEach(s => { let k = 0; s.querySelectorAll('.ge').forEach(g => { const ok = !v || g.dataset.q.includes(v); g.hidden = !ok; if (ok) k++; }); s.hidden = !k; n += k; });
@@ -256,14 +258,14 @@
   function drawPrivacy() {
     hideHome();
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
-    document.title = 'מדיניות פרטיות · צ׳גזה';
+    setTitle('מדיניות פרטיות · צ׳גזה');
     host.innerHTML = `<span class="kick">צ׳גזה</span><h1>מדיניות פרטיות</h1>
       <p class="deck">צ׳גזה אוספת עדויות על טקסים ומנהגים כדי לתעד ולשמר אותם. כאן מוסבר מה נשמר, למה, ואיך אפשר לבקש שינוי או מחיקה.</p>
       <div class="bd">
       <h2>מה נשמר</h2><p>כשנשלחת עדות או השלמה, נשמרים התוכן שלה, השם אם נמסר, כתובת המייל, הטלפון אם נמסר, וההסכמות שסומנו.</p><p>כשנשלחת פנייה על טקס או סדנה, נשמרים הפרטים שמולאו בטופס. הם משמשים רק לחזרה אל מי ששלח, ולא מתפרסמים.</p>
       <h2>מה מתפרסם</h2><p>רק הטקס עצמו, ראשי התיבות של השם וארץ המוצא. השם המלא, המייל והטלפון לא מתפרסמים לעולם. חלק שסומן כאסור לפרסום לא מתפרסם אף פעם. כל עדות נקראת ונערכת לפני פרסום.</p>
       <h2>דיוור</h2><p>בהרשמה לניוזלטר נשמרים כתובת המייל ומועד ההרשמה. מידע ותוכן מצ׳גזה נשלחים אך ורק למי שאישר קבלת תוכן. עדות יכולה להתפרסם גם בלי אישור כזה. המייל של מי שלא אישר משמש רק לשאלות על העדות שלו. בכל מייל של דיוור תהיה אפשרות להסיר את עצמך מהרשימה.</p>
-      <h2>שיתוף ואחסון</h2><p>המידע לא נמכר ולא נמסר לאף גורם. הוא מאוחסן אצל Cloudflare, שמספקת לאתר אחסון ותשתית, ועשוי להישמר בשרתים מחוץ לישראל. לצורך התצוגה האתר טוען גופנים מ־Google Fonts.</p>
+      <h2>שיתוף ואחסון</h2><p>המידע לא נמכר ולא נמסר לאף גורם. הוא מאוחסן אצל Cloudflare, שמספקת לאתר אחסון ותשתית, ועשוי להישמר בשרתים מחוץ לישראל. לצורך התצוגה האתר טוען גופנים מ־Google Fonts, תמונות של יצירות בעיקר מוויקימדיה קומונס, ותמונת ירח מ־NASA. בטעינה כזאת השרתים שלהם מקבלים את כתובת ה־IP של המכשיר, כמו בכל אתר.</p>
       <h2>הגנה מפני הצפה</h2><p>כדי להגביל את מספר השליחות ממכשיר אחד, נשמר לזמן קצר קוד מוצפן שנגזר מכתובת ה־IP. הקוד נמחק אחרי כיממה.</p>
       <h2>במכשיר שלך</h2><p>האתר שומר בדפדפן את המסר היומי ונתוני הירח, כדי שלא ייטענו כל פעם מחדש. המידע הזה לא נשלח אלינו.</p>
       <h2>עיון, תיקון ומחיקה</h2><p>בכל שלב אפשר לבקש לראות את המידע שנשמר, לתקן אותו, או למחוק עדות ואת הפרטים שנשלחו איתה: <a href="mailto:info@chegaza.com">info@chegaza.com</a></p>
@@ -273,21 +275,21 @@
     hideHome();
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
     const recs = ChRender.rituals(D), item = ChRender.row;
-    if (mode === 'articles') { document.title = 'כתבות · צ׳גזה'; host.innerHTML = ChRender.articlesHtml(D); return; }
-    if (mode === 'goals') { document.title = 'לפי מטרה · מאגר הטקסים · צ׳גזה'; host.innerHTML = ChRender.goalsHtml(D); return; }
-    if (mode === 'ingredients') { document.title = 'לפי מרכיב · מאגר הטקסים · צ׳גזה'; host.innerHTML = ChRender.ingredientsHtml(D); return; }
+    if (mode === 'articles') { setTitle('כתבות · צ׳גזה'); host.innerHTML = ChRender.articlesHtml(D); return; }
+    if (mode === 'goals') { setTitle('לפי מטרה · מאגר הטקסים · צ׳גזה'); host.innerHTML = ChRender.goalsHtml(D); return; }
+    if (mode === 'ingredients') { setTitle('לפי מרכיב · מאגר הטקסים · צ׳גזה'); host.innerHTML = ChRender.ingredientsHtml(D); return; }
     if (mode === 'goal' || mode === 'ingredient') {
       const e = ChRender.findTerm(ChContent.ritualIndex(recs, mode === 'goal' ? 'problems' : 'ingredients'), cat);
       if (!e) { host.innerHTML = ChRender.MISSING; return; }
-      document.title = ChRender.termTitle(mode, e[0]) + ' · צ׳גזה'; host.innerHTML = ChRender.termHtml(D, mode, e[0], e[1]); return;
+      setTitle(ChRender.termTitle(mode, e[0]) + ' · צ׳גזה'); host.innerHTML = ChRender.termHtml(D, mode, e[0], e[1]); return;
     }
     if (mode === 'rituals') {
       const q = new URLSearchParams(location.search);
       // המאגר: כרטיסים כמו באתר מתכונים, עם מסננים שאפשר לשלב
       const arts = ChRender.topicList(D, 'טקסים ומחזוריות').filter(a => !isRec(a));
-      const FILT = [['problem', 'מטרה', r => ChContent.terms(r.problems)], ['ingredient', 'מרכיב', r => ChContent.terms(r.ingredients)], ['kind', 'סוג', r => r.kind ? [r.kind] : []], ['region', 'אזור', r => r.region ? [r.region] : []], ['cls', 'סוג הידע', r => r.cls ? [r.cls] : []]];
+      const FILT = [['problem', 'מטרה', r => ChContent.terms(r.problems)], ['ingredient', 'מרכיב', r => [...new Set(ChContent.terms(r.ingredients).map(ChContent.canon))]], ['kind', 'סוג', r => r.kind ? [r.kind] : []], ['region', 'אזור', r => r.region ? [r.region] : []], ['cls', 'סוג הידע', r => r.cls ? [r.cls] : []]];
       const opts = FILT.map(([k, l, get]) => [k, l, get, [...new Set(recs.flatMap(a => get(a.record)))].sort((x, y) => x.localeCompare(y, 'he'))]).filter(f => f[3].length);
-      document.title = 'מאגר הטקסים · צ׳גזה';
+      setTitle('מאגר הטקסים · צ׳גזה');
       host.innerHTML = ChRender.ritualsPage(recs.length, (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><div class="swrap"><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, מטרה או מרכיב" value="${esc(q.get('q') || '')}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="asugg"><ul class="sugg" id="asugg" role="listbox" aria-label="הצעות" hidden></ul></div>
           <div class="rfilt">${opts.map(([k, l, , vals]) => `<label>${l}<select data-f="${k}"><option value="">הכול</option>${vals.map(v => `<option${q.get(k) === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}</div>
           <p class="rcount" aria-live="polite"><span id="rnum"></span><button type="button" id="rclear" hidden>ניקוי הסינון</button></p><div class="rcards" id="rlist"></div>` : '<p>עוד אין רשומות.</p>'))
@@ -327,12 +329,12 @@
       return;
     }
     const t = ChRender.findTopic(cat); if (!t) { host.innerHTML = ChRender.MISSING; return; }
-    document.title = t + ' · צ׳גזה'; host.innerHTML = ChRender.topicHtml(D, t);
+    setTitle(t + ' · צ׳גזה'); host.innerHTML = ChRender.topicHtml(D, t);
   }
   function drawShare() {
     hideHome();
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
-    document.title = 'שתפו טקס · צ׳גזה';
+    setTitle('שתפו טקס · צ׳גזה');
     const forId = ROUTE.forId;
     if (forId) { drawFill(forId, host); return; }
     const f = (id, label, help = '', big = false, req = false) => `<div class="sf"><label for="s_${id}">${label}${req ? ' <span class="req">(חובה)</span>' : ''}</label>${help ? `<small>${help}</small>` : ''}${big ? `<textarea id="s_${id}"${req ? ' required' : ''}></textarea>` : `<input type="text" id="s_${id}"${req ? ' required' : ''}>`}</div>`;
@@ -416,6 +418,9 @@
       const n = i + 1, a = i + 0.5;
       return `<div class="day${nights.has(n) ? ' has' : ''}${n === night ? ' now' : ''}" title="לילה ${n}">${svg(kAt(a), a < fullAge)}<span>${n}</span></div>`;
     }).join('');
+    // בטלפון השורה נגללת: פותחים אותה על הלילה הנוכחי
+    const row = document.getElementById('days'), cur = row.querySelector('.now');
+    if (cur && !row.dataset.at && row.scrollWidth > row.clientWidth) { const r = row.getBoundingClientRect(), c = cur.getBoundingClientRect(); row.scrollLeft += c.left + c.width / 2 - r.left - r.width / 2; row.dataset.at = 1; }
     document.querySelector('[data-ad-slot]')?.remove();
   }
   document.addEventListener('click', e => {

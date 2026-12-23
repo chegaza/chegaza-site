@@ -41,7 +41,7 @@ window.ChArtPage = (() => {
   }
   const wallHtml = (works, limit) => wall(wallWorks(works).slice(0, limit || undefined));
   const indexHtml = list => `<div class="artwrap"><header class="mush"><h1>מוזיאון המגיה והמיסטיקה</h1><p>אלף שנים של מכשפות, קוסמות, שדים וקמעות באמנות</p></header>${wallHtml(list)}</div>`;
-  function index(host, works) { document.title = 'מוזיאון המגיה והמיסטיקה · צ׳גזה'; host.innerHTML = indexHtml(visible(works)); }
+  function index(host, works) { if (!window.CHEGZA_SSR) document.title = 'מוזיאון המגיה והמיסטיקה · צ׳גזה'; host.innerHTML = indexHtml(visible(works)); }
   // עמוד קצר ליצירה מהקיר: התמונה, הקרדיט, הסיפור והמקורות, ואחריהם עוד חמש יצירות
   function shortHtml(w, works) {
     const all = wallWorks(works), at = all.findIndex(x => x.slug === w.slug), more = [...all.slice(at + 1), ...all.slice(0, at)].filter(x => x.size !== 'wide').slice(0, 5);

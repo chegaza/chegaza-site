@@ -145,11 +145,11 @@ ChAstro.sun = function (date, lat, lon) {
   }
 
   /* ---------- הירח ---------- */
-  const API = 'https://svs.gsfc.nasa.gov/api/dialamoon/';
-  const FRAMES = { 2026: 'https://svs.gsfc.nasa.gov/vis/a000000/a005500/a005587/frames/730x730_1x1_30p/moon.' };
-  const MKEY = 'chegza-moon-v1', MAX_CACHE_H = 6;
-  const stamp = d => d.toISOString().slice(0, 16);
-  const https = u => String(u || '').replace(/^http:/, 'https:');
+  // תמונת הירח של כל שעה. NASA מפרסמת סדרה לכל שנה, ולכן בסוף 2027 צריך להוסיף כאן את 2028.
+  // בשנה שאין לה סדרה, או כשהתמונה לא נטענת, מוצג צילום של ירח מלא ששמור באתר עם הצל המחושב.
+  const NASA = 'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/';
+  const FR = '/frames/730x730_1x1_30p.jpg/_jcr_content/items/moon.';
+  const FRAMES = { 2026: NASA + 'a005500/a005587' + FR, 2027: NASA + 'a005600/a005691' + FR };
   const fmtDT = d => d.toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const fmtT = d => d.toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
   function phaseName(pct, waxing) {
@@ -169,21 +169,13 @@ ChAstro.sun = function (date, lat, lon) {
     return `בעוד ${m} דקות`;
   }
   // ירח SVG מחושב: גיבוי בלבד, כשתמונת NASA לא נטענת
+  let moonId = 0;
   function moonSvg(pct, waxing) {
     const k = pct / 100, r = 50, rx = Math.abs(1 - 2 * k) * r, sweep = k < 0.5 ? 0 : 1;
     const lit = `M0,-50 A50,50 0 0 1 0,50 A${rx.toFixed(2)},50 0 0 ${sweep} 0,-50Z`;
-    return `<svg viewBox="-52 -52 104 104" aria-hidden="true" class="moon-svg"><circle r="50" class="moon-dark"/>` +
-      `<path d="${lit}" class="moon-lit" transform="scale(${waxing ? 1 : -1},1)"/><circle r="50" class="moon-rim"/></svg>`;
-  }
-  async function fromApi(now) {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
-    try {
-      const r = await fetch(API + stamp(now), { signal: ctl.signal, cache: 'no-store' });
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json(); if (!j.image || !j.image.url) throw new Error('no image');
-      return { img: https(j.image.url), time: j.time, phase: +j.phase, age: +j.age, distance: +j.distance, diameter: +j.diameter,
-        ra: +j.j2000_ra, dec: +j.j2000_dec, libLon: +j.subearth_lon, libLat: +j.subearth_lat, fetchedAt: Date.now() };
-    } finally { clearTimeout(t); }
+    const id = 'ml' + (++moonId), flip = `transform="scale(${waxing ? 1 : -1},1)"`;
+    return `<svg viewBox="-52 -52 104 104" aria-hidden="true" class="moon-svg"><defs><clipPath id="${id}"><path d="${lit}" ${flip}/></clipPath></defs><circle r="50" class="moon-dark"/>` +
+      `<path d="${lit}" class="moon-lit" ${flip}/><image href="/media/moon-full.jpg" x="-50" y="-50" width="100" height="100" clip-path="url(#${id})"/><circle r="50" class="moon-rim"/></svg>`;
   }
   function computed(now) {
     const y = now.getUTCFullYear(), base = FRAMES[y], h = Math.round((now - Date.UTC(y, 0, 1)) / 3600000);
@@ -191,25 +183,10 @@ ChAstro.sun = function (date, lat, lon) {
     return { img: base ? base + String(Math.min(h + 1, 8760)).padStart(4, '0') + '.jpg' : null,
       phase: ChAstro.illumination(now), age: (now - ph.prevNew) / 86400000, fetchedAt: Date.now(), calc: true };
   }
-  let moon = null, msrc = 'api', imgOk = null;
-  const preload = u => new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = u; });
-  async function loadMoon() {
-    const now = new Date(), c = store.get(MKEY);
-    // הצגה מיידית: מהזיכרון אם עדכני (עד שעה), אחרת מחישוב מקומי עם תמונת השעה מ־NASA
-    if (!moon || Date.now() - moon.fetchedAt > 3600000) {
-      if (c && Date.now() - c.fetchedAt < 3600000) { moon = c; msrc = 'api'; }
-      else { moon = computed(now); msrc = 'loading'; }
-      imgOk = null; renderMoon();
-      if (msrc === 'api') return;
-    }
-    try {
-      const m = await fromApi(now); store.set(MKEY, m);
-      if (m.img !== moon.img && !(await preload(m.img))) throw new Error('img');
-      moon = m; msrc = 'api'; imgOk = null; renderMoon();
-    } catch (e) {
-      if (c && Date.now() - c.fetchedAt < MAX_CACHE_H * 3600000 && msrc !== 'api') { moon = c; msrc = 'cache'; imgOk = null; renderMoon(); }
-      else if (msrc === 'loading') { msrc = 'calc'; renderMoonText(); }
-    }
+  let moon = null, imgOk = null;
+  function loadMoon() {
+    if (moon && Date.now() - moon.fetchedAt < 3600000) return;
+    moon = computed(new Date()); imgOk = null; renderMoon();
   }
   function renderMoon() {
     if (!moon) return;
@@ -232,12 +209,7 @@ ChAstro.sun = function (date, lat, lon) {
     renderMoonText();
   }
   function srcLine() {
-    const upd = fmtT(new Date(moon.fetchedAt));
-    if (imgOk === false) return 'חישוב מקומי · תמונת NASA לא נטענה';
-    if (msrc === 'api') return `המחשת NASA · מתעדכנת מדי שעה · ${upd}`;
-    if (msrc === 'loading') return 'המחשת NASA · מתעדכנת מדי שעה';
-    if (msrc === 'cache') return `NASA לא זמינה · עודכן לאחרונה ${upd}`;
-    return `NASA לא זמינה · חושב מקומית ${upd}`;
+    return imgOk === false || !moon.img ? 'חישוב מקומי, על צילום ירח של NASA' : 'המחשת NASA · מתעדכנת מדי שעה';
   }
   function renderMoonText() {
     const waxing = moon.age < 14.77, name = phaseName(moon.phase, waxing);
@@ -252,7 +224,7 @@ ChAstro.sun = function (date, lat, lon) {
   dlg.innerHTML = `<div class="md-wrap"><div class="md-art"><button type="button" class="js-moon md-moon" tabindex="-1"></button></div>
     <div class="md-info"><h2 id="mdT"></h2><p class="md-note"></p><div class="md-next"><div><b id="mdF"></b><span id="mdFd"></span></div><div><b id="mdN"></b><span id="mdNd"></span></div></div>
     <dl id="mdD"></dl><div class="md-rel"><h3>לקרוא עכשיו</h3><ul id="mdR"></ul></div>
-    <p class="md-credit">המחשה: <a href="https://svs.gsfc.nasa.gov/5587" rel="noopener">NASA's Scientific Visualization Studio, Moon Phase and Libration 2026</a> · נתונים: <a href="https://svs.gsfc.nasa.gov/help/" rel="noopener">Dial-A-Moon API</a> · זמני המולד והירח המלא: חישוב לפי ז׳אן מיוס, Astronomical Algorithms.</p>
+    <p class="md-credit">המחשה: <a href="https://svs.gsfc.nasa.gov/${new Date().getUTCFullYear() > 2026 ? 5691 : 5587}" rel="noopener">NASA's Scientific Visualization Studio, Moon Phase and Libration</a> · אחוז ההארה, זמני המולד והירח המלא: חישוב לפי ז׳אן מיוס, Astronomical Algorithms.</p>
     <p class="md-credit" id="mdS"></p><button type="button" class="ch-close" data-close>סגירה</button></div></div>`;
   function openMoon() {
     if (!moon) return;
@@ -261,7 +233,7 @@ ChAstro.sun = function (date, lat, lon) {
     const waxing = moon.age < 14.77, ph = ChAstro.phases(new Date());
     $('#mdT', dlg).textContent = phaseName(moon.phase, waxing);
     $('.md-note', dlg).textContent = imgOk === false || !moon.img
-      ? 'מופע הירח מחושב כאן מקומית, כי תמונת NASA לא נטענה. באתר עצמו תוצג ההמחשה האסטרונומית של NASA, שמתעדכנת מדי שעה.'
+      ? 'הצל מחושב כאן לפי מיקום הירח בפועל, על צילום ירח מלא של NASA. זה לא צילום חי.'
       : 'המחשה אסטרונומית של NASA, לפי מיקום הירח בפועל. מתעדכנת מדי שעה. זה לא צילום חי.';
     $('#mdF', dlg).textContent = 'ירח מלא ' + until(ph.nextFull); $('#mdFd', dlg).textContent = fmtDT(ph.nextFull);
     $('#mdN', dlg).textContent = 'מולד ' + until(ph.nextNew); $('#mdNd', dlg).textContent = fmtDT(ph.nextNew);
