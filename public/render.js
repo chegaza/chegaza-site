@@ -146,8 +146,10 @@ globalThis.ChRender = (() => {
     for (const k in f || {}) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k];
     for (const k in x || {}) if (r[k] === x[k][0]) r[k] = x[k][1]; return { ...a, record: r }; };
   // הטקסים ממקורות בדוקים מוצגים גם כשאינם שמורים בשרת. עותק שנשמר בממשק העריכה, לפי אותו מזהה, גובר עליהם.
+  // כתבות שהוסרו זמנית מהאתר לבקשת יפעת. הטקסט נשמר בשרת ובממשק העריכה. להחזרה: למחוק מכאן את המזהה, ולהחזיר את ״על המגזין״ לתחתית האתר.
+  const OFF = new Set(['a37_1']);
   function merge(d00) {
-    const d0 = globalThis.ChEdits ? ChEdits.doc(d00) : d00, d = { ...d0, articles: d0.articles.map(fill) }, have = new Set(d.articles.map(a => a.id));
+    const d0 = globalThis.ChEdits ? ChEdits.doc(d00) : d00, d = { ...d0, articles: d0.articles.map(fill).map(a => OFF.has(a.id) ? { ...a, status: 'draft' } : a) }, have = new Set(d.articles.map(a => a.id));
     const extra = (globalThis.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...(globalThis.ChEdits ? ChEdits.article(a) : a), status: 'published' }));
     return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
   }
