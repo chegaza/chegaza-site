@@ -30,7 +30,9 @@ globalThis.ChBowl = (() => {
     spin.addEventListener('click', e => { const w = e.target.closest('.b-w'); if (w && !moved) pick(+w.dataset.i, true); });
     spin.addEventListener('keydown', e => { const w = e.target.closest('.b-w'); if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+w.dataset.i, true); } });
     const fromHash = () => by(decodeURIComponent(location.hash.slice(1))); pick(Math.max(fromHash(), 0) || by('coven'), false);
-    addEventListener('hashchange', () => { const i = fromHash(); if (i > -1) { pick(i, true); host.scrollIntoView({ block: 'start' }); } });
+// קישור ישיר למונח (/glossary#golem) מגיע לקערה, והרשימה נשארת סגורה
+    const land = anim => { const i = fromHash(); if (i > -1) { host.nextElementSibling.open = false; pick(i, anim); host.scrollIntoView({ block: 'start' }); } };
+    addEventListener('hashchange', () => land(true)); if (document.readyState === 'complete') setTimeout(land, 60); else addEventListener('load', () => setTimeout(land, 60));
   }
 
   // הקערה באה אחרי הכותרת. הרשימה המלאה, עם החיפוש, נשארת סגורה מתחתיה
