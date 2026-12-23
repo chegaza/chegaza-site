@@ -186,6 +186,91 @@ globalThis.ChEdits = (() => {
 - Bronisław Malinowski, [Argonauts of the Western Pacific](https://www.gutenberg.org/ebooks/55822), 1922, פרקים V, X, XIII; Magic, Science and Religion, 1948.
 - Jesper Sørensen, [Magic](https://pure.au.dk/ws/files/136724440/S_rensen_2018.pdf), The International Encyclopedia of Anthropology, 2018.`
     },
+    p4_1797086739515: {
+      full: 1, title: 'המטפלת שאיש לא קרא לה בשמה', quote: '',
+      deck: 'התלמוד מצטט אותה שוב ושוב ולא אומר איך קראו לה. בפריז השם נשמר בכתב אישום. באנגליה המציאה אותו חברת תרופות.',
+      seo: 'מי הייתה האישה החכמה? מ״אמרה לי אם״ בתלמוד, דרך משפטה של ז׳קובה פליסי ואגנס סמפסון, ועד הזקנה משרופשייר שהכירה את האצבעונית.',
+      art: { img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Flora_Londinensis%2C_or%2C_Plates_and_descriptions_of_such_plants_as_grow_wild_in_the_environs_of_London_%288282231426%29.jpg/1280px-Flora_Londinensis%2C_or%2C_Plates_and_descriptions_of_such_plants_as_grow_wild_in_the_environs_of_London_%288282231426%29.jpg', work: 'אצבעונית ארגמנית, מתוך Flora Londinensis', artist: 'ויליאם קרטיס (אנגליה)', year: '1777', source: 'ויקימדיה קומונס', license: 'Public Domain', link: 'https://commons.wikimedia.org/wiki/File:Flora_Londinensis,_or,_Plates_and_descriptions_of_such_plants_as_grow_wild_in_the_environs_of_London_(8282231426).jpg', pos: '50% 30%' },
+      body: `תינוק לא יונק. הפה שלו קר, היא אומרת. מביאים כוס עם גחלים, מקרבים אותה לפיו עד שהוא מתחמם, והוא יינק.
+
+העצה הזאת כתובה בתלמוד הבבלי, במסכת שבת. אביי, מגדולי החכמים של בבל במאה הרביעית, מביא אותה בשם מי שלימדה אותו, ופותח בשלוש מילים: ״אמרה לי אם״.
+
+מי זאת אם? התלמוד יודע לספר מה היחס בין השומן לשעווה בתחבושת שלה. איך קראו לה, הוא לא אומר.
+
+## עשרים ושבע פעמים ״אמרה לי אם״
+
+אביי היה יתום. אביו מת בזמן ההיריון ואמו מתה בלידה. התלמוד עצמו עוצר לשאול איך ייתכן שהוא מצטט את אמו, ועונה: זאת האישה שגידלה אותו.
+
+החוקרת דורית קידר ספרה 27 ציטוטים שלה, יותר מכל אישה אחרת בתלמוד הבבלי. טל אילן סופרת אחרת, לפחות 17 מקרים. שתיהן מתארות אישה שמדברת בסמכות של בעלת מקצוע.
+
+על פצע מניחים תחבושת משבעה חלקי שומן וחלק אחד שעווה. גרעינים קלויים טובים ללב. תינוק שנולד אדום מדי עוד לא מוכן לברית: מחכים עד שהדם ייספג. היא הבינה גם בקמעות.
+
+אילן מעלה אפשרות מפתיעה: אולי ״אם״ הוא בכלל שם, של אישה ידועה שחכמי בבל הכירו. אי אפשר להכריע. האישה המצוטטת ביותר בתלמוד הבבלי, ואנחנו לא בטוחים אם יש לנו השם שלה או רק התפקיד.
+
+## פריז, 1322: השם נשמר בכתב האישום
+
+ז׳קובה פליסי טיפלה בחולים בפריז. היא בדקה שתן, מיששה דופק ורקחה משקאות. לפי העדויות היא לקחה תשלום רק אחרי שהחולה החלים.
+
+הפקולטה לרפואה תבעה אותה על עיסוק ברפואה בלי רישיון. שמונה עדים באו לדבר, רובם חולים שלה. אחד מהם, איש דת בשם אודו, אמר שהיא חכמה ברפואה יותר מכל רופא מוסמך בעיר.
+
+היא טענה שיש נשים שלא יספרו לרופא גבר מה כואב להן, ולכן צריך מישהי שאפשר לספר לה. בית הדין הרשיע אותה, הטיל עליה נידוי וקנס של שישים ליברות. חמישה מטפלים נוספים הורשעו איתה, גם גברים. הרישיון ניתן דרך האוניברסיטה, והאוניברסיטה לא קיבלה נשים.
+
+כמעט כל מה שידוע עליה בא מתיק המשפט הזה.
+
+## ״האישה החכמה מקית׳״
+
+בסקוטלנד של המאה ה־16 ידעו בדיוק למי לקרוא. אגנס סמפסון, אלמנה מאזור אדינבורו, טיפלה בבני אדם ובבהמות והקלה על כאבי לידה. את המקצוע למדה מאביה. שילמו לה עניים ועשירים, ובסביבה קראו לה ״האישה החכמה מקית׳״.
+
+ב־1590 נקשר שמה בפרשה שבה הואשמו אנשים בניסיון להטביע בכישוף את המלך ג׳יימס השישי ואת כלתו. מי שיודעת לרפא, האמינו אז, יודעת גם להזיק. היא הוצאה להורג בינואר 1591.
+
+[[תמונה: https://upload.wikimedia.org/wikipedia/commons/3/39/Facsimile_woodcut_Newes_from_Scotland.png | חיתוך עץ מתוך Newes from Scotland, העלון על משפטי נורת׳ ברוויק, 1591. אמן לא ידוע, פקסימיליה מ־1816 · ויקימדיה קומונס · Public Domain · [למקור](https://commons.wikimedia.org/wiki/File:Facsimile_woodcut_Newes_from_Scotland.png)]]
+
+רשימת האישומים נגדה כללה 102 סעיפים. התיק שנפתח כדי להרשיע אותה שמר גם את המרשמים: ביצה טבולה בחומץ, ביצה טבולה ביין לבן, עיסוי במשקה חריף.
+
+## אז המכשפה הייתה המיילדת?
+
+זה סיפור שנוח לספר. ב־1973 פרסמו ברברה ארנרייך ודירדרה אינגליש חוברת קטנה, ״מכשפות, מיילדות ואחיות״. הן קשרו בין ציד המכשפות לבין הדחיקה של נשים מרפאות מהמקצוע, והרעיון נעשה כמעט מובן מאליו.
+
+ב־1990 ערער על זה ההיסטוריון דייוויד הארלי. לטענתו, מיילדות הואשמו רק במעט מהמשפטים, וכמה מקרים מפורסמים הפכו בטעות לכלל. מקרים כמו של סמפסון היו. הם לא היו הרוב.
+
+ההיסטוריון אוון דייוויס, שחקר אנגליה וויילס במאות ה־18 וה־19, מוסיף פרט יפה. ״מכשפה לבנה״ היה בעיקר ביטוי של משכילים. האנשים שבאו לדפוק בדלת אמרו ״אישה חכמה״. הוא מזכיר גם שבמקצוע הזה עבדו יותר גברים מנשים.
+
+לפי התמונה הזאת, רוב המרפאות לא הגיעו למשפט. בגלל זה גם כמעט לא נשאר מהן כתוב.
+
+## השם שהמציא פרסומאי
+
+ב־1775 ביקשו מהרופא האנגלי ויליאם ויתרינג חוות דעת על מרשם משפחתי נגד בצקת. נאמר לו שזקנה אחת בשרופשייר שמרה אותו בסוד, ושהיא ריפאה לפעמים חולים שהרופאים כבר נכשלו איתם.
+
+ויתרינג זיהה מתוך התערובת את הצמח הפעיל: אצבעונית. עשר שנים הוא בדק אותה, ב־1785 פרסם ספר עם 163 מקרים ונכנס להיסטוריה של הרפואה. עליה כתב שהיא זקנה משרופשייר.
+
+ואז, ב־1928, היא קיבלה שם. אמא האטון. היא הופיעה לצד ויתרינג באיור לפרסומת, ואת השם המציא קופירייטר של חברת התרופות פארק־דייוויס, שמכרה תכשירי אצבעונית. הקרדיולוג דניס קריקלר חשף את זה רק ב־1985, ועד אז ״אמא האטון״ כבר הסתובבה בספרים כדמות היסטורית.
+
+143 שנה אחרי הספר מישהו סוף סוף הרגיש שחסר לה שם. הוא היה צריך למכור תרופה.
+
+[[מסגרת: תיעוד, לא הוראות ;; אצבעונית היא צמח רעיל מאוד. הטיפולים בכתבה מובאים כהיסטוריה. תינוק שלא יונק או שצבעו משתנה צריך רופא.]]
+
+## אמרה לי אם
+
+הידע הזה עובר גם היום באותו נוסח. סבתא אמרה. אמא תמיד עשתה ככה. המרשם נשאר, ואחרי שני דורות כבר אין את מי לשאול איך קראו לה.
+
+אז לפני המרשם, לפני הלחש, כדאי לרשום את השם.
+
+[[סטריפ: איך קראו לה? ;; האישה במשפחה שידעה מה עושים כשילד חולה, כשמישהו נבהל, כשנכנסה עין הרע. אני אוספת את הטקסים, ורוצה לשמור איתם גם את השמות. ;; לספר עליה | /share]]
+
+## מקורות
+
+- תלמוד בבלי, [שבת קלג ע״ב עד קלד ע״א](https://www.sefaria.org.il/Shabbat.134a), שבת סו ע״ב, [קידושין לא ע״ב](https://www.sefaria.org.il/Kiddushin.31b).
+- Dorit Kedar, [Can a Woman’s Medical Tradition Flourish in the Midst of the Babylonian Talmud?](https://doi.org/10.33137/wij.v19i1.41336), Women in Judaism 19.1, 2022.
+- Tal Ilan, [Female Personalities in the Babylonian Talmud](https://jwa.org/encyclopedia/article/female-personalities-in-babylonian-talmud), Jewish Women’s Archive.
+- Mariel Tishma, [The Trial of Jacoba Felicie de Almania](https://hekint.org/2020/06/16/women-in-the-medical-profession-the-trial-of-jacoba-felicie-de-almania/), Hektoen International, 2020.
+- [Agnes Sampsoune](https://witches.hca.ed.ac.uk/case/C/EGD/63), The Survey of Scottish Witchcraft, אוניברסיטת אדינבורו.
+- Matt Goldish, [The Execution of Agnes Sampson](https://origins.osu.edu/read/agnes-sampson-witchcraft-edinburgh), Origins, אוניברסיטת אוהיו סטייט, 2026.
+- Barbara Ehrenreich, Deirdre English, Witches, Midwives, and Nurses, The Feminist Press, 1973.
+- David Harley, Historians as Demonologists: The Myth of the Midwife-Witch, 1990, לפי [Salon](https://salon.com/2023/10/23/were-midwives-the-og-witches-how-the-history-of-mystic-medicine-and-reproductive-health-intertwine), 2023.
+- Owen Davies, [Cunning-Folk in England and Wales](https://uhra.herts.ac.uk/id/eprint/3510/1/906673.pdf), Rural History 8, 1997.
+- Dennis Krikler, [Withering and the foxglove: the making of a myth](https://heart.bmj.com/content/54/3/256.full.pdf), British Heart Journal 54, 1985.
+- [William Withering and the foxglove](https://hekint.org/?p=1513), Hektoen International.`
+    },
     a37_1: {
       title: 'גדלתי עם מכשפות', quote: '',
       art: { img: '', artist: '', work: '', year: '', source: '', license: '' }, // הציור של ווטרהאוס כבר מופיע במדור האמנות
@@ -356,10 +441,10 @@ globalThis.ChEdits = (() => {
     if (a.ed) return a;
     const e = A[a.id];
     if (e) {
-      if (!a.body) return a;
-      const lines = a.body.split('\n'), media = lines.filter(l => IMG.test(l.trim())), i = a.body.indexOf('## מקורות');
+      if (!a.body && !e.full) return a;
+      const src = String(a.body || ''), lines = src.split('\n'), media = lines.filter(l => IMG.test(l.trim())), i = src.indexOf('## מקורות');
       const c = a.art || {}, cover = c.img ? `[[תמונה: ${c.img} | ${[[c.work, c.artist, c.year].filter(Boolean).join(', '), c.source, c.license, c.link ? `[למקור](${c.link})` : ''].filter(Boolean).join(' · ')}]]` : '';
-      const body = e.body.replace('[[@שער]]', cover).replace(/\[\[@(\d+)\]\]/g, (m, n) => media[+n] || '').replace('[[@מקורות]]', i >= 0 ? a.body.slice(i).trim() : '');
+      const body = e.body.replace('[[@שער]]', cover).replace(/\[\[@(\d+)\]\]/g, (m, n) => media[+n] || '').replace('[[@מקורות]]', i >= 0 ? src.slice(i).trim() : '');
       return { ...a, ...e, body, ed: 1 };
     }
     const r = a.record && R[a.id.replace(/^rd_/, '')];
