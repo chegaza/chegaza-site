@@ -6,6 +6,7 @@ globalThis.ChEdits = (() => {
     p1_1797086739515: {
       title: 'ביוגרפיה של מילה מסוכנת', quote: 'גבר שמזיק הוא יריב. אישה שמזיקה היא מכשפה.',
       deck: 'המילה ״מכשפה״ עברה מבבל לתורה, ומשם ליוונית, ללטינית ולגרמנית. בדרך האישה שבתוכה נעלמה, וחזרה כשהודלקו המוקדים.',
+      art: { img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Medea_-_Frederick_Sandys_-_Google_Cultural_Institute.jpg/1280px-Medea_-_Frederick_Sandys_-_Google_Cultural_Institute.jpg', work: 'מדיאה, שמן על לוח עץ ורקע מוזהב', artist: 'פרדריק סנדיס (אנגליה)', year: '1866–1868', source: 'מוזיאון ברמינגהם לאמנות, דרך ויקימדיה קומונס', license: 'Public Domain', link: 'https://commons.wikimedia.org/wiki/File:Medea_-_Frederick_Sandys_-_Google_Cultural_Institute.jpg', pos: '50% 14%' },
       seo: 'מאיפה באה המילה מכשפה? מלחשי בבל, דרך ״מכשפה לא תחיה״ ותרגומיו, ועד ״פטיש המכשפות״ וציד המכשפות באירופה.',
       body: `אחרי השקיעה מגרש השדים מתחיל לדבר אל הכוכבים. הוא משרטט מעגל סביב כור קטן, מבקש מהיקום לעצור ולעמוד לצד החולה, ואז משליך לאש שתי צלמיות. אחת מחימר, אחת מחלב. החימר מתבקע. החלב נמס.
 
@@ -76,6 +77,8 @@ globalThis.ChEdits = (() => {
 בלחשים של בבל היא עומדת לבד. בתורה היא חוק. ביוונית ובלטינית היא נעלמת, ובגרמנית ובאנגלית של עידן המוקדים היא חוזרת. אותה מילה, כל פעם בידיים אחרות.
 
 ב־1903 לקחה אותה ציירת. ב״שיקוי האהבה״ של אוולין דה מורגן יושבת אישה עם חתול שחור לרגליה ומדף ספרים לצידה, ומוזגת שיקוי לגביע. היא לא מסתכלת עלינו. היא באמצע העבודה.
+
+[[@שער]]
 
 [[@מקורות]]
 - חוקי אור־נמו, סעיף 13 ומחלוקת התרגום: [Code of Ur-Nammu](https://en.wikipedia.org/wiki/Code_of_Ur-Nammu), ויקיפדיה; Yavuz Arslan, [Some Considerations About the Practice of the River Ordeal in Mesopotamia](https://dergipark.org.tr/en/download/article-file/1911720).`
@@ -355,7 +358,8 @@ globalThis.ChEdits = (() => {
     if (e) {
       if (!a.body) return a;
       const lines = a.body.split('\n'), media = lines.filter(l => IMG.test(l.trim())), i = a.body.indexOf('## מקורות');
-      const body = e.body.replace(/\[\[@(\d+)\]\]/g, (m, n) => media[+n] || '').replace('[[@מקורות]]', i >= 0 ? a.body.slice(i).trim() : '');
+      const c = a.art || {}, cover = c.img ? `[[תמונה: ${c.img} | ${[[c.work, c.artist, c.year].filter(Boolean).join(', '), c.source, c.license, c.link ? `[למקור](${c.link})` : ''].filter(Boolean).join(' · ')}]]` : '';
+      const body = e.body.replace('[[@שער]]', cover).replace(/\[\[@(\d+)\]\]/g, (m, n) => media[+n] || '').replace('[[@מקורות]]', i >= 0 ? a.body.slice(i).trim() : '');
       return { ...a, ...e, body, ed: 1 };
     }
     const r = a.record && R[a.id.replace(/^rd_/, '')];

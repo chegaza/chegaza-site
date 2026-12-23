@@ -45,7 +45,7 @@ globalThis.ChOg = {
  "rituals": "rituals.jpg",
  "workshops": "workshops.jpg",
  "default": "default.jpg",
- "p1_1797086739515": "word-witchcraft.jpg",
+ "p1_1797086739515": "word-witchcraft-medea.jpg",
  "p2_1797086739515": "who-called.jpg",
  "a37_1": "why-chegaza.jpg",
  "work-waterhouse-magic-circle": "magic-circle.jpg"
