@@ -29,7 +29,7 @@ window.ChArtPage = (() => {
     box.addEventListener('click', close); document.addEventListener('keydown', k); document.body.append(box); box.querySelector('button').focus();
   }
 
-  const DECK = 'יצירות על כישוף ופולקלור שנתקענו מולן. בכל כתבה אנחנו נעמדות מול יצירה אחת ונכנסות לפרטים.';
+  const DECK = 'יצירות על כישוף, מאגיה ופולקלור מתקופות ומתרבויות שונות, עם הסיפור, השאלות והמקורות של כל אחת.';
   // הקיר: תמונות צמודות מקצה לקצה, ועל כל אחת פס דק עם הקרדיט. לחיצה מובילה לעמוד היצירה.
   const wallWorks = works => [...works, ...(window.ChArtWall || [])];
   const ltr = h => h.replace(/\d+–\d+/g, m => `<bdi dir="ltr">${m}</bdi>`);
