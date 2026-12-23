@@ -195,5 +195,5 @@ img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
 .rz .rz-b .rz-c{font:400 14px/1.45 var(--f-body);margin:16px 0 0}.rz .rz-c a{color:inherit;text-decoration:underline}
 .rz .rz-skip{position:absolute;z-index:5;bottom:12px;inset-inline-start:clamp(20px,5vw,80px);min-height:44px;display:flex;align-items:center;color:#F6F0E2;font-size:16px;text-decoration:underline;text-underline-offset:4px}
 .rz a:focus-visible{outline:3px solid #F6F0E2;outline-offset:3px}
-@media(min-width:821px){.rz-sh{inset:0;height:auto;background:linear-gradient(to left,rgba(24,16,10,.8),rgba(24,16,10,.45) 38%,transparent 62%)}.rz-b{max-width:440px}.rz .rz-a h2{max-width:7em}}
+@media(min-width:821px){.rz-sh{inset:0;height:auto;background:linear-gradient(to left,rgba(24,16,10,.8),rgba(24,16,10,.45) 38%,transparent 62%)}.rz-b{max-width:440px}.rz .rz-a h2{max-width:7em}.lft .rz-sh{background:linear-gradient(to right,rgba(24,16,10,.8),rgba(24,16,10,.45) 38%,transparent 62%)}.lft .rz-a,.lft .rz-b{inset-inline:auto clamp(20px,5vw,80px)}}
 .ap>.rz.still{height:auto}.rz.still .rz-st{position:static;height:auto}.rz.still .rz-s{position:relative;height:auto;padding:0 0 24px}.rz.still .rz-s img{position:static;width:100%}.rz.still .rz-a,.rz.still .rz-b{position:static;opacity:1;visibility:visible;padding:12px 20px 0}.rz.still .rz-sh,.rz.still .rz-skip{display:none}
