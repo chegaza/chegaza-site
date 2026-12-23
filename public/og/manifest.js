@@ -43,5 +43,9 @@ globalThis.ChOg = {
  "ingredient-מלח": "topic-40.jpg",
  "ingredient-מפה": "topic-41.jpg",
  "rituals": "rituals.jpg",
- "default": "default.jpg"
+ "workshops": "workshops.jpg",
+ "default": "default.jpg",
+ "p1_1797086739515": "word-witchcraft.jpg",
+ "a37_1": "why-chegaza.jpg",
+ "work-waterhouse-magic-circle": "magic-circle.jpg"
 };

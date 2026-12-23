@@ -93,6 +93,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
   <button role="tab" aria-selected="true" data-tab="articles">כתבות</button>
   <button role="tab" aria-selected="false" data-tab="messages">מסר יומי</button>
   <button role="tab" aria-selected="false" data-tab="issue">הגיליון</button>
+  <button role="tab" aria-selected="false" data-tab="inq">פניות לסדנאות <span id="inqCount"></span></button>
+  <button role="tab" aria-selected="false" data-tab="nl">ניוזלטר <span id="nlCount"></span></button>
   <button role="tab" aria-selected="false" data-tab="subs">עדויות מגולשים <span id="subCount"></span></button>
 </nav>
 
@@ -123,6 +125,18 @@ legend{font:900 19px var(--f-head);padding:0 6px}
   <div class="bar"><button type="button" class="btn pri" id="saveIssue">שמירה</button><span class="toast" id="isToast" aria-live="polite"></span></div>
 </section>
 
+<section data-panel="inq" class="single" hidden>
+  <h2 style="font:900 30px var(--f-head);margin:0 0 10px">פניות לטקסים ולסדנאות</h2>
+  <p class="note">מה שנשלח בטופס שבעמוד "טקסים וסדנאות". שום דבר מכאן לא מתפרסם.</p>
+  <div id="inq"><p class="empty">טוען…</p></div>
+</section>
+
+<section data-panel="nl" class="single" hidden>
+  <h2 style="font:900 30px var(--f-head);margin:0 0 10px">רשומים לניוזלטר</h2>
+  <p class="note">מי שנרשם בתחתית האתר, ומי שסימן בטופס עדות או סדנה שאפשר לשלוח לו עדכונים.</p>
+  <div class="bar" style="margin-bottom:10px"><button type="button" class="btn" id="nlCsv">הורדת הרשימה (CSV)</button></div><div id="nl"><p class="empty">טוען…</p></div>
+</section>
+
 <section data-panel="subs" class="single" hidden>
   <h2 style="font:900 30px var(--f-head);margin:0 0 10px">עדויות מגולשים</h2>
   <p class="note">עדויות שנשלחו בטופס באתר. באתר מתפרסמים רק הטקס, ראשי התיבות של השם וארץ המוצא. המייל, הטלפון והשם המלא נשארים כאן. שום עדות לא מתפרסמת מעצמה. "יצירת טיוטת רשומה" פותחת רשומת ארכיון בטיוטה, ואת עורכת אותה לפני פרסום. חלק שסומן כאסור לפרסום לא מועתק לטיוטה.</p>
@@ -134,7 +148,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 <script src="rituals-research.js?v=7"></script>
 <script src="ingredient-art.js?v=5"></script>
 <script src="content.js?v=10"></script>
-<script src="render.js?v=1"></script>
+<script src="render.js?v=2"></script>
 <script src="share-image.js?v=1"></script>
 <script src="core.js?v=3"></script>
 <script>
@@ -406,6 +420,28 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     try { await ChContent.saveRemote(D); toast.textContent = `נוצרה טיוטה: רשומה ${String(no).padStart(3, '0')}. היא ברשימת הכתבות.`; renderRows(); }
     catch (err) { D.articles.pop(); toast.textContent = 'השמירה לא הצליחה.'; }
   });
+  const INQF = [['email', 'מייל'], ['phone', 'טלפון'], ['when', 'מתי'], ['where', 'איפה'], ['people', 'משתתפים'], ['msg', 'הערות']];
+  let NL = [];
+  async function loadNl() {
+    const get = async u => { const r = await fetch(u, { credentials: 'include' }); if (!r.ok) throw 0; return (await r.json()).items || []; };
+    try { const [n, q, s] = await Promise.all(['/api/subscribe', '/api/inquiries', '/api/testimonies'].map(get)), m = new Map();
+      for (const [l, from] of [[n, 'ניוזלטר'], [q.filter(x => x.updates), 'טופס סדנה'], [s.filter(x => x.updates), 'טופס עדות']]) for (const x of l) { const e = (x.email || '').toLowerCase(); if (e && !m.has(e)) m.set(e, { id: from === 'ניוזלטר' ? x.id : '', email: e, from, at: x.receivedAt }); }
+      NL = [...m.values()].sort((a, b) => b.at.localeCompare(a.at)); } catch (e) { $('#nl').innerHTML = '<p class="empty">לא הצלחתי לטעון את הרשימה.</p>'; return; }
+    $('#nlCount').textContent = NL.length ? `(${NL.length})` : '';
+    $('#nl').innerHTML = NL.length ? NL.map(x => `<div style="display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);padding:8px 0"><b dir="ltr">${esc(x.email)}</b><small style="flex:1">${esc(x.from)} · ${new Date(x.at).toLocaleDateString('he-IL')}</small>${x.id ? `<button type="button" class="btn red" data-del-nl="${esc(x.id)}">הסרה</button>` : ''}</div>`).join('') : '<p class="empty">עוד אין רשומים.</p>';
+  }
+  $('#nl').addEventListener('click', async e => { const b = e.target.closest('[data-del-nl]'); if (!b) return; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'להסיר?'; return; } await fetch('/api/subscribe?id=' + b.dataset.delNl, { method: 'DELETE', credentials: 'include' }); loadNl(); });
+  $('#nlCsv').addEventListener('click', () => { if (!NL.length) return; const safe = v => '"' + String(v).replace(/^[=+@-]/, "'$&").replace(/"/g, '""') + '"';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeffמייל,מקור,תאריך\n' + NL.map(x => [x.email, x.from, x.at.slice(0, 10)].map(safe).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'chegaza-newsletter.csv'; a.click(); });
+  async function loadInq() {
+    let L; try { const r = await fetch('/api/inquiries', { credentials: 'include' }); if (!r.ok) throw 0; L = (await r.json()).items || []; } catch (e) { $('#inq').innerHTML = '<p class="empty">לא הצלחתי לטעון את הפניות.</p>'; return; }
+    $('#inqCount').textContent = L.length ? `(${L.length})` : '';
+    $('#inq').innerHTML = L.length ? L.map(t => `<article data-id="${esc(t.id)}" style="border-top:2px solid var(--line);padding:16px 0 20px"><p class="note" style="margin:0">${new Date(t.receivedAt).toLocaleString('he-IL')}${t.updates ? ' · אישר/ה קבלת עדכונים במייל' : ''}</p>
+      <h3 style="font:900 24px var(--f-head);margin:6px 0 10px">${esc(t.name)} · ${esc(t.what)}</h3>${INQF.filter(([k]) => t[k]).map(([k, l]) => `<p style="margin:0 0 8px;white-space:pre-wrap"><b>${l}:</b> ${esc(t[k])}</p>`).join('')}
+      <div class="bar"><a class="btn pri" href="mailto:${esc(t.email)}">מענה במייל</a><button type="button" class="btn red" data-del-inq>מחיקה</button></div></article>`).join('') : '<p class="empty">עוד לא התקבלו פניות.</p>';
+  }
+  $('#inq').addEventListener('click', async e => { const b = e.target.closest('[data-del-inq]'); if (!b) return; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'למחוק לצמיתות?'; return; }
+    await fetch('/api/inquiries?id=' + encodeURIComponent(b.closest('[data-id]').dataset.id), { method: 'DELETE', credentials: 'include' }); loadInq(); });
   function fillIssue() { $('#isN').value = D.issue.number; $('#isS').value = D.issue.season; $('#isT').value = D.issue.theme; }
   async function boot() {
     if (!ChContent.API) { $('#resetBtn').hidden = false; renderRows(); renderMsgs(); return; }
@@ -414,7 +450,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       const s = await ChContent.session();
       if (!s.configured) { openGate('האתר עוד לא הוגדר: חסרים סיסמת עריכה או אחסון בלוח הבקרה של Cloudflare.'); return; }
       if (!s.authed) { openGate(); return; }
-      D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs();
+      D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs(); loadInq(); loadNl();
     } catch (e) { openGate('אין חיבור לשרת כרגע.'); }
   }
   $('#pwEye').addEventListener('click', () => { const i = $('#pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pwEye').setAttribute('aria-pressed', show); $('#pwEye').setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'); i.focus(); });
@@ -422,7 +458,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     e.preventDefault(); $('#gateMsg').textContent = '';
     const ok = await ChContent.login($('#pw').value); $('#pw').value = ''; $('#pw').type = 'password'; $('#pwEye').setAttribute('aria-pressed', false);
     if (!ok) { $('#gateMsg').textContent = 'הסיסמה לא נכונה.'; return; }
-    $('#gate').hidden = true; D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs();
+    $('#gate').hidden = true; D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs(); loadInq(); loadNl();
   });
   $('#logoutBtn').addEventListener('click', async () => { await ChContent.logout(); location.reload(); });
   boot();

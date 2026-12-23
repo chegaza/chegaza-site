@@ -12,7 +12,7 @@ const abs = u => /^https?:/.test(u) ? u : SITE + u;
 const cut = (s, n = 158) => { s = String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…'; };
 const ogOf = (key, fallback) => globalThis.ChOg[key] ? `/og/${globalThis.ChOg[key]}` : fallback || '/og/default.jpg';
 const crumbs = list => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(u) })) });
-const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: NAME, alternateName: 'Chegaza', url: SITE + '/' };
+const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: NAME, alternateName: 'Chegaza', url: SITE + '/', sameAs: ['https://www.instagram.com/chegazamagazine/'] };
 const itemList = (list, url) => ({ '@type': 'CollectionPage', url: abs(url), inLanguage: 'he', isPartOf: { '@id': SITE + '/#site' }, mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.title, url: abs(R.link(a)) })) } });
 
 function itemPage(a, draft) {
@@ -47,6 +47,8 @@ function build(route, D, authed) {
       return { url, title: `${title} · ${NAME}`, share: title, desc: cut(R.termDeck(route.k, t, list)), img: ogOf(route.k + '-' + R.termSlug(t), ogOf('rituals')), noindex: list.length < 2, body: R.termHtml(D, route.k, t, list), ld: [itemList(list, url), crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals'], [t, url]])] }; }
     case 'topic': { const c = R.findTopic(route.term); if (!c) return null; const list = R.topicList(D, c), url = R.U.topic(c); return { url, title: `${c} · ${NAME}`, share: `${c} · ${NAME}`, desc: `${c}: כתבות ורשומות מצ׳גזה, מגזין מיסטיקה, כישוף ומגיה.`, noindex: !list.length, body: R.topicHtml(D, c), ld: [itemList(list, url), crumbs([[NAME, '/'], [c, url]])] }; }
     case 'share': return { url: '/share', title: `יש טקס במשפחה? · ${NAME}`, share: 'יש טקס במשפחה?', desc: 'צ׳גזה מתעדת טקסים ומנהגים מתרבויות שונות, כדי שהידע הזה לא ייעלם. כאן אפשר לספר לנו על טקס מהבית.', noindex: !!route.forId, client: true };
+    case 'workshops': { const t = 'טקסים וסדנאות על כישוף', d = 'טקס אישי בביקור פרטי, וסדנאות על כישוף ועל ההיסטוריה של המכשפות למסיבות רווקות ולערבי נשים.'; return { url: '/workshops', title: `${t} · ${NAME}`, share: 'טקסים וסדנאות', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(),
+      ld: [{ '@type': 'Service', name: 'טקס אישי', serviceType: 'טקס בביקור פרטי', provider: ORG, url: SITE + '/workshops', description: d }, crumbs([[NAME, '/'], ['טקסים וסדנאות', '/workshops']])] }; }
     case 'privacy': return { url: '/privacy', title: `מדיניות פרטיות · ${NAME}`, share: 'מדיניות פרטיות', desc: 'מה צ׳גזה שומרת, מה מתפרסם, ואיך אפשר לבקש שינוי או מחיקה.', client: true };
   }
   return null;
@@ -72,7 +74,7 @@ function fillShell(shell, p) {
 }
 
 function sitemap(D) {
-  const urls = [['/'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share']];
+  const urls = [['/'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops']];
   const all = R.published(D), rits = R.rituals(D);
   for (const a of all) urls.push([R.link(a), a.date]);
   for (const w of A.published()) urls.push([R.U.work(w.slug)]);

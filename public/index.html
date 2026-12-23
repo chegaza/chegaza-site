@@ -80,6 +80,7 @@ h3{margin:4px 0 0;font:700 clamp(24px,2.2vw,30px)/1.15 var(--f-head)}
 .art{background:var(--field);color:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-size:14px}
 .cr{font-size:13px;color:var(--soft);margin-top:6px}
 a.story{text-decoration:none;display:block}a.story:hover h2,a.story:hover h3{color:var(--accent)}
+.spread.one .big{grid-column:1/-1;padding-inline-end:0}
 /* עמודים לפי הירח */
 .page{border-bottom:3px solid var(--line);padding-block:clamp(32px,5vw,64px)}
 .pg-h{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:24px}
@@ -104,6 +105,11 @@ a.story{text-decoration:none;display:block}a.story:hover h2,a.story:hover h3{col
 .ad button{font:700 17px var(--f-body);min-height:46px;padding:0 22px;background:var(--accent);color:#fff;border:0;cursor:pointer}
 .ad button:disabled{background:transparent;color:var(--soft);border:1px solid var(--hair)}
 footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.nl{border-top:5px solid var(--line);border-bottom:1px solid var(--line);margin-top:36px;padding:30px 0 22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px 48px}
+.nl h2{font:900 clamp(28px,3.4vw,42px)/1.05 var(--f-head);margin:0 0 8px}.nl p{margin:0 0 12px}.nl>div{flex:1 1 420px;max-width:640px}
+.nl form{display:flex;gap:8px;position:relative}.nl input[type=email]{flex:1;min-width:0;font:400 17px var(--f-body);background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:12px}.nl input[type=email]:not(:placeholder-shown){direction:ltr}.nl .sbtn{margin:0;flex:none}
+.nl .snote{margin:10px 0 0}.nl .snote a{color:inherit}.ig{display:flex;align-items:center;gap:12px;text-decoration:none;font:600 16px/1.3 var(--f-body);border:1px solid var(--line);padding:14px 20px}.ig b{display:block;font:700 20px var(--f-head)}.ig:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:560px){.nl{text-align:center;justify-content:center}.nl form{flex-direction:column}}
 .demo-note{font-size:13px;color:var(--soft)}
 @media (max-width:900px){
   .plate{grid-template-columns:minmax(0,1fr)}.ear{max-width:none}.ear.l{display:none}
@@ -152,7 +158,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 .sharebox{font:400 16px/1.6 var(--f-body);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:14px 0;margin-top:28px}.sharebox a{color:var(--accent)}
 .sform{max-width:680px;margin-top:20px}.sform h2{font:900 26px var(--f-head);margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .sf{display:flex;flex-direction:column;gap:5px;margin-bottom:18px}.sf label,.sf .lab{font:600 16px var(--f-body)}.sf small{font:400 14px/1.4 var(--f-body);color:var(--soft)}.req{font-weight:400;color:var(--soft);font-size:13px}
-.sf input[type=text],.sf input[type=email],.sf textarea,.sf select{font:400 17px/1.5 var(--f-body);background:var(--field);color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:0}.sf textarea{min-height:110px;resize:vertical}
+.sf input[type=text],.sf input[type=email],.sf input[type=tel],.sf textarea,.sf select{font:400 17px/1.5 var(--f-body);background:var(--field);color:var(--ink);border:1px solid var(--line);padding:10px 12px;border-radius:0}.sf textarea{min-height:110px;resize:vertical}
 .opt{display:flex;gap:10px;align-items:flex-start;font:400 16px/1.5 var(--f-body);padding:4px 0}.opt input{margin-top:5px;accent-color:var(--accent)}.consent a{color:var(--accent)}.consent{margin:18px 0 8px}
 .hp{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}.snote{font:400 14px/1.5 var(--f-body);color:var(--soft)}
 .sbtn{font:700 17px var(--f-body);background:var(--ink);color:var(--bg);border:0;padding:13px 26px;cursor:pointer;margin-top:8px}.sbtn:disabled{opacity:.6}.smsg{font:500 15px var(--f-body);color:var(--accent);min-height:1.4em}
@@ -274,7 +280,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
       <div class="ear l"><span><b id="issueT">גיליון</b><span id="issueS"></span></span></div>
     </div>
     <div class="dateline"><span class="dl-date"><span data-date="greg"></span> · <span data-date="he"></span></span><span class="dl-sun" data-sun></span>
-      <nav aria-label="קטגוריות"><a href="/topic/witchcraft">כישוף</a><a href="/topic/folklore">פולקלור</a><a href="/topic/mind">נפש</a><a href="/topic/women-and-history">נשים והיסטוריה</a><a href="/art">אמנות</a><a href="/topic/symbols-and-amulets">סמלים</a><a href="/rituals">מאגר הטקסים</a><a href="/topic/columns">טורים</a></nav></div>
+      <nav aria-label="קטגוריות"><a href="/topic/witchcraft">כישוף</a><a href="/topic/folklore">פולקלור</a><a href="/topic/mind">נפש</a><a href="/topic/women-and-history">נשים והיסטוריה</a><a href="/art">אמנות</a><a href="/topic/symbols-and-amulets">סמלים</a><a href="/rituals">מאגר הטקסים</a><a href="/topic/columns">טורים</a><a href="/workshops">סדנאות</a></nav></div>
     <div class="moonrow" aria-label="מחזור הירח הנוכחי"><div class="mr-h"><span id="nightNo" hidden></span><span id="cTxt"></span></div><div class="days" id="days"></div></div>
   </header>
 
@@ -285,6 +291,12 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     <div id="pages"><!--PAGES--></div>
     <div class="ad" id="adBox"><button type="button" id="msgBtn">המסר היומי שלך</button></div>
   </main>
+  <section class="nl" aria-label="ניוזלטר ואינסטגרם">
+    <div><h2>מגזין שחי לפי הירח</h2><p>כתבות חדשות וטקסים מהמאגר, ישר למייל.</p>
+      <form id="nlForm" novalidate><label class="vh" for="nlMail">כתובת מייל</label><input type="email" id="nlMail" placeholder="כתובת מייל" autocomplete="email" required><input type="text" id="nlWeb" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="sbtn">הרשמה לניוזלטר</button></form>
+      <p class="snote">בהרשמה מאשרים לקבל דיוור מצ׳גזה. אפשר להסיר את עצמך בכל שלב. <a href="/privacy">מדיניות פרטיות</a></p><p id="nlMsg" class="smsg" aria-live="polite"></p></div>
+    <a class="ig" href="https://www.instagram.com/chegazamagazine/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor"/></svg><span>צ׳גזה באינסטגרם<b dir="ltr">@chegazamagazine</b></span></a>
+  </section>
   <footer><span>צֶ׳גָזָה · Chegaza · מגזין שחי לפי הירח · <a href="/privacy" style="color:inherit">מדיניות פרטיות</a></span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
@@ -293,7 +305,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
 <script src="/art/art.js?v=3"></script>
 <script src="/ingredient-art.js?v=5"></script>
 <script src="/content.js?v=10"></script>
-<script src="/render.js?v=1"></script>
+<script src="/render.js?v=2"></script>
 <script src="/core.js?v=3"></script>
 <script src="/draw.js" defer></script>
 <script>
@@ -366,6 +378,35 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     const slug = ROUTE.slug, arts = ChRender.published(LOAD());
     if (slug) ChArtPage.work(host, ChArtPage.works(), slug, arts); else ChArtPage.index(host, ChArtPage.works());
   }
+  document.getElementById('nlForm').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, i = document.getElementById('nlMail'), m = document.getElementById('nlMsg'), b = f.querySelector('button');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.value.trim())) { m.textContent = 'כתובת המייל לא תקינה.'; i.focus(); return; }
+    b.disabled = true; m.textContent = 'שולחים…';
+    try { const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: i.value.trim(), website: document.getElementById('nlWeb').value }) });
+      if (r.ok) { f.hidden = true; m.textContent = 'תודה, נרשמת לניוזלטר.'; return; } m.textContent = 'ההרשמה לא הצליחה. כדאי לנסות שוב בעוד רגע.'; } catch (err) { m.textContent = 'אין חיבור כרגע. כדאי לנסות שוב בעוד רגע.'; }
+    b.disabled = false;
+  });
+  function drawWorkshops() {
+    let form = document.getElementById('workForm'); if (form && form.dataset.on) return;
+    if (!form) { const host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; host.innerHTML = ChRender.workshopsHtml(); document.querySelector('main').prepend(host);
+      document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', ''); ['front', 'pages', 'adBox'].forEach(k => { document.getElementById(k).hidden = true; }); form = document.getElementById('workForm'); }
+    form.dataset.on = '1'; document.title = 'טקסים וסדנאות · צ׳גזה';
+    const msg = document.getElementById('wMsg'), v = k => document.getElementById('w_' + k).value.trim();
+    form.addEventListener('input', () => { msg.textContent = ''; });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!v('name')) { msg.textContent = 'חסר שם.'; document.getElementById('w_name').focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email'))) { msg.textContent = 'כתובת המייל לא תקינה.'; document.getElementById('w_email').focus(); return; }
+      const data = { updates: document.getElementById('w_updates').checked }; ['what', 'name', 'email', 'phone', 'when', 'where', 'people', 'msg', 'website'].forEach(k => { data[k] = v(k); });
+      const btn = form.querySelector('.sbtn'); btn.disabled = true; msg.textContent = 'שולחים…';
+      try {
+        const r = await fetch('/api/inquiries', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+        if (r.ok) { form.innerHTML = '<h2>תודה. הפנייה הגיעה.</h2><p>נחזור אליך במייל.</p>'; return; }
+        msg.textContent = r.status === 429 ? 'נשלחו היום כבר כמה פניות מהמכשיר הזה. אפשר לכתוב אל info@chegaza.com.' : 'השליחה לא הצליחה. אפשר לכתוב אל info@chegaza.com.';
+      } catch (err) { msg.textContent = 'אין חיבור כרגע. כדאי לנסות שוב בעוד רגע.'; }
+      btn.disabled = false;
+    });
+  }
   function drawPrivacy() {
     document.querySelector('.moonrow')?.setAttribute('hidden', ''); document.querySelector('.strip')?.setAttribute('hidden', '');
     ['front', 'pages', 'adBox', 'stripMid'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = true; });
@@ -374,9 +415,9 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     host.innerHTML = `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">צ׳גזה</span><h1>מדיניות פרטיות</h1>
       <p class="deck">צ׳גזה אוספת עדויות על טקסים ומנהגים כדי לתעד ולשמר אותם. כאן מוסבר מה נשמר, למה, ואיך אפשר לבקש שינוי או מחיקה.</p>
       <div class="bd">
-      <h2>מה נשמר</h2><p>כשנשלחת עדות או השלמה, נשמרים התוכן שלה, השם אם נמסר, כתובת המייל, הטלפון אם נמסר, וההסכמות שסומנו.</p>
+      <h2>מה נשמר</h2><p>כשנשלחת עדות או השלמה, נשמרים התוכן שלה, השם אם נמסר, כתובת המייל, הטלפון אם נמסר, וההסכמות שסומנו.</p><p>כשנשלחת פנייה על טקס או סדנה, נשמרים הפרטים שמולאו בטופס. הם משמשים רק לחזרה אל מי ששלח, ולא מתפרסמים.</p>
       <h2>מה מתפרסם</h2><p>רק הטקס עצמו, ראשי התיבות של השם וארץ המוצא. השם המלא, המייל והטלפון לא מתפרסמים לעולם. חלק שסומן כאסור לפרסום לא מתפרסם אף פעם. כל עדות נקראת ונערכת לפני פרסום.</p>
-      <h2>דיוור</h2><p>מידע ותוכן מצ׳גזה נשלחים אך ורק למי שאישר קבלת תוכן. עדות יכולה להתפרסם גם בלי אישור כזה. המייל של מי שלא אישר משמש רק לשאלות על העדות שלו. בכל מייל של דיוור תהיה אפשרות להסיר את עצמך מהרשימה.</p>
+      <h2>דיוור</h2><p>בהרשמה לניוזלטר נשמרים כתובת המייל ומועד ההרשמה. מידע ותוכן מצ׳גזה נשלחים אך ורק למי שאישר קבלת תוכן. עדות יכולה להתפרסם גם בלי אישור כזה. המייל של מי שלא אישר משמש רק לשאלות על העדות שלו. בכל מייל של דיוור תהיה אפשרות להסיר את עצמך מהרשימה.</p>
       <h2>שיתוף ואחסון</h2><p>המידע לא נמכר ולא נמסר לאף גורם. הוא מאוחסן אצל Cloudflare, שמספקת לאתר אחסון ותשתית, ועשוי להישמר בשרתים מחוץ לישראל. לצורך התצוגה האתר טוען גופנים מ־Google Fonts.</p>
       <h2>הגנה מפני הצפה</h2><p>כדי להגביל את מספר השליחות ממכשיר אחד, נשמר לזמן קצר קוד מוצפן שנגזר מכתובת ה־IP. הקוד נמחק אחרי כיממה.</p>
       <h2>במכשיר שלך</h2><p>האתר שומר בדפדפן את המסר היומי ונתוני הירח, כדי שלא ייטענו כל פעם מחדש. המידע הזה לא נשלח אלינו.</p>
@@ -512,6 +553,7 @@ footer{padding:22px 0 48px;font-size:14px;color:var(--soft);display:flex;flex-wr
     window.CHEGZA_RELATED = ChRender.published(LOAD()).filter(a => !isRec(a)).slice(0, 3).map(a => [a.title, link(a)]);
     const wait = SSR && !fresh, k = ROUTE.k;
     if (k === 'share') { if (!document.getElementById('apage')?.querySelector('form')) drawShare(); return; }
+    if (k === 'workshops') { drawWorkshops(); return; }
     if (k === 'privacy') { drawPrivacy(); return; }
     if (k === 'art' || k === 'work') { const h = document.getElementById('apage'); if (h && h.dataset.art === location.pathname) return; drawArt(); return; }
     if (k !== 'home') { if (wait) return; if (k === 'item') { drawArticle(LOAD(), ROUTE.id); return; }

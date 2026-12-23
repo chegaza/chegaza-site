@@ -2,7 +2,7 @@
    ממשק העריכה יוצר אותה לבד בשמירה של כתבה. הציור מוצג כמו שהוא, בחיתוך מסגרת בלבד. */
 window.ChShareImage = (() => {
   const W = 1200, H = 630, BG = '#EFE9DC', INK = '#1A1714', SOFT = '#57514A', ACC = '#9E2B25', HEAD = '"Frank Ruhl Libre", serif', BODY = 'Assistant, sans-serif';
-  const load = u => new Promise(res => { if (!u) return res(null); const i = new Image(); if (/^https?:/.test(u)) i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+  const load = u => new Promise(res => { if (!u) return res(null); const i = new Image(); if (/^https?:/.test(u)) i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); setTimeout(() => res(null), 12000); i.src = u; });
   function wrap(x, text, max) { const out = []; let l = ''; for (const w of text.split(/\s+/)) { const t = l ? l + ' ' + w : w; if (l && x.measureText(t).width > max) { out.push(l); l = w; } else l = t; } if (l) out.push(l); return out; }
   function moon(x, cx, cy, r) { x.fillStyle = INK; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.fillStyle = BG; x.beginPath(); x.arc(cx, cy, r * .94, -Math.PI / 2, Math.PI / 2); x.ellipse(cx, cy, r * .4, r * .94, 0, Math.PI / 2, -Math.PI / 2, false); x.fill(); }
   // o: title, kick, img, pos ('50% 12%'), credit, icons (כתובות של איורי מרכיבים)
