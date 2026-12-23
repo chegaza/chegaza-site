@@ -66,10 +66,8 @@ globalThis.ChRender = (() => {
   const shown = a => ChContent.state(a) === 'published' && hasText(a);
   const POS = { top: '50% 12%', center: '50% 50%', bottom: '50% 88%' };
   const colItems = a => (a.art && Array.isArray(a.art.collage) ? a.art.collage : []).filter(x => x && /^(https:\/\/|\/)/.test(x.u)).slice(0, 4);
-  // היצירה היחידה שמוצגת בחיתוך, לפי בקשה: שיקוי האהבה
-  const whole = (u, t) => /Love_Potion/i.test(u || '') || /שיקוי האהבה/.test(t || '') ? ' crop' : '';
   const artBox = (a, label) => colItems(a).length ? `<div class="art has mini n${colItems(a).length}">${colItems(a).map(x => `<img src="${esc(x.u)}" alt="${esc(x.l || '')}">`).join('')}</div>` : a.art && a.art.img
-    ? `<div class="art has${whole(a.art.img, a.art.work)}"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || (/^\d+% \d+%$/.test(a.art.pos || '') ? a.art.pos : POS.top)}"></div>`
+    ? `<div class="art has"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" style="object-position:${POS[a.art.pos] || (/^\d+% \d+%$/.test(a.art.pos || '') ? a.art.pos : POS.top)}"></div>`
     : `<div class="art">[${esc(label)}]</div>`;
   const cr = a => { const t = ChContent.credit(a.art || {}); return t ? `<div class="cr">${esc(t)}</div>` : '<div class="cr">[קרדיט: אמן, יצירה, שנה, מקור, רישיון]</div>'; };
   const link = a => U.item(a);
@@ -162,7 +160,7 @@ globalThis.ChRender = (() => {
   /* ---------- עמוד הבית ---------- */
   const works = () => (globalThis.ChArtWorks || []).filter(w => w.status === 'published');
   const minutes = a => Math.max(1, Math.round(String(a.body || '').split('## מקורות')[0].replace(/\[\[[^\]]*\]\]/g, '').split(/\s+/).length / 190));
-  const pic = (u, alt, pos, eager) => `<div class="pic${whole(u, alt)}"><img src="${esc(u)}" alt="${esc(alt || '')}" style="object-position:${pos || POS.top}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></div>`;
+  const pic = (u, alt, pos, eager) => `<div class="pic"><img src="${esc(u)}" alt="${esc(alt || '')}" style="object-position:${pos || POS.top}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></div>`;
   const posOf = a => POS[a.art && a.art.pos] || (/^\d+% \d+%$/.test((a.art && a.art.pos) || '') ? a.art.pos : POS.top);
   const picOf = (a, eager) => a.art && a.art.img ? pic(a.art.img, a.art.work || a.title, posOf(a), eager) : colItems(a)[0] ? pic(colItems(a)[0].u, colItems(a)[0].l, '', eager) : '';
   // הפסקה הראשונה של הכתבה, כדי שאפשר יהיה להתחיל לקרוא כבר בעמוד הבית
