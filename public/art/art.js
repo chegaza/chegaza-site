@@ -104,3 +104,15 @@ window.ChArtPage = (() => {
   }
   return { pages: () => wallWorks((window.ChArtWorks || []).filter(w => w.status === 'published')), index, wallHtml, work, workHtml, indexHtml, creditLine, DECK, works: () => window.ChArtWorks || [], published: () => (window.ChArtWorks || []).filter(w => w.status === 'published') };
 })();
+
+// השוואת תצוגות: קיים רק בענף ההשוואה, לא מיועד לאתר החי
+if (typeof document !== 'undefined' && document.addEventListener) {
+  const V = [['1', 'טקסט על היצירה'], ['2', 'טקסט מתחת ליצירה']];
+  const set = v => { const w = document.querySelector('.artp .awall'); if (!w) return; w.classList.toggle('under', v === '2'); document.querySelectorAll('.vsw button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); };
+  const init = () => { if (!/^\/art\/?$/.test(location.pathname) || document.querySelector('.vsw')) return;
+    const n = document.createElement('div'); n.className = 'vsw'; n.setAttribute('role', 'group'); n.setAttribute('aria-label', 'אפשרויות תצוגה');
+    n.innerHTML = V.map(([k, t]) => `<button type="button" data-v="${k}">${t}</button>`).join('');
+    n.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); history.replaceState(null, '', '/art?text=' + b.dataset.v); } });
+    document.body.append(n); set(new URLSearchParams(location.search).get('text') === '2' ? '2' : '1'); };
+  window.addEventListener('load', () => setTimeout(init, 300));
+}

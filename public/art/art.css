@@ -49,3 +49,9 @@
 .arelg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px}.arelg a{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px}.arelg img{width:100%;height:auto;border:1px solid var(--line)}.arelg b{font:700 22px/1.2 var(--f-head)}.arelg small{font:400 15px var(--f-body);color:var(--soft)}
 .azb .acrop{cursor:zoom-out;max-height:none;border-color:#000}
 @media(max-width:760px){.adet{grid-template-columns:minmax(0,1fr);gap:16px}.adot{width:30px;height:30px;font-size:15px}.acredit{grid-template-columns:1fr 1fr}}
+
+.awall.under .astrip{position:static;background:none;padding-top:14px;padding-bottom:20px;text-shadow:none}
+.vsw{position:fixed;inset-inline:0;bottom:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.vsw button{flex:0 1 auto;min-height:44px;padding:0 14px;font:600 15px var(--f-body);background:transparent;color:var(--ink);border:1px solid var(--line);cursor:pointer}
+.vsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body:has(.vsw){padding-bottom:70px}
