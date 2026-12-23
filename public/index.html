@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/core.css?v=2">
 <link rel="stylesheet" href="/art/art.css?v=23">
-<link rel="stylesheet" href="/mag.css?v=78">
+<link rel="stylesheet" href="/mag.css?v=79">
 <style>
 .ap .bd a,.ap figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ap ul.src{font:400 15px/1.6 var(--f-body);padding-inline-start:1.2em;margin:0 0 1.2em}.ap ul.src li{margin-bottom:.45em}.ap .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2em}.ap .tags span{font:500 13px var(--f-body);border:1px solid var(--line,#c9bfae);padding:3px 10px;border-radius:99px}
 .rcls{display:inline-block;font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px;margin-inline-start:10px;vertical-align:middle}
@@ -141,7 +141,8 @@
 <script src="/content.js?v=11"></script>
 <script src="/edits.js?v=19"></script>
 <script src="/glossary.js?v=36"></script>
-<script src="/render.js?v=87"></script>
+<script src="/ritual-scenes.js?v=1"></script>
+<script src="/render.js?v=88"></script>
 <script src="/core.js?v=5"></script>
 <script src="/glossary-bowl.js?v=52"></script>
 <script src="/draw.js" defer></script>
@@ -289,10 +290,11 @@
       const FILT = [['problem', 'מטרה', r => ChContent.terms(r.problems)], ['ingredient', 'מרכיב', r => [...new Set(ChContent.terms(r.ingredients).map(ChContent.canon))]], ['kind', 'סוג', r => r.kind ? [r.kind] : []], ['region', 'אזור', r => r.region ? [r.region] : []], ['cls', 'סוג הידע', r => r.cls ? [r.cls] : []]];
       const opts = FILT.map(([k, l, get]) => [k, l, get, [...new Set(recs.flatMap(a => get(a.record)))].sort((x, y) => x.localeCompare(y, 'he'))]).filter(f => f[3].length);
       setTitle('מאגר הטקסים · צ׳גזה');
-      host.innerHTML = ChRender.ritualsPage(recs.length, (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><div class="swrap"><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, מטרה או מרכיב" value="${esc(q.get('q') || '')}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="asugg"><ul class="sugg" id="asugg" role="listbox" aria-label="הצעות" hidden></ul></div>
+      host.innerHTML = (window.ChScenes ? ChScenes.html(id => { const a = recs.find(x => x.id === 'rd_' + id); return a ? link(a) : '/rituals'; }) : '') + ChRender.ritualsPage(recs.length, (recs.length ? `<label class="vh" for="asrch">חיפוש במאגר</label><div class="swrap"><input type="search" id="asrch" class="asrch" placeholder="חיפוש לפי שם, מקום, מטרה או מרכיב" value="${esc(q.get('q') || '')}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="asugg"><ul class="sugg" id="asugg" role="listbox" aria-label="הצעות" hidden></ul></div>
           <div class="rfilt">${opts.map(([k, l, , vals]) => `<label>${l}<select data-f="${k}"><option value="">הכול</option>${vals.map(v => `<option${q.get(k) === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}</div>
           <p class="rcount" aria-live="polite"><span id="rnum"></span><button type="button" id="rclear" hidden>ניקוי הסינון</button></p><div class="rcards" id="rlist"></div>` : '<p>עוד אין רשומות.</p>'))
         + (arts.length ? `<h2>כתבות על טקסים</h2><div class="arows">${arts.map(item).join('')}</div>` : '');
+      if (window.ChScenes) ChScenes.start(host);
       const inp = document.getElementById('asrch'), list = document.getElementById('rlist');
       if (list) {
         const norm = x => String(x).replace(/[\u0591-\u05C7]/g, '').toLowerCase();

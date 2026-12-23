@@ -181,3 +181,19 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 /* הצילום של הציור של סרג׳נט כולל שוליים שחורים של הסריקה: חותכים אותם ומגדילים בחזרה לגודל המסגרת */
 img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
 .ap .hero{overflow:hidden}
+/* תצוגת הכשפים: כניסה לתוך יצירות אמיתיות */
+.ap>.rz{position:relative;width:100vw;max-width:none;margin:calc(-1*clamp(22px,3.6vw,48px)) calc(50% - 50vw) 48px;height:calc(var(--n)*240svh + 100svh);color:#F6F0E2}
+.rz-st{position:sticky;top:0;height:100svh;overflow:hidden;background:#3a2f24}
+.rz-s{position:absolute;inset:0;overflow:hidden}
+.rz .rz-s img{position:absolute;left:0;top:0;width:1920px;height:auto;max-width:none;transform-origin:0 0;will-change:transform;margin:0;border:0}
+.rz-sh{position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(to top,rgba(24,16,10,.88),rgba(24,16,10,.6) 45%,transparent);pointer-events:none}
+.rz-a,.rz-b{position:absolute;inset-inline:clamp(20px,5vw,80px);bottom:clamp(64px,10svh,110px)}
+.rz-a small{font-size:18px}.rz .rz-a h2{font:var(--w-head) clamp(54px,10.5vw,150px)/.95 var(--f-head);margin:6px 0 0;padding:0;border:0;color:inherit;text-wrap:balance}
+.rz-b{opacity:0;visibility:hidden;max-width:560px}
+.rz .rz-b p{font:500 clamp(23px,2.3vw,32px)/1.4 var(--f-head);margin:0 0 18px;color:inherit}
+.rz .rz-go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#F6F0E2;color:#1A1714;font-weight:700;text-decoration:none}
+.rz .rz-b .rz-c{font:400 14px/1.45 var(--f-body);margin:16px 0 0}.rz .rz-c a{color:inherit;text-decoration:underline}
+.rz .rz-skip{position:absolute;z-index:5;bottom:12px;inset-inline-start:clamp(20px,5vw,80px);min-height:44px;display:flex;align-items:center;color:#F6F0E2;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.rz a:focus-visible{outline:3px solid #F6F0E2;outline-offset:3px}
+@media(min-width:821px){.rz-sh{inset:0;height:auto;background:linear-gradient(to left,rgba(24,16,10,.8),rgba(24,16,10,.45) 38%,transparent 62%)}.rz-b{max-width:440px}.rz .rz-a h2{max-width:7em}}
+.ap>.rz.still{height:auto}.rz.still .rz-st{position:static;height:auto}.rz.still .rz-s{position:relative;height:auto;padding:0 0 24px}.rz.still .rz-s img{position:static;width:100%}.rz.still .rz-a,.rz.still .rz-b{position:static;opacity:1;visibility:visible;padding:12px 20px 0}.rz.still .rz-sh,.rz.still .rz-skip{display:none}
