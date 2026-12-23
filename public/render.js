@@ -221,7 +221,8 @@ globalThis.ChRender = (() => {
 
   /* ---------- מאגר הטקסים ומדורים ---------- */
   const NOTE = '<p class="rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק. כשפים שכללו פגיעה בבעלי חיים לא נכנסו למאגר צ׳גזה.</p>';
-  const ritHead = (cur, title, deck, top) => `${top ? '' : '<a class="back" href="/rituals">למאגר הטקסים</a>'}<h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}${NOTE}<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['rituals', '/rituals', 'כל הטקסים'], ['goals', '/rituals/goals', 'לפי מטרה'], ['ingredients', '/rituals/ingredients', 'לפי מרכיב'], ['glossary', '/glossary', 'מילון']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  const NOTE_NAV = cur => `<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['rituals', '/rituals', 'כל הטקסים'], ['goals', '/rituals/goals', 'לפי מטרה'], ['ingredients', '/rituals/ingredients', 'לפי מרכיב'], ['glossary', '/glossary', 'מילון']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  const ritHead = (cur, title, deck, top) => `${top ? '' : '<a class="back" href="/rituals">למאגר הטקסים</a>'}<h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}${NOTE}${NOTE_NAV(cur)}`;
   const cards = list => `<div class="rcards">${list.map(recCard).join('')}</div>`;
   const RIT_DECK = 'טקסים, כשפים ומנהגים, כל אחד עם הסיבה שבגללה עשו אותו, מה צריך, איך עשו אותו ומאיפה התיעוד. <a href="/share">יש טקס במשפחה? אפשר לספר לנו</a>';
   const row = a => `<a class="arow" href="${link(a)}"><span class="at"><b>${esc(a.title)}</b><small>${esc(isRec(a) ? (a.record.community || '') : (a.deck || ''))}</small></span>${isRec(a) && a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`;
@@ -239,7 +240,10 @@ globalThis.ChRender = (() => {
   function termHtml(D, kind, t, list) { const field = kind === 'goal' ? 'problems' : 'ingredients', rest = ChContent.ritualIndex(rituals(D), field).filter(([x]) => x !== t).sort((x, y) => y[1].length - x[1].length).slice(0, 10);
     return ritHead('', termTitle(kind, t), esc(termDeck(kind, t, list))) + cards(list)
       + (rest.length ? `<div class="rtags"><p><b>${kind === 'goal' ? 'מטרות נוספות' : 'מרכיבים נוספים'}</b>${rest.map(([x]) => `<a href="${kind === 'goal' ? U.goal(x) : U.ingredient(x)}">${esc(x)}</a>`).join('')}</p></div>` : ''); }
-  const ritualsHtml = D => { const recs = rituals(D); return ritHead('rituals', 'מאגר הכשפים והטקסים', RIT_DECK, true) + cards(recs); };
+  // עמוד המאגר: כשפים לאור נר (ritual-candle.js) אחרי הכותרת, והרשימה המלאה מתחתיו
+  const NAV = NOTE_NAV('rituals');
+  const ritualsPage = (n, inner) => `<div class="rwh"><h1>מאגר הכשפים והטקסים</h1><p class="g-hint">הזיזו את האור בחושך, ולחצו על חומר כדי לגלות את הכשפים שלו</p></div>${n ? '<div class="wh" id="candle"></div>' : ''}<details class="r-all g-all" open><summary>חיפוש, סינון וכל ${n} הטקסים</summary>${inner}</details><p class="deck">${RIT_DECK}</p>${NOTE}${NAV}`;
+  const ritualsHtml = D => { const recs = rituals(D); return ritualsPage(recs.length, cards(recs)); };
   /* ---------- מילון המונחים (glossary.js) ---------- */
   const bare = t => String(t).replace(/[\u0591-\u05C7]/g, '');
   const glossary = () => [...(globalThis.ChGlossary || [])].sort((x, y) => bare(x.t).localeCompare(bare(y.t), 'he'));
@@ -260,5 +264,5 @@ globalThis.ChRender = (() => {
   const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>המדור הזה עוד מחכה לכתבה הראשונה שלו. בינתיים אפשר לקרוא את <a href="/articles">כל הכתבות</a> או לעיין ב<a href="/rituals">מאגר הטקסים</a>.</p>'}</div>`;
   const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
-  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, OFF, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, gUrl, gFig, gRefs, MISSING };
+  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, OFF, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, ritualsPage, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, gUrl, gFig, gRefs, MISSING };
 })();
