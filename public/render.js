@@ -146,8 +146,10 @@ globalThis.ChRender = (() => {
     for (const k in f || {}) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k];
     for (const k in x || {}) if (r[k] === x[k][0]) r[k] = x[k][1]; return { ...a, record: r }; };
   // הטקסים ממקורות בדוקים מוצגים גם כשאינם שמורים בשרת. עותק שנשמר בממשק העריכה, לפי אותו מזהה, גובר עליהם.
+  // כתבות שהוסרו זמנית מהאתר לבקשת יפעת. הטקסט נשמר בשרת ובממשק העריכה. להחזרה: למחוק מכאן את המזהה, ולהחזיר את ״על המגזין״ לתחתית האתר.
+  const OFF = new Set(['a37_1']);
   function merge(d00) {
-    const d0 = globalThis.ChEdits ? ChEdits.doc(d00) : d00, d = { ...d0, articles: d0.articles.map(fill) }, have = new Set(d.articles.map(a => a.id));
+    const d0 = globalThis.ChEdits ? ChEdits.doc(d00) : d00, d = { ...d0, articles: d0.articles.map(fill).map(a => OFF.has(a.id) ? { ...a, status: 'draft' } : a) }, have = new Set(d.articles.map(a => a.id));
     const extra = (globalThis.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...(globalThis.ChEdits ? ChEdits.article(a) : a), status: 'published' }));
     return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
   }
@@ -258,5 +260,5 @@ globalThis.ChRender = (() => {
   const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>המדור הזה עוד מחכה לכתבה הראשונה שלו. בינתיים אפשר לקרוא את <a href="/articles">כל הכתבות</a> או לעיין ב<a href="/rituals">מאגר הטקסים</a>.</p>'}</div>`;
   const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
-  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, gUrl, gFig, gRefs, MISSING };
+  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, OFF, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, gUrl, gFig, gRefs, MISSING };
 })();
