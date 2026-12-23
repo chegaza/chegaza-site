@@ -328,7 +328,12 @@ window.ChArtWall = [
    0.42,
    0.85
   ],
-  "size": "tall"
+  "size": "tall",
+  "fs": [
+   0.5,
+   0.27,
+   0.9
+  ]
  },
  {
   "slug": "kuniyoshi-takiyasha",
@@ -426,7 +431,12 @@ window.ChArtWall = [
    0.42,
    0.85
   ],
-  "size": "tall"
+  "size": "tall",
+  "fs": [
+   0.5,
+   0.27,
+   0.9
+  ]
  },
  {
   "slug": "waterhouse-crystal-ball",

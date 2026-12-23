@@ -36,7 +36,7 @@ window.ChArtPage = (() => {
   const strip = w => `<span class="astrip"><em>${esc(w.hook || w.headline)}</em><b>${esc(w.titleHe)}</b><span>${ltr(esc([w.artist, w.year].filter(Boolean).join(', ')))}</span><small>${esc(w.collection)} · ${esc(w.license.replace(/ \(.*\)/, ''))}</small></span>`;
   // פסיפס: לכל יצירה נקודת מוקד (f) וצורת משבצת (size). המוקד יושב תמיד בחלק הגלוי, מעל הטקסט.
   function wall(list, flat) {
-    return `<div class="awall${flat ? ' flat' : ''}">${list.map((w, i) => { const f = w.f || [.5, .4, 1], big = /\/1280px-/.test(w.img.web) ? 1280 : Math.min(960, w.img.w), tile = w.img.tile || w.img.web.replace(/\/\d+px-/, '/500px-'), z = flat ? '' : w.size || '', vw = z === 'big' || z === 'wide' ? [100, 63] : [50, 32];
+    return `<div class="awall${flat ? ' flat' : ''}">${list.map((w, i) => { const f = (flat && w.fs) || w.f || [.5, .4, 1], big = /\/1280px-/.test(w.img.web) ? 1280 : Math.min(960, w.img.w), tile = w.img.tile || w.img.web.replace(/\/\d+px-/, '/500px-'), z = flat ? '' : w.size || '', vw = z === 'big' || z === 'wide' ? [100, 63] : [50, 32];
       return `<a href="${url(w)}"${z ? ` class="${z}"` : ''} data-s="${w.slug}" style="--r:${(w.img.w / w.img.h).toFixed(4)};--x:${f[0]};--y:${f[1]};--v:${f[2]}"><img src="${esc(w.img.web)}" srcset="${esc(tile)} 500w, ${esc(w.img.web)} ${big}w" sizes="(max-width:700px) ${vw[0]}vw, ${vw[1]}vw" alt=""${i > 3 ? ' loading="lazy"' : ''} decoding="async">${strip(w)}</a>`; }).join('')}</div>`;
   }
   const wallHtml = (works, limit) => wall(wallWorks(works).slice(0, limit || undefined));
