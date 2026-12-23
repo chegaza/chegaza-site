@@ -150,3 +150,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 
 .daily{border-top:1px solid var(--line);padding:clamp(32px,4.5vw,60px) 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}.daily .sec-h{margin:0}
 #pages .artf:first-child{border-top:0}
+
+/* מילון מונחים */
+.ap>.glos{max-width:860px}.glos h1{font-size:clamp(42px,6vw,68px);margin-bottom:16px}.glos .asrch{font-size:20px;padding:13px 14px;margin-bottom:14px}
+.glos .letters{gap:0 4px;margin:0 0 10px;border-block:1px solid var(--line)}.glos .letters a{min-width:34px;padding:9px 4px;text-align:center}.glos [hidden]{display:none}
+.glos .gl h2{font-size:44px;line-height:1;margin:44px 0 0;color:var(--accent);scroll-margin-top:16px}.glos dl{margin:0}
+.ge{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:6px 28px;padding:22px 0;border-bottom:1px solid var(--hair);scroll-margin-top:12px}
+.ge dt{font:900 30px/1.1 var(--f-head)}.ge dt bdi{display:block;text-align:right;font:400 17px/1.35 var(--f-body);color:var(--soft);margin-top:5px}
+.ge dd{margin:0}.ge dd p{margin:0;font:400 20px/1.65 var(--f-head);text-wrap:pretty}.ge .gm{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px!important;font:600 17px/1.5 var(--f-body)!important}.ge .gm a{color:var(--accent);text-underline-offset:4px}
+.ge .gs{margin-top:8px!important;font:400 15px/1.5 var(--f-body)!important;color:var(--soft)}.ge .gs a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--hair)}
+.ge:target{background:var(--field);box-shadow:0 0 0 12px var(--field)}
+@media(max-width:700px){.ge{grid-template-columns:minmax(0,1fr)}}

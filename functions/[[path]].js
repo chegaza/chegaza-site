@@ -47,6 +47,8 @@ function build(route, D, authed) {
       // עמוד עם טקס אחד בלבד נשאר נגיש לקוראים, אבל לא נשלח לגוגל עד שיצטרפו אליו עוד טקסים
       return { url, title: `${title} · ${NAME}`, share: title, desc: cut(R.termDeck(route.k, t, list)), img: ogOf(route.k + '-' + R.termSlug(t), ogOf('rituals')), noindex: list.length < 2, body: R.termHtml(D, route.k, t, list), ld: [itemList(list, url), crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals'], [t, url]])] }; }
     case 'topic': { const c = R.findTopic(route.term); if (!c) return null; const list = R.topicList(D, c), url = R.U.topic(c); return { url, title: `${c} · ${NAME}`, share: `${c} · ${NAME}`, desc: `${c}: כתבות ורשומות מצ׳גזה, מגזין מיסטיקה, כישוף ומגיה.`, noindex: !list.length, body: R.topicHtml(D, c), ld: [itemList(list, url), crumbs([[NAME, '/'], [c, url]])] }; }
+    case 'glossary': { const L = R.glossary(), u = SITE + '/glossary'; return { url: '/glossary', title: `מילון מונחים: כישוף, מיסטיקה ומגיה · ${NAME}`, share: 'מילון מונחים · ' + NAME, desc: `מה זה קובן, יול, מולד ירח או גרימואר? ${L.length} מונחים מעולם הכישוף והמיסטיקה, עם פירוש קצר ומקור לכל אחד.`, body: R.glossaryHtml(),
+      ld: [{ '@type': 'DefinedTermSet', '@id': u, name: 'מילון המונחים של צ׳גזה', url: u, inLanguage: 'he', hasDefinedTerm: L.map(g => ({ '@type': 'DefinedTerm', name: g.t, ...(g.o ? { alternateName: g.o } : {}), description: g.d, url: u + '#' + g.id })) }, crumbs([[NAME, '/'], ['מילון מונחים', '/glossary']])] }; }
     case 'share': return { url: '/share', title: `יש טקס במשפחה? · ${NAME}`, share: 'יש טקס במשפחה?', desc: 'צ׳גזה מתעדת טקסים ומנהגים מתרבויות שונות, כדי שהידע הזה לא ייעלם. כאן אפשר לספר לנו על טקס מהבית.', noindex: !!route.forId, client: true };
     case 'workshops': { const t = 'טקסים וסדנאות על כישוף', d = 'טקס אישי בביקור פרטי, וסדנאות על כישוף ועל ההיסטוריה של המכשפות למסיבות רווקות ולערבי נשים.'; return { url: '/workshops', title: `${t} · ${NAME}`, share: 'טקסים וסדנאות', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(),
       ld: [{ '@type': 'Service', name: 'טקס אישי', serviceType: 'טקס בביקור פרטי', provider: ORG, url: SITE + '/workshops', description: d }, crumbs([[NAME, '/'], ['טקסים וסדנאות', '/workshops']])] }; }
@@ -75,7 +77,7 @@ function fillShell(shell, p) {
 }
 
 function sitemap(D) {
-  const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops']];
+  const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops'], ['/glossary']];
   const all = R.published(D), rits = R.rituals(D);
   for (const a of all) urls.push([R.link(a), a.date]);
   for (const w of A.published()) urls.push([R.U.work(w.slug)]);
