@@ -47,7 +47,7 @@ globalThis.ChRender = (() => {
       if (q.get('c')) return { k: 'topic', term: q.get('c'), old: true };
       return { k: 'home' };
     }
-    const one = { '/rituals': 'rituals', '/rituals/goals': 'goals', '/rituals/ingredients': 'ingredients', '/art': 'art', '/privacy': 'privacy', '/workshops': 'workshops' }[p]; if (one) return { k: one };
+    const one = { '/rituals': 'rituals', '/rituals/goals': 'goals', '/rituals/ingredients': 'ingredients', '/art': 'art', '/articles': 'articles', '/privacy': 'privacy', '/workshops': 'workshops' }[p]; if (one) return { k: one };
     if (p === '/share') return { k: 'share', forId: q.get('for') };
     let m;
     if ((m = p.match(/^\/(?:article|ritual)\/([^/]+)$/))) return { k: 'item', id: m[1] };
@@ -92,7 +92,7 @@ globalThis.ChRender = (() => {
     return f.length ? `<div class="rfacts">${f.map(([l, v]) => `<div${l === 'מקור התיעוד' ? ' class="fs"' : ''}><b>${l}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''; };
   const iart = t => window.ChArt ? ChArt.html(t) : '';
   // בתיבת ״מה צריך״ לא מציגים משפט שעוד מחכה להשלמה, וגם לא משפט שרק חוזר על המרכיב היחיד ברשימה.
-  const recIngr = r => { const g = ChContent.terms(r.ingredients);
+  const recIngr = r => { const g = ChContent.terms(r.ingredients); if (!g.length && !r.materials) return '';
     const m = (r.materials || '').split(/(?<=\.)\s+/).filter(x => !/להשלמה|^לא ידוע/.test(x)).join(' ').trim(), mOk = m && !g.includes(m.replace(/\.$/, ''));
     return `<aside class="ringbox"><h2>מה צריך</h2>${g.length ? `<ul>${g.map(t => `<li><a href="${termUrl('ingredient', t)}">${iart(t)}<span>${esc(t)}</span></a></li>`).join('')}</ul>` : ''}${mOk ? `<p>${esc(m)}</p>` : ''}</aside>`; };
   const recCard = a => { const r = a.record, p = ChContent.terms(r.problems), g = ChContent.terms(r.ingredients);
@@ -141,96 +141,76 @@ globalThis.ChRender = (() => {
   const FIX = { r001: { when: ['לפני יציאה מהבית לטיול', 'לפני יציאה מהבית לנסיעה מרוחקת או ממושכת'] } };
   // תיקון ניסוח בגוף כתבה שנשמרה בשרת. מחליף רק את הנוסח הישן, כך שעריכה חדשה בממשק העריכה גוברת.
   const TXT = { p1_1797086739515: [['כדאי לדייק בהשפעה שלו, כי היא לא פשוטה.', 'כדאי לבחון בזהירות את ההשפעה שלו, כי היא לא פשוטה.'], ['בנינווה במאה השביעית לפני הספירה.', 'בנינווה במאה השביעית לפני הספירה.\n\n[[תמונה: /media/maqlu-tablet-3-k2728-tall.jpg | הלוח השלישי של מקלו, ״שריפה״. נינווה, הספרייה של אשורבניפל, המאה ה־7 לפנה״ס, חימר. המוזיאון הבריטי, לונדון, K.2728. צילום: מתוך Robert W. Rogers, The Religion of Babylonia and Assyria, ניו יורק, 1908. Public Domain. [למקור](https://commons.wikimedia.org/wiki/File:The_religion_of_Babylonia_and_Assyria_especially_in_its_relations_to_Israel_%281908%29_%2814595837520%29.jpg)]]']] };
-  // כותרת שהשתנתה. מחליף רק את הכותרת הישנה, כך שכותרת חדשה בממשק העריכה גוברת.
-  const TITLES = { p2_1797086739515: ['האמונה התפלה שגדלת עליה היא בעצם כישוף', 'מי קרא לאמונה שלי תפלה?'] };
-  const ttl = a => TITLES[a.id] && a.title === TITLES[a.id][0] ? { ...a, title: TITLES[a.id][1] } : a;
   const txt = a => { const t = TXT[a.id]; if (!t || typeof a.body !== 'string') return a; let b = a.body; for (const [o, n] of t) b = b.split(o).join(n); return b === a.body ? a : { ...a, body: b }; };
-  const fill = a0 => { const a = txt(ttl(a0)), f = a.record && FILL[a.id], x = a.record && FIX[a.id]; if (!f && !x) return a; const r = { ...a.record };
+  const fill = a0 => { const a = txt(a0), f = a.record && FILL[a.id], x = a.record && FIX[a.id]; if (!f && !x) return a; const r = { ...a.record };
     for (const k in f || {}) if (!r[k] || (Array.isArray(r[k]) && !r[k].length)) r[k] = f[k];
     for (const k in x || {}) if (r[k] === x[k][0]) r[k] = x[k][1]; return { ...a, record: r }; };
   // הטקסים ממקורות בדוקים מוצגים גם כשאינם שמורים בשרת. עותק שנשמר בממשק העריכה, לפי אותו מזהה, גובר עליהם.
-  function merge(d0) {
-    const d = { ...d0, articles: d0.articles.map(fill) }, have = new Set(d.articles.map(a => a.id));
-    const extra = (globalThis.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...a, status: 'published' }));
+  function merge(d00) {
+    const d0 = globalThis.ChEdits ? ChEdits.doc(d00) : d00, d = { ...d0, articles: d0.articles.map(fill) }, have = new Set(d.articles.map(a => a.id));
+    const extra = (globalThis.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...(globalThis.ChEdits ? ChEdits.article(a) : a), status: 'published' }));
     return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
   }
   const published = D => D.articles.filter(shown).sort((x, y) => new Date(y.date) - new Date(x.date));
   const rituals = D => published(D).filter(a => isRec(a) && a.record).sort((x, y) => x.title.localeCompare(y.title, 'he'));
 
   /* ---------- עמוד הבית ---------- */
-  function homeHtml(D, works) {
-    const pub = published(D), vis = pub.filter(a => !isRec(a)), recs = pub.filter(a => isRec(a) && a.record).sort((x, y) => (x.record.no || 0) - (y.record.no || 0));
-    const cover = vis.find(a => a.cover) || vis[0], others = vis.filter(a => a !== cover), duo = others.slice(0, 2);
-    // כשיש מעט כתבות, הרביעית מקבלת מקום גדול ב"עוד מהגיליון" במקום שורת טקסט בצד
-    const third = others.length > 3 ? others[2] : null, restAll = others.slice(third ? 3 : 2);
-    const front = !cover ? '<p class="col">עוד לא פורסמו כתבות.</p>' :
-      `<a class="story col lead" href="${link(cover)}">${artBox(cover, 'יצירת השער · גדולה, כמו תצלום בעמוד הראשון')}${cr(cover)}
-        <span class="kick">${esc(cover.type)} · ${esc(cover.category)}</span><h2>${esc(cover.title)}</h2><p>${esc(cover.deck)}</p></a>
-       <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="${link(a)}">${artBox(a, 'יצירה')}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
-        ${cover.quote ? `<div class="quote">״${esc(cover.quote)}״<span>מתוך מאמר השער</span></div>` : ''}
-        ${third ? `<a class="story small" href="${link(third)}"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
-    const hasImg = a => colItems(a).length || (a.art && a.art.img);
-    const lead2 = restAll.find(hasImg) || restAll[0], list = restAll.filter(a => a !== lead2);
-    const soon = D.articles.filter(a => ChContent.state(a) === 'scheduled').sort((x, y) => new Date(x.date) - new Date(y.date)).slice(0, 3);
-    const wBig = !lead2 && (works || [])[0];
-    const artCards = (works || []).slice(wBig ? 1 : 0, wBig ? 3 : 2).map(w => `<a class="story sidecard" href="${U.work(w.slug)}"><div class="art has"><img src="${esc(w.img.web)}" alt="${esc(w.alt)}" loading="lazy" style="object-position:${POS.top}"></div><div><span class="kick">אמנות</span><h3>${esc(w.headline)}</h3><p>${esc([w.titleHe, w.artist, w.year].filter(Boolean).join(', '))}</p></div></a>`);
-    const sideCard = a => `<a class="story sidecard" href="${link(a)}">${hasImg(a) ? artBox(a, '') : ''}<div><span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3>${a.deck ? `<p>${esc(a.deck)}</p>` : ''}</div></a>`;
-    const gridCard = a => `<a class="story gcard" href="${link(a)}">${hasImg(a) ? artBox(a, '') : ''}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3>${a.deck ? `<p>${esc(a.deck)}</p>` : ''}</a>`;
-    const nSide = Math.max(0, 3 - artCards.length), side = [...artCards, ...list.slice(0, nSide).map(sideCard)], grid = list.slice(nSide);
-    const big = lead2 ? `<a class="story big" href="${link(lead2)}"><span class="kick">${esc(lead2.category)}</span><h3>${esc(lead2.title)}</h3>${hasImg(lead2) ? artBox(lead2, 'יצירה') + cr(lead2) : ''}${lead2.deck ? `<p class="bdeck">${esc(lead2.deck)}</p>` : ''}</a>`
-      : wBig ? `<a class="story big" href="${U.work(wBig.slug)}"><span class="kick">אמנות</span><h3>${esc(wBig.headline)}</h3><div class="art has"><img src="${esc(wBig.img.web)}" alt="${esc(wBig.alt)}" style="object-position:50% 38%"></div><div class="cr">${esc([wBig.titleHe, wBig.artist, wBig.year].filter(Boolean).join(', '))}</div></a>` : '';
-    const more = big || side.length || soon.length ? `<section class="page"><div class="pg-h"><div><h2>עוד מהגיליון</h2></div></div>
-      <div class="spread${!big ? ' solo' : side.length ? '' : ' one'}">${big}
-      ${side.length ? `<div class="rest">${side.join('')}</div>` : ''}</div>
-      ${grid.length ? `<div class="mgrid">${grid.map(gridCard).join('')}</div>` : ''}
-      ${soon.length ? `<div class="soonrow"><span class="kick">בקרוב</span>${soon.map(a => `<span class="soon-t">${esc(a.title)}</span>`).join('')}</div>` : ''}</section>` : '';
-    const arch = recs.length ? `<section class="page arch"><div class="pg-h"><div><h2>מאגר הכשפים והטקסים</h2><p class="pg-sub">רשומות תיעוד של טקסים, כשפים ומנהגים, עם המקור והקהילה של כל אחד.</p><p class="pg-sub rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק. כשפים שכללו פגיעה בבעלי חיים לא נכנסו למאגר צ׳גזה.</p></div><a class="sharelink" href="/share">יש טקס במשפחה? אפשר לספר לנו ←</a></div>
-      <div class="rcards">${recs.slice(0, 6).map(recCard).join('')}</div>${recs.length > 6 ? `<p><a class="sharelink" href="/rituals">לכל ${recs.length} הטקסים במאגר ←</a></p>` : ''}</section>` : '';
-    const wsec = `<section class="page"><div class="pg-h"><div><h2>טקסים וסדנאות</h2></div><a class="sharelink" href="/workshops">לכל הפרטים ←</a></div>${offers()}</section>`;
-    return { front, pages: more + wsec + arch };
+  const works = () => (globalThis.ChArtWorks || []).filter(w => w.status === 'published');
+  const minutes = a => Math.max(1, Math.round(String(a.body || '').split('## מקורות')[0].replace(/\[\[[^\]]*\]\]/g, '').split(/\s+/).length / 190));
+  const pic = (u, alt, pos, eager) => `<div class="pic"><img src="${esc(u)}" alt="${esc(alt || '')}" style="object-position:${pos || POS.top}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></div>`;
+  const posOf = a => POS[a.art && a.art.pos] || (/^\d+% \d+%$/.test((a.art && a.art.pos) || '') ? a.art.pos : POS.top);
+  const picOf = (a, eager) => a.art && a.art.img ? pic(a.art.img, a.art.work || a.title, posOf(a), eager) : colItems(a)[0] ? pic(colItems(a)[0].u, colItems(a)[0].l, '', eager) : '';
+  // הפסקה הראשונה של הכתבה, כדי שאפשר יהיה להתחיל לקרוא כבר בעמוד הבית
+  const opening = (a, n = 1) => String(a.body || '').split(/\n\s*\n/).map(x => x.trim()).filter(x => x && !/^(\[|#|-)/.test(x)).slice(0, n).map(x => `<p>${esc(x.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'))}</p>`).join('');
+  const ritRow = a => { const r = a.record, g = ChContent.terms(r.ingredients).map(iart).filter(Boolean)[0]; return `<li><a href="${link(a)}"><span class="ri">${g || ''}</span><span><b>${esc(a.title)}</b><small>${esc(a.deck || '')}</small></span></a></li>`; };
+  function homeHtml(D) {
+    const pub = published(D), vis = pub.filter(a => !isRec(a)), recs = rituals(D), W = works();
+    const cover = vis.find(a => a.cover) || vis[0], rest = vis.filter(a => a !== cover), second = rest[0], essay = rest.slice(1).find(a => a.type === 'מסה אישית') || rest[1], more = rest.filter(a => a !== second && a !== essay);
+    const front = !cover ? '<p>עוד לא פורסמו כתבות.</p>' : `<a class="lead" href="${link(cover)}"><h2>${esc(cover.title)}</h2>${picOf(cover, true)}<div class="lead-t"><p class="deck">${esc(cover.deck)}</p><div class="open">${opening(cover)}</div><span class="go">להמשך הקריאה, ${minutes(cover)} דקות</span></div></a>`;
+    const pair = second ? `<section class="pair"><a class="sto" href="${link(second)}"><h2>${esc(second.title)}</h2>${picOf(second)}<p class="deck">${esc(second.deck)}</p></a>${essay ? `<a class="sto essay" href="${link(essay)}"><h2>${esc(essay.title)}</h2><div class="open">${opening(essay, 2)}</div><span class="go">להמשך הקריאה</span></a>` : ''}</section>` : '';
+    const w = W[0], art = w ? `<section class="artf"><a class="sto" href="${U.work(w.slug)}"><h2>${esc(w.headline)}</h2>${pic(w.img.web, w.alt, '50% 33%')}<p class="deck">${esc(w.titleHe)} של ${esc(w.artist)}, ${esc(w.year)}. נעמדנו מול הציור ונכנסנו לפרטים.</p></a></section>` : '';
+    const grid = more.length ? `<section class="more">${more.map(a => `<a class="sto" href="${link(a)}"><h3>${esc(a.title)}</h3>${picOf(a)}<p class="deck">${esc(a.deck)}</p></a>`).join('')}</section>` : '';
+    const pick = [...recs.filter(a => /^(r001|rd_(witch-bottle|raunacht-13-wishes|havdalah-smoke|apple-mirror|sef-indulko|lying-in-circle|ru-ice-hole))$/.test(a.id)), ...recs].filter((a, i, l) => l.indexOf(a) === i).slice(0, 8);
+    const arch = recs.length ? `<section class="arch"><div class="sec-h"><h2>מאגר הטקסים</h2><p>טקסים וכשפים מתועדים, כל אחד עם המקור שלו.</p></div><ul class="ritl">${pick.map(ritRow).join('')}</ul><p class="arch-f"><a href="/rituals">לכל ${recs.length} הטקסים</a><a href="/share">יש טקס במשפחה? לספר לנו</a></p></section>` : '';
+    return { front, pages: pair + art + grid + arch };
   }
+  // כל הכתבות, עם המדורים שיש בהם משהו לקרוא
+  const storyRow = (u, t, img, d) => `<a class="sto row" href="${u}"><h2>${esc(t)}</h2>${img}<p class="deck">${esc(d)}</p></a>`;
+  function articlesHtml(D) { const vis = published(D).filter(a => !isRec(a));
+    return `<h1>כתבות</h1><div class="rows">${vis.map(a => storyRow(link(a), a.title, picOf(a), a.deck)).join('')}${works().map(w => storyRow(U.work(w.slug), w.headline, pic(w.img.web, w.alt, '50% 33%'), `${w.titleHe}, ${w.artist}, ${w.year}`)).join('')}</div>`; }
+  function nextHtml(D, id) { const L = [...published(D).filter(a => !isRec(a) && a.id !== id).map(a => [link(a), a.title, picOf(a), a.deck]), ...works().filter(w => w.slug !== id).map(w => [U.work(w.slug), w.headline, pic(w.img.web, w.alt, '50% 33%'), `${w.titleHe}, ${w.artist}`])].slice(0, 3);
+    return L.length ? `<section class="next"><h2>עוד לקרוא</h2><div class="more">${L.map(([u, t, i, d]) => `<a class="sto" href="${u}"><h3>${esc(t)}</h3>${i}<p class="deck">${esc(d)}</p></a>`).join('')}</div></section>` : ''; }
 
   /* ---------- טקסים וסדנאות ---------- */
-  const OFFERS = [
-    ['אפשר להזמין עכשיו', 'טקס אישי', 'ביקור פרטי שכולל טקס, מתוך הפרקטיקות הוותיקות ביותר שתועדו.', 'ritual'],
-    ['בהכנה', 'סדנה לקבוצה', 'ערב על כישוף ועל ההיסטוריה של המכשפות. למסיבות רווקות ולערבי נשים.', 'group']];
-  const offers = () => `<div class="rcards">${OFFERS.map(([k, t, p, h]) => `<a class="rcard" href="/workshops#${h}"><span class="rk">${k}</span><b>${t}</b><p>${p}</p></a>`).join('')}</div>`;
   const ASK = ['טקס אישי', 'סדנה למסיבת רווקות', 'סדנה לערב נשים', 'סדנה לקבוצה אחרת'];
-  function workshopsHtml() {
-    const f = (id, label, help, type = 'text', req) => `<div class="sf"><label for="w_${id}">${label}${req ? ' <span class="req">(חובה)</span>' : ''}</label>${help ? `<small>${help}</small>` : ''}${type === 'area' ? `<textarea id="w_${id}"></textarea>` : `<input type="${type}" id="w_${id}"${type === 'email' ? ' dir="ltr" autocomplete="email"' : ''}${req ? ' required' : ''}>`}</div>`;
-    return `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">צ׳גזה מחוץ למסך</span><h1>טקסים וסדנאות</h1>
-      <p class="deck">ביקור פרטי עם טקס, וסדנאות על כישוף ועל ההיסטוריה של המכשפות.</p>
-      <div class="bd">
-      <h2 id="ritual">טקס אישי</h2><div class="rbadges"><span>אפשר להזמין עכשיו</span></div>
-      <p>ביקור פרטי שכולל טקס, מתוך הפרקטיקות הוותיקות ביותר שתועדו. אנשים וקהילות קיימו אותן במשך אלפי שנים: כדי להגן על הבית, לפני יציאה לדרך, כשנולד ילד, כשהיה צריך להיפרד.</p>
-      <p>הטקס נבחר לפי מה שקורה עכשיו בחיים, ומגיע עם הסיפור שלו: מאיפה הוא, מי קיים אותו ומה ביקשו ממנו.</p>
-      <h2 id="group">סדנה לקבוצה</h2><div class="rbadges"><span>בהכנה, אפשר להשאיר פרטים</span></div>
-      <p>ערב על המכשפה. מי היא הייתה בקהילה שלה, למה התחילו לפחד ממנה, ומה עשו נשים בעולם העתיק כשכמעט לא היו להן אפשרויות בחירה. את ההיסטוריה מספרים לפי המקורות, ואחריה עוברים לפרקטיקה וטקס שעושים יחד.</p>
-      <p>מתאים למסיבות רווקות ולערבי נשים, וגם לקבוצות שפשוט סקרניות.</p>
-      <p class="snote">הטקסים כאן הם פרקטיקה תרבותית ואישית. אין בהם הבטחה לתוצאה, והם לא מחליפים טיפול רפואי או נפשי.</p></div>
-      <form id="workForm" class="sform" novalidate><h2>לתיאום ולשאלות</h2>
+  const workshopsHtml = () => `<h1>טקס אישי, וסדנאות בדרך</h1>
+      <div class="bd"><p>לפעמים צ׳גזה מגיעה הביתה. ביקור פרטי עם טקס, מתוך פרקטיקות שאנשים וקהילות קיימו לאורך אלפי שנים: כדי להגן על הבית, לפני יציאה לדרך, כשנולד ילד, כשצריך להיפרד. הטקס מגיע עם הסיפור שלו: מאיפה הוא, מי קיים אותו ומה ביקשו ממנו.</p>
+      <p>בהכנה גם סדנאות לקבוצות, לערבי נשים ולמסיבות רווקות: מי הייתה המכשפה בקהילה שלה, למה התחילו לפחד ממנה, ומה עשו נשים כשכמעט לא היו להן אפשרויות בחירה. היסטוריה לפי המקורות, ואחריה טקס שעושים יחד.</p>
+      <p class="snote">הטקסים הם פרקטיקה תרבותית ואישית. אין בהם הבטחה לתוצאה, והם לא מחליפים טיפול רפואי או נפשי.</p></div>
+      <form id="workForm" class="sform" novalidate>
       <div class="sf"><label for="w_what">מה מעניין אותך?</label><select id="w_what">${ASK.map(x => `<option>${x}</option>`).join('')}</select></div>
-      ${f('name', 'שם', '', 'text', true)}${f('email', 'מייל', '', 'email', true)}${f('phone', 'טלפון', 'לא חובה.', 'tel')}
-      ${f('when', 'מתי, בערך?', 'תאריך או תקופה. אפשר גם "עוד לא יודעים".')}${f('where', 'איפה?', 'עיר או אזור.')}${f('people', 'כמה משתתפים?', 'לסדנאות.')}
-      ${f('msg', 'עוד משהו שכדאי לדעת?', '', 'area')}
-      <label class="opt"><input type="checkbox" id="w_updates"> אשמח לקבל מצ׳גזה עדכונים במייל על סדנאות וכתבות חדשות. (לא חובה.)</label>
+      <div class="sf"><label for="w_name">שם</label><input type="text" id="w_name" autocomplete="name" required></div>
+      <div class="sf"><label for="w_email">מייל</label><input type="email" id="w_email" dir="ltr" autocomplete="email" required></div>
+      <div class="sf"><label for="w_msg">כמה מילים</label><small>מתי, איפה, ומה חשוב לדעת. אפשר להשאיר גם טלפון.</small><textarea id="w_msg"></textarea></div>
+      <label class="opt"><input type="checkbox" id="w_updates"> אשמח לקבל גם את הניוזלטר של צ׳גזה</label>
       <input type="text" id="w_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="snote">הפרטים נשמרים רק כדי לחזור אליך. <a href="/privacy">מדיניות הפרטיות</a>. אפשר גם לכתוב ישירות אל <a href="mailto:info@chegaza.com">info@chegaza.com</a>.</p>
-      <button type="submit" class="sbtn">שליחה</button><p id="wMsg" class="smsg" aria-live="polite"></p></form>`;
-  }
+      <button type="submit" class="sbtn">שליחה</button><p id="wMsg" class="smsg" aria-live="polite"></p>
+      <p class="snote">הפרטים נשמרים רק כדי לחזור אליך. <a href="/privacy">מדיניות הפרטיות</a></p></form>`;
 
   /* ---------- כתבה או רשומת טקס ---------- */
-  function articleHtml(a, isDraft) {
-    const c = ChContent.credit(a.art || {}), R = isRec(a) && a.record;
-    return `${isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : ''}<a class="back" href="/">→ לעמוד הראשון</a>${R ? `<span class="kick">מאגר הכשפים והטקסים</span>${recBadges(R)}` : `<span class="kick">${esc(a.type)} · ${esc(a.category)}</span>`}
-      <h1>${esc(a.title)}</h1>${a.sub || a.deck ? `<p class="deck">${esc(a.sub || a.deck)}</p>` : ''}${R && ChContent.terms(R.ingredients).length ? `<div class="ingrow ingtop" aria-label="מה צריך">${ChContent.terms(R.ingredients).map(t => iart(t)).join('')}</div>` : ''}${R ? recFacts(R) + recTags({ problems: R.problems }) + (REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="${U.fill(a)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר ←</a>` : '') : ''}
-      ${colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}">${capHtml(c, a.art.link)}</figure>` : ''}
-      ${R ? `<div class="rcp">${recIngr(R)}<div><div class="bd">${bodyHtml(a)}</div>${recHtml(R)}</div></div>` : `<div class="bd">${bodyHtml(a)}</div>`}${R ? '<p class="sharebox">גרסה אחרת של המנהג הזה, או טקס אחר מהבית? <a href="/share">אפשר לספר לנו</a></p>' : ''}${a.tags ? `<p class="tags">${a.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}`;
+  function articleHtml(a, isDraft, D) {
+    const c = ChContent.credit(a.art || {}), R = isRec(a) && a.record, bar = isDraft ? '<div class="draftbar">טיוטה: גלויה רק לך כשאת מחוברת לממשק העריכה. לא מפורסמת באתר.</div>' : '';
+    if (!R) { const hero = colItems(a).length ? collageHtml(colItems(a), c) : a.art && a.art.img && !/^\s*\[\[\s*קולאז/.test(a.body || '') ? `<figure class="hero"><img src="${esc(a.art.img)}" alt="${esc(a.art.work || a.title)}" fetchpriority="high">${capHtml(c, a.art.link)}</figure>` : '';
+      return `${bar}<header class="ah"><h1>${esc(a.title)}</h1></header>${hero}<div class="ai"><p class="deck">${esc(a.sub || a.deck || '')}</p><p class="by">${esc(a.type)}. ${minutes(a) === 1 ? 'דקת קריאה' : minutes(a) + ' דקות קריאה'}.</p></div><div class="bd">${bodyHtml(a)}</div>${D ? nextHtml(D, a.id) : ''}`; }
+    return `${bar}<a class="back" href="/rituals">למאגר הטקסים</a><h1>${esc(a.title)}</h1>${ChContent.terms(R.ingredients).length ? `<div class="ingrow ingtop" aria-label="מה צריך">${ChContent.terms(R.ingredients).map(t => iart(t)).join('')}</div>` : ''}${a.deck ? `<p class="deck">${esc(a.deck)}</p>` : ''}
+      <div class="rcp">${recIngr(R)}<div><div class="bd">${bodyHtml(a)}</div></div></div>
+      ${recFacts(R)}${recTags({ problems: R.problems })}${recHtml(R)}${REC_F.some(([k]) => R[k] && /^(לא ידוע|להשלמה)/.test(R[k])) ? `<a class="fillbtn" href="${U.fill(a)}">המנהג מוכר לך? אפשר לעזור להשלים את מה שחסר</a>` : ''}
+      <p class="sharebox">גרסה אחרת של המנהג, או טקס אחר מהבית? <a href="/share">אפשר לספר לנו</a>. ומי שרוצה טקס משלו יכול <a href="/workshops">להזמין ביקור</a>.</p>`;
   }
 
   /* ---------- מאגר הטקסים ומדורים ---------- */
   const NOTE = '<p class="rnote">הטקסים המופיעים באתר הם טקסים מתועדים עם מקור בדוק. כשפים שכללו פגיעה בבעלי חיים לא נכנסו למאגר צ׳גזה.</p>';
-  const ritHead = (cur, title, deck, top) => `<a class="back" href="${top ? '/' : '/rituals'}">→ ${top ? 'לעמוד הראשון' : 'למאגר הטקסים'}</a><span class="kick">${top ? 'טקסים' : 'מאגר הכשפים והטקסים'}</span><h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}${NOTE}<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['rituals', '/rituals', 'כל הטקסים'], ['goals', '/rituals/goals', 'לפי מטרה'], ['ingredients', '/rituals/ingredients', 'לפי מרכיב']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  const ritHead = (cur, title, deck, top) => `${top ? '' : '<a class="back" href="/rituals">למאגר הטקסים</a>'}<h1>${esc(title)}</h1>${deck ? `<p class="deck">${deck}</p>` : ''}${NOTE}<nav class="idxnav" aria-label="דרכים לעיין במאגר">${[['rituals', '/rituals', 'כל הטקסים'], ['goals', '/rituals/goals', 'לפי מטרה'], ['ingredients', '/rituals/ingredients', 'לפי מרכיב']].map(([k, u, t]) => `<a href="${u}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   const cards = list => `<div class="rcards">${list.map(recCard).join('')}</div>`;
   const RIT_DECK = 'טקסים, כשפים ומנהגים, כל אחד עם הסיבה שבגללה עשו אותו, מה צריך, איך עשו אותו ומאיפה התיעוד. <a href="/share">יש טקס במשפחה? אפשר לספר לנו</a>';
   const row = a => `<a class="arow" href="${link(a)}"><span class="at"><b>${esc(a.title)}</b><small>${esc(isRec(a) ? (a.record.community || '') : (a.deck || ''))}</small></span>${isRec(a) && a.record.cls ? `<span class="rcls">${esc(a.record.cls)}</span>` : ''}</a>`;
@@ -250,8 +230,8 @@ globalThis.ChRender = (() => {
       + (rest.length ? `<div class="rtags"><p><b>${kind === 'goal' ? 'מטרות נוספות' : 'מרכיבים נוספים'}</b>${rest.map(([x]) => `<a href="${kind === 'goal' ? U.goal(x) : U.ingredient(x)}">${esc(x)}</a>`).join('')}</p></div>` : ''); }
   const ritualsHtml = D => { const recs = rituals(D); return ritHead('rituals', 'מאגר הכשפים והטקסים', RIT_DECK, true) + cards(recs); };
   const topicList = (D, c) => published(D).filter(a => a.category === c);
-  const topicHtml = (D, c) => `<a class="back" href="/">→ לעמוד הראשון</a><span class="kick">מדור</span><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>עוד אין כתבות במדור הזה.</p>'}</div>`;
-  const MISSING = '<a class="back" href="/">→ לעמוד הראשון</a><h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
+  const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>עוד אין כתבות במדור הזה.</p>'}</div>`;
+  const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
-  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, MISSING };
+  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, MISSING };
 })();

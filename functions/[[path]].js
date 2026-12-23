@@ -15,12 +15,12 @@ const crumbs = list => ({ '@type': 'BreadcrumbList', itemListElement: list.map((
 const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: NAME, alternateName: 'Chegaza', url: SITE + '/', sameAs: ['https://www.instagram.com/chegazamagazine/'] };
 const itemList = (list, url) => ({ '@type': 'CollectionPage', url: abs(url), inLanguage: 'he', isPartOf: { '@id': SITE + '/#site' }, mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.title, url: abs(R.link(a)) })) } });
 
-function itemPage(a, draft) {
+function itemPage(a, draft, D) {
   const url = R.link(a), rec = R.isRec(a), r = a.record || {};
   const img = a.share || ogOf(a.id, a.art && a.art.img);
   const desc = cut(a.seo || a.deck || a.sub || (rec ? [r.purpose, r.community].filter(Boolean).join('. ') : ''));
   const parent = rec ? ['מאגר הטקסים', '/rituals'] : [a.category, R.U.topic(a.category)];
-  return { url, desc, img, type: 'article', title: a.title + (rec ? ' · מאגר הטקסים' : '') + ' · ' + NAME, share: a.title, noindex: draft, body: R.articleHtml(a, draft), date: a.date,
+  return { url, desc, img, type: 'article', title: a.title + (rec ? ' · מאגר הטקסים' : '') + ' · ' + NAME, share: a.title, noindex: draft, body: R.articleHtml(a, draft, D), date: a.date,
     ld: [{ '@type': 'Article', headline: a.title, description: desc, image: abs(img), datePublished: a.date, inLanguage: 'he', mainEntityOfPage: abs(url), author: ORG, publisher: ORG,
       articleSection: rec ? 'מאגר הטקסים' : a.category, ...(a.tags || rec ? { keywords: a.tags || [...C.terms(r.problems), ...C.terms(r.ingredients)].join(', ') } : {}) },
       crumbs([[NAME, '/'], parent, [a.title, url]])] };
@@ -29,14 +29,15 @@ function itemPage(a, draft) {
 function build(route, D, authed) {
   const works = A.published();
   switch (route.k) {
-    case 'home': { const H = R.homeHtml(D, works); return { url: '/', title: HOME_T, share: HOME_T, desc: HOME_D, front: H.front, pages: H.pages, ld: [{ '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: NAME, alternateName: 'Chegaza', inLanguage: 'he', description: HOME_D, publisher: ORG }, ORG] }; }
-    case 'item': { const a = R.findItem(D, route.id); if (!a || !(R.shown(a) || (authed && a.body))) return null; return itemPage(a, !R.shown(a)); }
+    case 'home': { const H = R.homeHtml(D); return { url: '/', title: HOME_T, share: HOME_T, desc: HOME_D, front: H.front, pages: H.pages, ld: [{ '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: NAME, alternateName: 'Chegaza', inLanguage: 'he', description: HOME_D, publisher: ORG }, ORG] }; }
+    case 'item': { const a = R.findItem(D, route.id); if (!a || !(R.shown(a) || (authed && a.body))) return null; return itemPage(a, !R.shown(a), D); }
     case 'work': { const w = works.find(x => x.slug === route.slug); if (!w) return null; const url = R.U.work(w.slug), t = `${w.titleHe}, ${w.artist}`, img = ogOf('work-' + w.slug, w.img.web);
       return { url, cls: 'ap artp', title: `${t} · אמנות · ${NAME}`, share: w.headline, desc: cut(w.seo), img, type: 'article', body: A.workHtml(w, works, R.published(D)),
         ld: [{ '@type': 'Article', headline: w.headline, description: cut(w.seo), image: abs(img), inLanguage: 'he', mainEntityOfPage: abs(url), author: ORG, publisher: ORG,
           about: { '@type': 'VisualArtwork', name: w.titleHe, alternateName: w.titleOrig, creator: { '@type': 'Person', name: w.artist, alternateName: w.artistOrig }, dateCreated: w.year, artMedium: w.technique, image: w.img.web } },
           crumbs([[NAME, '/'], ['אמנות', '/art'], [w.titleHe, url]])] }; }
     case 'art': return { url: '/art', cls: 'ap artp', title: `כישוף, מכשפות ופולקלור באמנות · ${NAME}`, share: 'אמנות · ' + NAME, desc: cut(A.DECK), img: works[0] && ogOf('work-' + works[0].slug, works[0].img.web), body: A.indexHtml(works), ld: [crumbs([[NAME, '/'], ['אמנות', '/art']])] };
+    case 'articles': { const list = R.published(D).filter(a => !R.isRec(a)); return { url: '/articles', title: `כתבות על כישוף, מכשפות ואמונות · ${NAME}`, share: 'כתבות · ' + NAME, desc: 'תחקירים, מסות וקריאה באמנות: ההיסטוריה של המכשפות, אמונות תפלות וטקסים מהעולם.', body: R.articlesHtml(D), ld: [itemList(list, '/articles'), crumbs([[NAME, '/'], ['כתבות', '/articles']])] }; }
     case 'rituals': { const list = R.rituals(D); return { url: '/rituals', title: `מאגר הכשפים והטקסים · ${NAME}`, share: 'מאגר הכשפים והטקסים', desc: cut(R.RIT_DECK.replace(/<a.*$/, '')), img: ogOf('rituals'), body: R.ritualsHtml(D), ld: [itemList(list, '/rituals'), crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals']])] }; }
     case 'goals': return { url: '/rituals/goals', title: `טקסים לפי מטרה · מאגר הטקסים · ${NAME}`, share: 'טקסים לפי מטרה', desc: 'טקסים וכשפים מתועדים לפי המטרה שלהם: אהבה, הגנה מעין הרע, ניבוי, ריפוי ועוד, עם המקור לכל אחד.', img: ogOf('rituals'), body: R.goalsHtml(D), ld: [crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals'], ['לפי מטרה', '/rituals/goals']])] };
     case 'ingredients': return { url: '/rituals/ingredients', title: `צמחים, חומרים וחפצים בטקסים · ${NAME}`, share: 'טקסים לפי מרכיב', desc: 'אינדקס הצמחים, החומרים והחפצים שמופיעים בטקסים שבמאגר צ׳גזה, עם כל הטקסים שבהם כל מרכיב מופיע.', img: ogOf('rituals'), body: R.ingredientsHtml(D), ld: [crumbs([[NAME, '/'], ['מאגר הטקסים', '/rituals'], ['לפי מרכיב', '/rituals/ingredients']])] };
@@ -68,13 +69,13 @@ function fillShell(shell, p) {
   const put = (s, k, v) => s.replace(k, () => v);
   let s = shell.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, () => head(p));
   if (p.front !== undefined) return put(put(s, '<!--FRONT-->', p.front), '<!--PAGES-->', p.pages);
-  s = s.replace('<div class="moonrow"', '<div class="moonrow" hidden').replace('<section class="strip"', '<section class="strip" hidden').replace('<section class="front"', '<section class="front" hidden').replace('<div id="pages"', '<div id="pages" hidden').replace('id="adBox"', 'id="adBox" hidden');
+  s = s.replace('<section class="moonrow"', '<section class="moonrow" hidden').replace('<section class="front"', '<section class="front" hidden').replace('<div id="pages"', '<div id="pages" hidden').replace('<body>', '<body class="in">');
   s = s.replace(/<div class="mast"><h1>([\s\S]*?)<\/h1>/, (m, x) => `<div class="mast"><div class="logo">${x}</div>`); // כותרת ראשית אחת בכל עמוד
   return p.client ? s : put(s, '<!--PAGE-->', `<article id="apage" class="${p.cls || 'ap'}">${p.body}</article>`);
 }
 
 function sitemap(D) {
-  const urls = [['/'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops']];
+  const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops']];
   const all = R.published(D), rits = R.rituals(D);
   for (const a of all) urls.push([R.link(a), a.date]);
   for (const w of A.published()) urls.push([R.U.work(w.slug)]);

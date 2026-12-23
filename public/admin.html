@@ -148,7 +148,8 @@ legend{font:900 19px var(--f-head);padding:0 6px}
 <script src="rituals-research.js?v=7"></script>
 <script src="ingredient-art.js?v=5"></script>
 <script src="content.js?v=10"></script>
-<script src="render.js?v=2"></script>
+<script src="edits.js?v=1"></script>
+<script src="render.js?v=3"></script>
 <script src="share-image.js?v=1"></script>
 <script src="core.js?v=3"></script>
 <script>
@@ -450,7 +451,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       const s = await ChContent.session();
       if (!s.configured) { openGate('האתר עוד לא הוגדר: חסרים סיסמת עריכה או אחסון בלוח הבקרה של Cloudflare.'); return; }
       if (!s.authed) { openGate(); return; }
-      D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs(); loadInq(); loadNl();
+      D = ChEdits.doc(await ChContent.fetchRemote()); fillIssue(); renderRows(); renderMsgs(); loadSubs(); loadInq(); loadNl();
     } catch (e) { openGate('אין חיבור לשרת כרגע.'); }
   }
   $('#pwEye').addEventListener('click', () => { const i = $('#pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pwEye').setAttribute('aria-pressed', show); $('#pwEye').setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'); i.focus(); });
@@ -458,7 +459,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
     e.preventDefault(); $('#gateMsg').textContent = '';
     const ok = await ChContent.login($('#pw').value); $('#pw').value = ''; $('#pw').type = 'password'; $('#pwEye').setAttribute('aria-pressed', false);
     if (!ok) { $('#gateMsg').textContent = 'הסיסמה לא נכונה.'; return; }
-    $('#gate').hidden = true; D = await ChContent.fetchRemote(); fillIssue(); renderRows(); renderMsgs(); loadSubs(); loadInq(); loadNl();
+    $('#gate').hidden = true; D = ChEdits.doc(await ChContent.fetchRemote()); fillIssue(); renderRows(); renderMsgs(); loadSubs(); loadInq(); loadNl();
   });
   $('#logoutBtn').addEventListener('click', async () => { await ChContent.logout(); location.reload(); });
   boot();
