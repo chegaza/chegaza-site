@@ -30,27 +30,25 @@ window.ChArtPage = (() => {
   }
 
   const DECK = 'יצירות על כישוף ופולקלור שנתקענו מולן. בכל כתבה אנחנו נעמדות מול יצירה אחת ונכנסות לפרטים.';
-  const card = (w, i) => `<a class="acard" href="${url(w)}"><h3>${esc(w.headline)}</h3><img src="${esc(w.img.web)}" width="${w.img.w}" height="${w.img.h}" alt="${esc(w.alt)}"${i > 2 ? ' loading="lazy"' : ''}>${w.status !== 'published' ? '<span class="adraft">טיוטה</span>' : ''}<span class="ameta">${esc(creditLine(w))}</span></a>`;
-  const indexHtml = list => `<div class="artwrap"><h1>אמנות</h1><p class="deck">${DECK}</p><div class="artg">${list.map(card).join('')}</div></div>`;
-  function index(host, works) {
-    const q = new URLSearchParams(location.search), list = visible(works);
-    const F = [['topic', 'נושא', w => w.topics || [], TOPICS], ['period', 'תקופה', w => w.periodGroup ? [w.periodGroup] : []], ['culture', 'תרבות', w => w.culture ? [w.culture] : []]];
-    const opts = F.map(([k, l, get, order]) => { const have = [...new Set(list.flatMap(get))]; return [k, l, get, order ? order.filter(t => have.includes(t)) : have.sort((a, b) => a.localeCompare(b, 'he'))]; });
-    document.title = 'אמנות · צ׳גזה';
-    host.innerHTML = `<div class="artwrap"><h1>אמנות</h1>
-      <p class="deck">יצירות על כישוף ופולקלור שנתקענו מולן. בכל כתבה אנחנו נעמדות מול יצירה אחת ונכנסות לפרטים.</p>
-      ${list.length ? `<div class="rfilt">${opts.map(([k, l, , vals]) => `<label>${l}<select data-f="${k}"><option value="">הכול</option>${vals.map(v => `<option${q.get(k) === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}</div><p class="rcount" aria-live="polite" id="anum"></p>` : ''}
-      <div class="artg" id="artg"></div>
-      <p class="amore"><a href="/topic/art-and-culture">לכתבות על אמנות ותרבות במגזין ←</a></p></div>`;
-    const g = document.getElementById('artg');
-    const run = () => { const sel = {}; host.querySelectorAll('[data-f]').forEach(s => { if (s.value) sel[s.dataset.f] = s.value; });
-      const hits = list.filter(w => opts.every(([k, , get]) => !sel[k] || get(w).includes(sel[k])));
-      g.innerHTML = hits.map(card).join('') || '<p class="anone">אין יצירות שמתאימות לסינון הזה.</p>';
-      const n = document.getElementById('anum'); if (n) n.textContent = hits.length === list.length ? (list.length === 1 ? 'יצירה אחת' : `${list.length} יצירות`) : `${hits.length} מתוך ${list.length} יצירות`;
-      const ps = new URLSearchParams(); for (const k in sel) ps.set(k, sel[k]); history.replaceState(null, '', '/art' + (ps.toString() ? '?' + ps : '')); };
-    host.addEventListener('change', e => { if (e.target.matches('[data-f]')) run(); });
-    run();
+  // הקיר: תמונות צמודות מקצה לקצה, בלי טקסט עליהן. יצירה עם כתבה נפתחת לכתבה, והשאר נפתחות בגדול עם הקרדיט.
+  const wallItems = works => [...works.map(w => ({ w, t: w.titleHe, a: w.artist, y: w.year, c: w.collection, lic: w.license, page: w.fileUrl, alt: w.alt, s: w.img.web.replace(/\/\d+px-/, '/500px-'), m: w.img.web, pos: '50% 62%' })), ...(window.ChArtWall || [])];
+  const wallCredit = x => [x.t, x.a, x.y].filter(Boolean).join(', ') + (x.c ? '. ' + x.c : '') + (x.lic ? '. ' + x.lic : '');
+  function wallHtml(works, limit) {
+    const all = wallItems(works), list = limit ? all.slice(0, limit) : all;
+    // הקיר תמיד נסגר בשורה מלאה: 5 עמודות במחשב, 2 בטלפון. מה שחסר בשורה האחרונה מתרחב.
+    const cells = list.reduce((n, x) => n + (x.wide ? 2 : 1), 0), miss = (5 - cells % 5) % 5, singles = list.filter(x => !x.wide), grow = new Set(miss ? singles.slice(-miss) : []), last = cells % 2 ? singles[singles.length - 1] : null;
+    return `<div class="awall">${list.map((x, i) => `<a class="${[x.wide ? 'wide' : '', grow.has(x) ? 'd2' : '', x === last ? 'm2' : ''].filter(Boolean).join(' ')}" href="${x.w ? url(x.w) : esc(x.page)}"${x.w ? '' : ` data-wall="${window.ChArtWall.indexOf(x)}"`} aria-label="${esc([x.t, x.a, x.y].filter(Boolean).join(', '))}"><img src="${esc(x.m)}" srcset="${x.wide ? '' : `${esc(x.s)} 500w, ${esc(x.m)} 960w`}" sizes="(max-width:700px) 50vw, 20vw" alt="${esc(x.alt)}" style="object-position:${x.pos}"${i > 4 ? ' loading="lazy"' : ''} decoding="async"></a>`.replace(' srcset=""', '').replace('<a class=""', '<a')).join('')}</div>`;
   }
+  const indexHtml = list => `<div class="artwrap"><h1 class="vh">אמנות</h1>${wallHtml(list)}
+      <details class="awc"><summary>היצירות והקרדיטים</summary><ol>${wallItems(list).map(x => `<li><a href="${x.w ? url(x.w) : esc(x.page)}"${x.w ? '' : ' target="_blank" rel="noopener"'}>${esc(x.t)}</a>. ${esc([x.a, x.y].filter(Boolean).join(', '))}. ${esc(x.c)}. ${esc(x.lic)}</li>`).join('')}</ol></details></div>`;
+  function index(host, works) { document.title = 'אמנות · צ׳גזה'; host.innerHTML = indexHtml(visible(works)); }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('[data-wall]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); const x = window.ChArtWall[+a.dataset.wall];
+    zoom(`<img src="${esc(x.l)}" alt="${esc(x.alt)}">`, wallCredit(x));
+    const p = document.querySelector('.azb p'), l = document.createElement('a'); l.href = x.page; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'למקור'; l.addEventListener('click', ev => ev.stopPropagation()); p.append(' · ', l);
+    a.blur();
+  });
 
   // גוף העמוד כטקסט, משותף לדפדפן ולשרת
   function workHtml(w, all, articles) {
@@ -91,5 +89,5 @@ window.ChArtPage = (() => {
       zoom(`<div class="acrop zbig" style="aspect-ratio:${r.toFixed(4)};width:min(94vw,calc((100vh - 110px) * ${r.toFixed(4)}))"><img src="${esc(w.img.full)}" alt="${esc(d.title)}" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></div>`, `${d.title}. ${cap}`);
     });
   }
-  return { index, work, workHtml, indexHtml, creditLine, DECK, works: () => window.ChArtWorks || [], published: () => (window.ChArtWorks || []).filter(w => w.status === 'published') };
+  return { index, wallHtml, work, workHtml, indexHtml, creditLine, DECK, works: () => window.ChArtWorks || [], published: () => (window.ChArtWorks || []).filter(w => w.status === 'published') };
 })();
