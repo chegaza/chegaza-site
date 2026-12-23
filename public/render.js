@@ -131,7 +131,7 @@ globalThis.ChRender = (() => {
       if (ls.every(x => /^\d+\. /.test(x))) { out.push(`<ol class="steps">${ls.map(x => `<li>${inl(x.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`); continue; }
       if (ls.every(x => /^- /.test(x))) { out.push(`<ul class="src">${ls.map(x => `<li>${inl(x.slice(2))}</li>`).join('')}</ul>`); continue; }
       out.push(`<p>${inl(b).replace(/\n/g, '<br>')}</p>`); n++;
-      if (n === 2 && a.quote && !/\[\[\s*ציטוט/.test(a.body || '')) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
+      if (n === 2 && a.quote && !a.ed && !/\[\[\s*ציטוט/.test(a.body || '')) out.push(`<div class="pull">״${esc(a.quote)}״</div>`);
     }
     return out.join('');
   }
@@ -164,15 +164,20 @@ globalThis.ChRender = (() => {
   const opening = (a, n = 1) => String(a.body || '').split(/\n\s*\n/).map(x => x.trim()).filter(x => x && !/^(\[|#|-)/.test(x)).slice(0, n).map(x => `<p>${esc(x.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'))}</p>`).join('');
   const ritRow = a => { const r = a.record, g = ChContent.terms(r.ingredients).map(iart).filter(Boolean)[0]; return `<li><a href="${link(a)}"><span class="ri">${g || ''}</span><span><b>${esc(a.title)}</b><small>${esc(a.deck || '')}</small></span></a></li>`; };
   function homeHtml(D) {
+    // החלק הראשון של העמוד (שער, שתי כתבות וציטוט) הוא המבנה המקורי. לא משנים אותו.
     const pub = published(D), vis = pub.filter(a => !isRec(a)), recs = rituals(D), W = works();
-    const cover = vis.find(a => a.cover) || vis[0], rest = vis.filter(a => a !== cover), second = rest[0], essay = rest.slice(1).find(a => a.type === 'מסה אישית') || rest[1], more = rest.filter(a => a !== second && a !== essay);
-    const front = !cover ? '<p>עוד לא פורסמו כתבות.</p>' : `<a class="lead" href="${link(cover)}"><h2>${esc(cover.title)}</h2>${picOf(cover, true)}<div class="lead-t"><p class="deck">${esc(cover.deck)}</p><div class="open">${opening(cover)}</div><span class="go">להמשך הקריאה, ${minutes(cover)} דקות</span></div></a>`;
-    const pair = second ? `<section class="pair"><a class="sto" href="${link(second)}"><h2>${esc(second.title)}</h2>${picOf(second)}<p class="deck">${esc(second.deck)}</p></a>${essay ? `<a class="sto essay" href="${link(essay)}"><h2>${esc(essay.title)}</h2><div class="open">${opening(essay, 2)}</div><span class="go">להמשך הקריאה</span></a>` : ''}</section>` : '';
-    const w = W[0], art = w ? `<section class="artf"><a class="sto" href="${U.work(w.slug)}"><h2>${esc(w.headline)}</h2>${pic(w.img.web, w.alt, '50% 33%')}<p class="deck">${esc(w.titleHe)} של ${esc(w.artist)}, ${esc(w.year)}. נעמדנו מול הציור ונכנסנו לפרטים.</p></a></section>` : '';
+    const cover = vis.find(a => a.cover) || vis[0], others = vis.filter(a => a !== cover), duo = others.slice(0, 2), third = others[2], more = others.slice(3);
+    const front = !cover ? '<p class="col">עוד לא פורסמו כתבות.</p>' :
+      `<a class="story col lead" href="${link(cover)}">${artBox(cover, 'יצירת השער')}${cr(cover)}
+        <span class="kick">${esc(cover.type)} · ${esc(cover.category)}</span><h2>${esc(cover.title)}</h2><p>${esc(cover.deck)}</p></a>
+       <div class="col side">${duo.length ? `<div class="duo">${duo.map(a => `<a class="story small" href="${link(a)}">${artBox(a, 'יצירה')}<span class="kick">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.deck)}</p></a>`).join('')}</div>` : ''}
+        ${cover.quote ? `<div class="quote">״${esc(cover.quote)}״<span>מתוך מאמר השער</span></div>` : ''}
+        ${third ? `<a class="story small" href="${link(third)}"><span class="kick">${esc(third.type)}</span><h3>${esc(third.title)}</h3><p>${esc(third.deck)}</p></a>` : ''}</div>`;
+    const w = W[0], art = w ? `<section class="artf"><a class="sto" href="${U.work(w.slug)}"><h2>${esc(w.headline)}</h2>${pic(w.img.web, w.alt, '50% 82%')}<p class="deck">${esc(w.titleHe)} של ${esc(w.artist)}, ${esc(w.year)}. נעמדנו מול הציור ונכנסנו לפרטים.</p></a></section>` : '';
     const grid = more.length ? `<section class="more">${more.map(a => `<a class="sto" href="${link(a)}"><h3>${esc(a.title)}</h3>${picOf(a)}<p class="deck">${esc(a.deck)}</p></a>`).join('')}</section>` : '';
     const pick = [...recs.filter(a => /^(r001|rd_(witch-bottle|raunacht-13-wishes|havdalah-smoke|apple-mirror|sef-indulko|lying-in-circle|ru-ice-hole))$/.test(a.id)), ...recs].filter((a, i, l) => l.indexOf(a) === i).slice(0, 8);
     const arch = recs.length ? `<section class="arch"><div class="sec-h"><h2>מאגר הטקסים</h2><p>טקסים וכשפים מתועדים, כל אחד עם המקור שלו.</p></div><ul class="ritl">${pick.map(ritRow).join('')}</ul><p class="arch-f"><a href="/rituals">לכל ${recs.length} הטקסים</a><a href="/share">יש טקס במשפחה? לספר לנו</a></p></section>` : '';
-    return { front, pages: pair + art + grid + arch };
+    return { front, pages: art + grid + arch };
   }
   // כל הכתבות, עם המדורים שיש בהם משהו לקרוא
   const storyRow = (u, t, img, d) => `<a class="sto row" href="${u}"><h2>${esc(t)}</h2>${img}<p class="deck">${esc(d)}</p></a>`;
@@ -230,7 +235,7 @@ globalThis.ChRender = (() => {
       + (rest.length ? `<div class="rtags"><p><b>${kind === 'goal' ? 'מטרות נוספות' : 'מרכיבים נוספים'}</b>${rest.map(([x]) => `<a href="${kind === 'goal' ? U.goal(x) : U.ingredient(x)}">${esc(x)}</a>`).join('')}</p></div>` : ''); }
   const ritualsHtml = D => { const recs = rituals(D); return ritHead('rituals', 'מאגר הכשפים והטקסים', RIT_DECK, true) + cards(recs); };
   const topicList = (D, c) => published(D).filter(a => a.category === c);
-  const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>עוד אין כתבות במדור הזה.</p>'}</div>`;
+  const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>המדור הזה עוד מחכה לכתבה הראשונה שלו. בינתיים אפשר לקרוא את <a href="/articles">כל הכתבות</a> או לעיין ב<a href="/rituals">מאגר הטקסים</a>.</p>'}</div>`;
   const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
   return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, MISSING };

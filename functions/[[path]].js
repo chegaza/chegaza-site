@@ -69,7 +69,7 @@ function fillShell(shell, p) {
   const put = (s, k, v) => s.replace(k, () => v);
   let s = shell.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, () => head(p));
   if (p.front !== undefined) return put(put(s, '<!--FRONT-->', p.front), '<!--PAGES-->', p.pages);
-  s = s.replace('<section class="moonrow"', '<section class="moonrow" hidden').replace('<section class="front"', '<section class="front" hidden').replace('<div id="pages"', '<div id="pages" hidden').replace('<body>', '<body class="in">');
+  s = s.replace('<div class="moonrow"', '<div class="moonrow" hidden').replace('<section class="front"', '<section class="front" hidden').replace('<div id="pages"', '<div id="pages" hidden').replace('<section class="daily"', '<section class="daily" hidden');
   s = s.replace(/<div class="mast"><h1>([\s\S]*?)<\/h1>/, (m, x) => `<div class="mast"><div class="logo">${x}</div>`); // כותרת ראשית אחת בכל עמוד
   return p.client ? s : put(s, '<!--PAGE-->', `<article id="apage" class="${p.cls || 'ap'}">${p.body}</article>`);
 }
