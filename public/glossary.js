@@ -1,10 +1,388 @@
 /* צ׳גזה – מילון המונחים.
-   כל ערך: id (לכתובת /glossary#id), t המונח, o השם במקור, d הפירוש, s מקורות [שם, קישור], more קישורים בתוך האתר [טקסט, כתובת], alt מילים נוספות לחיפוש.
+   כל ערך: id (לכתובת /glossary#id), t המונח, o השם במקור, d הפירוש, s מקורות [שם, קישור], b ספרים, img תמונה מתוך דף המקור (u קובץ, l עמוד הקובץ, c כיתוב וקרדיט, p רישיון), more קישורים בתוך האתר [טקסט, כתובת], alt מילים נוספות לחיפוש.
    הסדר בעמוד נקבע לבד לפי האל״ף־בי״ת. ערך בלי מקור לא נכנס. */
 globalThis.ChGlossary = (() => {
   const WHEEL = ['ויקיפדיה, Wheel of the Year', 'https://en.wikipedia.org/wiki/Wheel_of_the_Year'];
   const WORD = ['ביוגרפיה של מילה מסוכנת', '/article/history-of-the-word-witchcraft'];
   const EYE = ['טקסים להגנה מעין הרע', '/rituals/goal/' + encodeURIComponent('הגנה-מעין-הרע')];
+  const IMG = {
+   "coven": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Frans_Francken_%28II%29_-_Witches%27_Sabbath.jpg/960px-Frans_Francken_%28II%29_-_Witches%27_Sabbath.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Frans_Francken_(II)_-_Witches%27_Sabbath.jpg",
+    "c": "פרנס פרנקן הבן, סבאט המכשפות, 1606",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "yule": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Drinking_scene_on_an_image_stone.jpg/960px-Drinking_scene_on_an_image_stone.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Drinking_scene_on_an_image_stone.jpg",
+    "c": "סצנת שתייה על אבן מצוירת. צילום: Berig, 2008",
+    "p": "CC BY-SA 4.0",
+    "tall": 1
+   },
+   "imbolc": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Saint_Brigid%27s_cross.jpg/960px-Saint_Brigid%27s_cross.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Saint_Brigid%27s_cross.jpg",
+    "c": "צלב בריגיד מקני סוף, מחוז דאון, אירלנד. צילום: Culnacreann, 2008",
+    "p": "CC BY 3.0"
+   },
+   "beltane": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/2022_Festival_of_Fires_on_Hill_of_Uisneach.jpg/960px-2022_Festival_of_Fires_on_Hill_of_Uisneach.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:2022_Festival_of_Fires_on_Hill_of_Uisneach.jpg",
+    "c": "פסטיבל האש על גבעת אישנך, אירלנד, מאי 2022. צילום: LookLookNoHands",
+    "p": "CC BY-SA 4.0",
+    "tall": 1
+   },
+   "wheel": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Wheel_of_the_Year.JPG/960px-Wheel_of_the_Year.JPG",
+    "l": "https://commons.wikimedia.org/wiki/File:Wheel_of_the_Year.JPG",
+    "c": "גלגל השנה, ציירה ויוויאן שאנלי, מוזיאון הכישוף בבוסקאסל, אנגליה. צילום: Midnightblueowl, 2009",
+    "p": "CC BY-SA 3.0"
+   },
+   "samhain": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/8/88/Snap-Apple_Night_globalphilosophy.PNG",
+    "l": "https://commons.wikimedia.org/wiki/File:Snap-Apple_Night_globalphilosophy.PNG",
+    "c": "דניאל מקליז, ליל התפוחים, 1833: מסיבת ליל כל הקדושים בבלארני, אירלנד",
+    "p": "נחלת הכלל"
+   },
+   "walpurgis": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Praetorius_Blocksberg.jpg/960px-Praetorius_Blocksberg.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Praetorius_Blocksberg.jpg",
+    "c": "הסבאט על הבלוקסברג, מתוך ספרו של יוהנס פרטוריוס, לייפציג, 1668",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "sabbat": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Francisco_de_Goya_y_Lucientes_-_Witches_Sabbath_-_Google_Art_Project.jpg/960px-Francisco_de_Goya_y_Lucientes_-_Witches_Sabbath_-_Google_Art_Project.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Francisco_de_Goya_y_Lucientes_-_Witches_Sabbath_-_Google_Art_Project.jpg",
+    "c": "פרנסיסקו גויה, סבאט המכשפות, 1797–1798",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "hecate": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Hecate_Chiaramonti_Inv1922.jpg/960px-Hecate_Chiaramonti_Inv1922.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Hecate_Chiaramonti_Inv1922.jpg",
+    "c": "הקטה המשולשת, שיש, העתק רומי של מקור הלניסטי. מוזיאון קיארמונטי, הוותיקן",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "grimoire": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Kat_nr_062_Svartkonstbok%2C_fr%C3%A5n_Island_-_KMB_-_16000300015519_%28cropped%29.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Kat_nr_062_Svartkonstbok,_fr%C3%A5n_Island_-_KMB_-_16000300015519_(cropped).jpg",
+    "c": "ספר כישוף איסלנדי, הארכיון של מועצת המורשת השוודית. צילום: Bengt A. Lundberg, 1996",
+    "p": "CC BY 2.5"
+   },
+   "lilith": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Medieval_amulet_to_protect_mother_and_child._Wellcome_M0008070.jpg/960px-Medieval_amulet_to_protect_mother_and_child._Wellcome_M0008070.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Medieval_amulet_to_protect_mother_and_child._Wellcome_M0008070.jpg",
+    "c": "קמע מימי הביניים להגנה על יולדת ותינוק מפני לילית. אוסף ולקאם, לונדון",
+    "p": "CC BY 4.0"
+   },
+   "incantation-bowl": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Bowl_with_incantation_for_Buktuya_and_household%2C_Mandean_in_Mandaic_language_and_script%2C_Southern_Mesopotamia%2C_c._200-600_AD_-_Royal_Ontario_Museum_-_DSC09714.JPG/960px-thumbnail.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Bowl_with_incantation_for_Buktuya_and_household,_Mandean_in_Mandaic_language_and_script,_Southern_Mesopotamia,_c._200-600_AD_-_Royal_Ontario_Museum_-_DSC09714.JPG",
+    "c": "קערה עם לחש במנדאית לבוקטויה ולבני ביתה, דרום מסופוטמיה. המוזיאון המלכותי של אונטריו, טורונטו. צילום: Daderot, 2011",
+    "p": "CC0"
+   },
+   "hamsa": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/0/03/Morocco_Hand_of_Fatima_silver.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Morocco_Hand_of_Fatima_silver.jpg",
+    "c": "חמסה מכסף, אמאזיגית, מרוקו, תחילת המאה ה־20. הטרופנמוזיאום, אמסטרדם. צילום: Andreas Praefcke, 2008",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "kamea": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/f/fd/J%C3%BCdisches_Halsgezeig.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:J%C3%BCdisches_Halsgezeig.jpg",
+    "c": "צווארון עם מטבעות נגד עין הרע, שתינוקות יהודים בדרום גרמניה, באלזס ובשווייץ לבשו בברית. צילום: Dieter Hofer",
+    "p": "CC BY-SA 4.0",
+    "tall": 1
+   },
+   "talisman": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Talisman_de_Charlemagne_Tau.jpg/960px-Talisman_de_Charlemagne_Tau.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Talisman_de_Charlemagne_Tau.jpg",
+    "c": "הטליסמן של קרל הגדול, המאה התשיעית. ארמון טאו, ריימס. צילום: Vassil, 2007",
+    "p": "נחלת הכלל"
+   },
+   "tarot": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Print%2C_playing-card_%28BM_1904%2C0511.47.1-78_3%29.jpg/960px-Print%2C_playing-card_%28BM_1904%2C0511.47.1-78_3%29.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1904,0511.47.1-78_3).jpg",
+    "c": "טארוט מרסיי לפי ניקולא קונבר, 1760, בהדפסה מסוף המאה ה־19. המוזיאון הבריטי, לונדון",
+    "p": "נחלת הכלל"
+   },
+   "witch-bottle": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Witch-bottle.jpg/960px-Witch-bottle.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Witch-bottle.jpg",
+    "c": "בקבוק מכשפה. צילום: Portable Antiquities Scheme, לונדון, 2012",
+    "p": "CC BY 2.0"
+   },
+   "sigil": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Goetia_seals.jpg/960px-Goetia_seals.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Goetia_seals.jpg",
+    "c": "ארבעה חותמות מתוך ״המפתח הקטן של שלמה״. צילום: Rune370, 2018",
+    "p": "CC BY-SA 4.0"
+   },
+   "scrying": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/9/99/John_William_Waterhouse_-_The_Crystal_Ball.JPG",
+    "l": "https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_The_Crystal_Ball.JPG",
+    "c": "ג׳ון ויליאם ווטרהאוס, כדור הבדולח, 1902",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "familiar": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Witches%27Familiars1579.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Witches%27Familiars1579.jpg",
+    "c": "מכשפה מאכילה את הפמיליארים שלה, מתוך עלון על משפטי המכשפות בווינדזור, 1579",
+    "p": "נחלת הכלל"
+   },
+   "cunning-folk": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Cunning_Woman.jpg/960px-Cunning_Woman.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Cunning_Woman.jpg",
+    "c": "אישה חכמה בביתה, תצוגה במוזיאון הכישוף בבוסקאסל, אנגליה. צילום: Midnightblueowl, 2009",
+    "p": "CC BY-SA 3.0",
+    "tall": 1
+   },
+   "evil-eye": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/1/17/John_Phillip_-_The_Evil_Eye_%281859%29.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:John_Phillip_-_The_Evil_Eye_(1859).jpg",
+    "c": "ג׳ון פיליפ, עין הרע, 1859",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "apotropaic": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Eye-cup_Staatliche_Antikensammlungen_589.jpg/960px-Eye-cup_Staatliche_Antikensammlungen_589.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Eye-cup_Staatliche_Antikensammlungen_589.jpg",
+    "c": "גביע עיניים יווני, כ־530 לפני הספירה. האוסף הלאומי לעתיקות, מינכן",
+    "p": "נחלת הכלל"
+   },
+   "isiriq": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Peganum_harmala_kz02.jpg/960px-Peganum_harmala_kz02.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Peganum_harmala_kz02.jpg",
+    "c": "הרמל בפריחה, ירוואן, ארמניה. צילום: Krzysztof Ziarnek, Kenraiz, 2016",
+    "p": "CC BY-SA 4.0"
+   },
+   "segula": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Sefer_raziel_segulot.png",
+    "l": "https://commons.wikimedia.org/wiki/File:Sefer_raziel_segulot.png",
+    "c": "דף מתוך ״ספר רזיאל המלאך״",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "book-of-shadows": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Gardner%27s_Book_of_Shadows_front.JPG/960px-Gardner%27s_Book_of_Shadows_front.JPG",
+    "l": "https://commons.wikimedia.org/wiki/File:Gardner%27s_Book_of_Shadows_front.JPG",
+    "c": "אחד מספרי הצללים של ג׳רלד גרדנר. צילום: Midnightblueowl, 2010",
+    "p": "CC BY-SA 3.0"
+   },
+   "wicca": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Horned_God_and_Mother_Goddess_%28Doreen_Valiente%27s_Altar%29.jpg/960px-Horned_God_and_Mother_Goddess_%28Doreen_Valiente%27s_Altar%29.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Horned_God_and_Mother_Goddess_(Doreen_Valiente%27s_Altar).jpg",
+    "c": "האל המקורנן והאלה האם, מהמזבח של דורין ואליינטה. פיסול: Bel Bucca. צילום: Midnightblueowl, 2009",
+    "p": "CC BY-SA 3.0"
+   },
+   "ostara": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Ostara.png/960px-Ostara.png",
+    "l": "https://commons.wikimedia.org/wiki/File:Ostara.png",
+    "c": "יוהנס גרטס, האלה אוסטרה, 1888",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "lughnasadh": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/1/16/Contemporary_male_Corn_dolly.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Contemporary_male_Corn_dolly.jpg",
+    "c": "בובת קש של האל לוּ, עבודה עכשווית. צילום: Mountainash333, 2012",
+    "p": "CC BY-SA 3.0",
+    "tall": 1
+   },
+   "molad": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/New_Moon.jpg/960px-New_Moon.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:New_Moon.jpg",
+    "c": "הסהר הראשון, הדמיה מנתוני החללית LRO. נאס״א, מרכז גודארד, 2011",
+    "p": "CC BY 2.0"
+   },
+   "rosh-chodesh": {
+    "u": "https://upload.wikimedia.org/wikipedia/commons/0/06/Rosh_Chodesh.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Rosh_Chodesh.jpg",
+    "c": "ראש חודש, מתוך Jüdisches Ceremoniel, גרמניה, 1724. המרכז להיסטוריה יהודית, ניו יורק",
+    "p": "ללא מגבלות ידועות"
+   },
+   "lachash": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Papyrus_magique_-_charme_d%27amour_-_BNUS_inv_1167.jpg/960px-Papyrus_magique_-_charme_d%27amour_-_BNUS_inv_1167.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Papyrus_magique_-_charme_d%27amour_-_BNUS_inv_1167.jpg",
+    "c": "לחש אהבה ביוונית על פפירוס, המאה הרביעית. הספרייה הלאומית והאוניברסיטאית, שטרסבורג",
+    "p": "נחלת הכלל"
+   },
+   "sympathetic": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Doll_with_pins_in_it%2C_Museum_of_Witchcraft.jpg/960px-Doll_with_pins_in_it%2C_Museum_of_Witchcraft.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Doll_with_pins_in_it,_Museum_of_Witchcraft.jpg",
+    "c": "בובה נעוצת סיכות, מוזיאון הכישוף בבוסקאסל, אנגליה. צילום: Midnightblueowl, 2010",
+    "p": "CC0",
+    "tall": 1
+   },
+   "shabba": {
+    "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Kaaliumi_maarjase_monikristallid2.JPG/960px-Kaaliumi_maarjase_monikristallid2.JPG",
+    "l": "https://commons.wikimedia.org/wiki/File:Kaaliumi_maarjase_monikristallid2.JPG",
+    "c": "גבישי אלום. צילום: Maxim Bilovitskiy, 2013",
+    "p": "CC BY-SA 3.0"
+   },
+   "maqlu": {
+    "u": "/media/maqlu-tablet-3-k2728-tall.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:The_religion_of_Babylonia_and_Assyria_especially_in_its_relations_to_Israel_%281908%29_%2814595837520%29.jpg",
+    "c": "הלוח השלישי של מקלו, נינווה, המאה ה־7 לפני הספירה. המוזיאון הבריטי, K.2728. מתוך ספרו של רוברט רוג׳רס, 1908",
+    "p": "נחלת הכלל",
+    "tall": 1
+   },
+   "kishuf": {
+    "u": "/media/leningrad-exodus-22-column.jpg",
+    "l": "https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_044b.jpg",
+    "c": "״מכשפה לא תחיה״ בכתב יד לנינגרד, מצרים, בסביבות 1008. הספרייה הלאומית של רוסיה, סנקט פטרבורג",
+    "p": "נחלת הכלל",
+    "tall": 1
+   }
+  };
+  const BOOKS = {
+   "coven": [
+    "Margaret Murray, The Witch-Cult in Western Europe, Oxford, 1921",
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "wicca": [
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "wheel": [
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "esbat": [
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "mabon": [
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "litha": [
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "book-of-shadows": [
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "sabbat": [
+    "Ronald Hutton, The Witch: A History of Fear, Yale University Press, 2017",
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "ostara": [
+    "Bede, The Reckoning of Time, trans. Faith Wallis, Liverpool University Press, 1999",
+    "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft, Oxford University Press, 1999"
+   ],
+   "yule": [
+    "Bede, The Reckoning of Time, trans. Faith Wallis, Liverpool University Press, 1999",
+    "Ronald Hutton, The Stations of the Sun: A History of the Ritual Year in Britain, Oxford University Press, 1996"
+   ],
+   "imbolc": [
+    "Ronald Hutton, The Stations of the Sun: A History of the Ritual Year in Britain, Oxford University Press, 1996"
+   ],
+   "beltane": [
+    "Ronald Hutton, The Stations of the Sun: A History of the Ritual Year in Britain, Oxford University Press, 1996"
+   ],
+   "lughnasadh": [
+    "Ronald Hutton, The Stations of the Sun: A History of the Ritual Year in Britain, Oxford University Press, 1996"
+   ],
+   "samhain": [
+    "Ronald Hutton, The Stations of the Sun: A History of the Ritual Year in Britain, Oxford University Press, 1996"
+   ],
+   "walpurgis": [
+    "Johannes Praetorius, Blockes-Berges Verrichtung, Leipzig, 1668",
+    "יוהאן וולפגנג פון גתה, פאוסט, חלק ראשון, 1808"
+   ],
+   "grimoire": [
+    "Owen Davies, Grimoires: A History of Magic Books, Oxford University Press, 2009"
+   ],
+   "sigil": [
+    "Owen Davies, Grimoires: A History of Magic Books, Oxford University Press, 2009"
+   ],
+   "cunning-folk": [
+    "Owen Davies, Popular Magic: Cunning-folk in English History, Hambledon Continuum, 2007"
+   ],
+   "familiar": [
+    "Emma Wilby, Cunning Folk and Familiar Spirits, Sussex Academic Press, 2005"
+   ],
+   "hashbaa": [
+    "יובל הררי, הכישוף היהודי הקדום, מוסד ביאליק ויד יצחק בן־צבי, 2010",
+    "Gideon Bohak, Ancient Jewish Magic: A History, Cambridge University Press, 2008"
+   ],
+   "lachash": [
+    "Joshua Trachtenberg, Jewish Magic and Superstition, New York, 1939",
+    "Gideon Bohak, Ancient Jewish Magic: A History, Cambridge University Press, 2008"
+   ],
+   "kamea": [
+    "Gideon Bohak, Ancient Jewish Magic: A History, Cambridge University Press, 2008",
+    "Don C. Skemer, Binding Words: Textual Amulets in the Middle Ages, Pennsylvania State University Press, 2006"
+   ],
+   "talisman": [
+    "Don C. Skemer, Binding Words: Textual Amulets in the Middle Ages, Pennsylvania State University Press, 2006"
+   ],
+   "segula": [
+    "יובל הררי, הכישוף היהודי הקדום, מוסד ביאליק ויד יצחק בן־צבי, 2010",
+    "Joshua Trachtenberg, Jewish Magic and Superstition, New York, 1939"
+   ],
+   "kishuf": [
+    "יובל הררי, הכישוף היהודי הקדום, מוסד ביאליק ויד יצחק בן־צבי, 2010"
+   ],
+   "incantation-bowl": [
+    "James A. Montgomery, Aramaic Incantation Texts from Nippur, Philadelphia, 1913",
+    "Gideon Bohak, Ancient Jewish Magic: A History, Cambridge University Press, 2008"
+   ],
+   "lilith": [
+    "James A. Montgomery, Aramaic Incantation Texts from Nippur, Philadelphia, 1913",
+    "Joshua Trachtenberg, Jewish Magic and Superstition, New York, 1939"
+   ],
+   "tkufa": [
+    "Joshua Trachtenberg, Jewish Magic and Superstition, New York, 1939"
+   ],
+   "evil-eye": [
+    "Alan Dundes (ed.), The Evil Eye: A Casebook, University of Wisconsin Press, 1992",
+    "Frederick Thomas Elworthy, The Evil Eye, London, 1895"
+   ],
+   "apotropaic": [
+    "Frederick Thomas Elworthy, The Evil Eye, London, 1895"
+   ],
+   "hamsa": [
+    "Edward Westermarck, Ritual and Belief in Morocco, Macmillan, 1926"
+   ],
+   "bukhur": [
+    "Edward Westermarck, Ritual and Belief in Morocco, Macmillan, 1926"
+   ],
+   "tarot": [
+    "Helen Farley, A Cultural History of Tarot, I.B. Tauris, 2009"
+   ],
+   "sympathetic": [
+    "James George Frazer, The Golden Bough, Macmillan, 1890"
+   ],
+   "maqlu": [
+    "Tzvi Abusch, The Witchcraft Series Maqlû, SBL Press, 2015"
+   ],
+   "qarina": [
+    "Tewfik Canaan, Dämonenglaube im Lande der Bibel, Leipzig, 1929"
+   ],
+   "shabba": [
+    "Tewfik Canaan, Aberglaube und Volksmedizin im Lande der Bibel, Hamburg, 1914"
+   ],
+   "witch-bottle": [
+    "Joseph Blagrave, Astrological Practice of Physick, London, 1671"
+   ],
+   "scrying": [
+    "Theodore Besterman, Crystal-Gazing, London, 1924"
+   ],
+   "hecate": [
+    "Sarah Iles Johnston, Hekate Soteira, Scholars Press, 1990"
+   ],
+   "molad": [
+    "רמב״ם, משנה תורה, הלכות קידוש החודש"
+   ],
+   "rosh-chodesh": [
+    "משנה, מסכת ראש השנה"
+   ],
+   "raunacht": [
+    "Jacob Grimm, Deutsche Mythologie, Göttingen, 1835"
+   ]
+  };
   return [
     { id: 'emuna-tfela', t: 'אמונה תפלה', alt: 'טפלה superstition', d: 'שם שנותנים לאמונה של מישהו אחר. הכתיב המקורי בעברית היה ״טפלה״, בטי״ת: אמונה מדרגה שנייה, שנספחת לאמונה הנכונה. את הצירוף מייחסים לפילוסוף נחמן קרוכמל, במאה ה־19.', s: [['ויקיפדיה, אמונה טפלה', 'https://he.wikipedia.org/wiki/אמונה_טפלה']], more: [['מי קרא לאמונה שלי תפלה?', '/article/who-called-my-belief-superstition']] },
     { id: 'imbolc', t: 'אימבולק', o: 'Imbolc', d: 'חג גאלי ב־1 בפברואר, בתחילת האביב. חוקרים קושרים אותו לעונת ההמלטה של הכבשים ולבריגיד, אלה אירית שאחר כך נעשתה גם קדושה נוצרית.', s: [['TheCollector, חגי גלגל השנה', 'https://www.thecollector.com/wheel-year-pagan-calendar/']] },
@@ -53,5 +431,5 @@ globalThis.ChGlossary = (() => {
     { id: 'rosh-chodesh', t: 'ראש חודש', d: 'היום שבו מתחיל חודש עברי, עם הסהר החדש. בעבר הכריזו עליו לפי עדים שראו את הירח. יש מנהג ישן שנשים לא עושות בו מלאכה, והשולחן ערוך קורא לו ״מנהג טוב״.', s: [['ישיבת הר עציון', 'https://etzion.org.il/he/node/31737'], ['שולחן ערוך, אורח חיים, תיז']] },
     { id: 'shabba', t: 'שַׁבָּה', o: 'شبّة', alt: 'שבה אלום', d: 'אלום, מינרל לבן. נושאים אותו בכיס קטן או שורפים ומעשנים בו, נגד עין הרע.', s: [['Garcia Probert, אוניברסיטת ליידן, 2021', 'https://scholarlypublications.universiteitleiden.nl/access/item:3245913/view']], more: [['שבה נגד עין הרע', '/ritual/pal-alum']] },
     { id: 'tkufa', t: 'תקופה', alt: 'תקופת טבת שוויון היפוך', d: 'כל אחת מארבע נקודות המפנה של השנה בלוח היהודי: שני ימי השוויון ושני ההיפוכים. הרמ״א מביא מנהג לא לשתות מים בשעה שהתקופה מתחלפת.', s: [['שולחן ערוך, יורה דעה, קטז, ה, הגהת הרמ״א']] }
-  ];
+  ].map(g => ({ ...g, img: IMG[g.id], b: BOOKS[g.id] || [] }));
 })();
