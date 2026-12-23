@@ -12,7 +12,7 @@ window.ChArtPage = (() => {
   const lab = (w, k, d) => (w.labels && k in w.labels) ? w.labels[k] : d;
   const lb = (w, k, d) => { const v = lab(w, k, d); return v ? `<b>${esc(v)}</b> ` : ''; };
   const crop = (w, d, i, lazy) => { const [x, y, cw, ch] = d.rect, r = (cw * w.img.w) / (ch * w.img.h);
-    return `<button type="button" class="acrop" data-zoom="${i}" style="aspect-ratio:${r.toFixed(4)}" aria-label="הגדלה: ${esc(d.title)}"><img src="${esc(w.img.full)}" alt="${esc(d.title)}: ${esc(d.seen.replace(/\{\d+\}/g, ''))}"${lazy ? ' loading="lazy"' : ''} decoding="async" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></button>`; };
+    return `<button type="button" class="acrop" data-zoom="${i}" style="aspect-ratio:${r.toFixed(4)}" aria-label="הגדלה: ${esc(d.title)}"><img src="${esc(w.img.web)}" alt="${esc(d.title)}: ${esc(d.seen.replace(/\{\d+\}/g, ''))}" decoding="async" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"><img src="${esc(w.img.full)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></button>`; };
   const meta = (w) => [
     ['שם היצירה', `${esc(w.titleHe)} <span lang="en" dir="ltr">(${esc(w.titleOrig)})</span>`],
     ['אמן', `${esc(w.artist)}${w.artistOrig ? ` <span lang="en" dir="ltr">${esc(w.artistOrig)}</span>` : ''}${w.artistDates ? ` (<bdi dir="ltr">${esc(w.artistDates)}</bdi>)` : ''}`],
@@ -46,7 +46,7 @@ window.ChArtPage = (() => {
   function shortHtml(w, works) {
     const all = wallWorks(works), at = all.findIndex(x => x.slug === w.slug), more = [...all.slice(at + 1), ...all.slice(0, at)].filter(x => x.size !== 'wide').slice(0, 5);
     return `<div class="artwrap"><header class="ah"><h1>${esc(w.headline)}</h1></header>
-      <figure class="awork"><div class="aimg" style="--ar:${(w.img.w / w.img.h).toFixed(4)}"><img src="${esc(w.img.full)}" width="${w.img.w}" height="${w.img.h}" alt="${esc(w.alt)}" data-zoom="full" fetchpriority="high"></div>
+      <figure class="awork"><div class="aimg" style="--ar:${(w.img.w / w.img.h).toFixed(4)}"><img src="${esc(w.img.web)}" srcset="${esc(w.img.web)} ${/\/1280px-/.test(w.img.web) ? 1280 : Math.min(960, w.img.w)}w, ${esc(w.img.full)} ${(w.img.full.match(/\/(\d+)px-/) || [0, w.img.w])[1]}w" sizes="(max-width:700px) 60vw, 900px" width="${w.img.w}" height="${w.img.h}" alt="${esc(w.alt)}" data-zoom="full" fetchpriority="high"></div>
       <figcaption><dl class="acredit">${meta(w).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></figcaption></figure>
       <div class="atext">${w.intro.map(p => `<p>${ref(p)}</p>`).join('')}</div>
       <section class="atext asrc"><h2>מקורות</h2><ol>${w.sources.map((s, i) => `<li id="src-${i + 1}"><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ol></section>
@@ -90,7 +90,7 @@ window.ChArtPage = (() => {
       const z = e.target.closest('[data-zoom]'); if (!z) return;
       if (z.dataset.zoom === 'full') { zoom(`<img src="${esc(w.img.full)}" alt="${esc(w.alt)}">`, creditLine(w)); return; }
       const d = w.details[+z.dataset.zoom], [x, y, cw, ch] = d.rect, r = (cw * w.img.w) / (ch * w.img.h);
-      zoom(`<div class="acrop zbig" style="aspect-ratio:${r.toFixed(4)};width:min(94vw,calc((100vh - 110px) * ${r.toFixed(4)}))"><img src="${esc(w.img.full)}" alt="${esc(d.title)}" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></div>`, `${d.title}. ${cap}`);
+      zoom(`<div class="acrop zbig" style="aspect-ratio:${r.toFixed(4)};width:min(94vw,calc((100vh - 110px) * ${r.toFixed(4)}))"><img src="${esc(w.img.web)}" alt="${esc(d.title)}" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"><img src="${esc(w.img.full)}" alt="" onerror="this.remove()" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></div>`, `${d.title}. ${cap}`);
     });
   }
   return { pages: () => wallWorks((window.ChArtWorks || []).filter(w => w.status === 'published')), index, wallHtml, work, workHtml, indexHtml, creditLine, DECK, works: () => window.ChArtWorks || [], published: () => (window.ChArtWorks || []).filter(w => w.status === 'published') };
