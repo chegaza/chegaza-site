@@ -181,3 +181,33 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 /* הצילום של הציור של סרג׳נט כולל שוליים שחורים של הסריקה: חותכים אותם ומגדילים בחזרה לגודל המסגרת */
 img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
 .ap .hero{overflow:hidden}
+/* ספר הכשפים */
+.ap>.sb{max-width:none;width:100vw;margin:0 calc(50% - 50vw) 44px;overflow-x:clip;color:#1A1714}
+.sb-st{perspective:2300px;perspective-origin:50% 42%;display:flex;justify-content:center;padding:8px 0 26px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.sb-bk{position:relative;width:var(--pw);height:var(--ph);transform-style:preserve-3d;--sh:0}.sb.wide .sb-bk{width:calc(var(--pw)*2)}
+.sb-sl{position:absolute;top:0;width:var(--pw);height:var(--ph)}.sb-l{left:0;box-shadow:calc(-1*var(--el)) 5px 0 -1px #D9CDB2,calc(-1*var(--el) - 1px) 6px 0 -1px #A8987A,0 24px 38px -14px rgba(60,40,20,.5)}.sb-r{right:0;box-shadow:var(--er) 5px 0 -1px #D9CDB2,calc(var(--er) + 1px) 6px 0 -1px #A8987A,0 24px 38px -14px rgba(60,40,20,.5)}
+.sb-lf{position:absolute;top:0;left:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;pointer-events:none}
+.sp{position:absolute;top:0;transform-style:preserve-3d;transform-origin:100% 50%}
+.sf{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.sf.bk{transform:rotateY(180deg)}.sf>div{position:absolute;top:0;width:var(--pw);height:var(--ph)}.sf>b{position:absolute;inset:0;background:#2a1a0c;opacity:0}
+.bp{position:absolute;inset:0;width:var(--pw);height:var(--ph);overflow:hidden;background:#FBF6E8}
+.bp.pg{background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(160,120,60,.16)),#FBF5E6}
+.sb-l .bp.pg,.sf:not(.bk) .bp.pg{background:linear-gradient(to left,rgba(90,60,25,.3),rgba(90,60,25,.07) 7%,transparent 18%),radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(160,120,60,.16)),#FBF5E6}
+.sb-r .bp.pg,.sf.bk .bp.pg{background:linear-gradient(to right,rgba(90,60,25,.3),rgba(90,60,25,.07) 7%,transparent 18%),radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(160,120,60,.16)),#FBF5E6}
+.bp.mar{background:#E9A58C url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/French_curl_marbled_endpaper_from_Beaumont_and_Fletcher%27s_Comedies_and_Tragedies_%281647%29.jpg/1280px-French_curl_marbled_endpaper_from_Beaumont_and_Fletcher%27s_Comedies_and_Tragedies_%281647%29.jpg") center/cover}
+.bp.cov{border-radius:5px;background:#7d1420 url("https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/-Red.upper_cover_%28672h6%29.jpg/1920px--Red.upper_cover_%28672h6%29.jpg") 16% 10%/345% auto;box-shadow:inset -16px 0 18px -8px rgba(40,0,0,.5),inset 0 0 50px rgba(40,0,0,.35)}
+.bp.cov.back{box-shadow:inset 16px 0 18px -8px rgba(40,0,0,.5),inset 0 0 50px rgba(40,0,0,.35)}
+.cv{position:absolute;inset:4.5% 8% 4.5% 6%;border:2px solid #D9B25F;outline:1px solid #D9B25F;outline-offset:-9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:13% 0 11%;color:#E8C678;text-align:center;text-shadow:0 1px 0 rgba(40,0,0,.6)}
+.cv small{font:500 calc(var(--pw)*.062)/1 var(--f-head)}.cv strong{font:900 calc(var(--pw)*.2)/.95 var(--f-head)}.cv em{font:500 calc(var(--pw)*.05)/1 var(--f-head);min-height:1em}
+.bp-in{position:absolute;inset:5.5% 8.5% 5%;overflow:hidden;display:flex;flex-direction:column;--u:calc(var(--pw)*var(--b,.049)*var(--z,1));font:400 var(--u)/1.42 var(--f-head)}
+.ap .bp-in h2{font:900 calc(var(--u)*2.15)/1 var(--f-head);margin:0;padding:0;border:0;color:#9E2B25;text-wrap:balance}
+.ap .bp-in p,.ap .bp-in li{font-size:inherit;line-height:inherit;margin:0;color:inherit}
+.bp-h{display:flex;justify-content:space-between;gap:12px;font:600 calc(var(--u)*.8)/1.3 var(--f-body);color:#6b5a42;border-bottom:1px solid #C9B88F;padding-bottom:.5em;margin-bottom:1.3em}
+.ap .bp-in .bp-sub{font-size:1.1em;margin-top:.45em;color:#57514A}.ap .bp-in .bp-ing{margin-top:1em}.bp-ing b,.bp-box b{color:#9E2B25}
+.ap .bp-in ol{margin:1em 0 0;padding:0;list-style:none;counter-reset:s;max-width:none}.ap .bp-in ol li{counter-increment:s;position:relative;padding:0 1.6em 0 0;margin:0 0 .5em}.ap .bp-in ol li::before{content:counter(s);position:absolute;right:0;top:-.08em;color:#9E2B25;font-weight:900;font-size:1.2em;line-height:1.3}
+.ap .bp-in .bp-d{margin-top:1em}.ap .bp-in .bp-box{margin-top:.6em;border-top:1px solid #C9B88F;padding-top:.5em;font-size:.9em}
+.bp-in .bp-f{margin-top:auto;padding-top:.6em;display:flex;justify-content:space-between;align-items:center}.ap .bp-in a{color:#9E2B25;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:36px;align-items:center}.bp-in .bp-f i{font-style:normal}
+.ap .toc ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;max-width:none}.ap .toc h2{margin-bottom:.5em}
+.toc button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:30px;display:flex;align-items:baseline;gap:.4em;font-size:1.02em;line-height:1.25}.toc button:hover span,.toc button:focus-visible span{color:#9E2B25;text-decoration:underline}.toc u{flex:1;border-bottom:2px dotted #B7A57C;text-decoration:none;min-width:12px}.toc i{font-style:normal;color:#9E2B25;font-weight:700}
+.sb.wide{--b:.0445}.bp-in.ttl{align-items:center;justify-content:center;text-align:center;gap:1.1em}.ap .bp-in.ttl h2{font-size:calc(var(--u)*3.3)}.ttl-b{font-weight:900}
+.sb-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 14px;min-height:48px}.sb-nav button{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;padding:0 16px;font:700 16px/1 var(--f-body);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center}.sb-nav button[disabled]{opacity:.35;cursor:default}.sb-nav [hidden]{display:none}.sb-nav button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.sb.closed .sb-prev{display:none}.sb.closed .sb-next{background:var(--accent);border-color:var(--accent);color:#fff}
+.ap .sb-cr{font-size:13px;line-height:1.4;text-align:center;color:var(--soft);margin:14px auto 0;padding:0 20px;max-width:680px}.sb-cr a{color:inherit}
