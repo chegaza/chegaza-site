@@ -247,7 +247,7 @@ globalThis.ChRender = (() => {
   const gRefs = g => `${g.b.length ? `<p class="gs"><b>ספרים:</b> ${g.b.map(b => `<bdi>${esc(b)}</bdi>`).join(' · ')}</p>` : ''}<p class="gs"><b>מקור:</b> ${g.s.map(gSrc).join(' · ')}</p>`;
   function glossaryHtml() {
     const groups = new Map(); for (const g of glossary()) { const l = bare(g.t)[0]; if (!groups.has(l)) groups.set(l, []); groups.get(l).push(g); }
-    return `<div class="glos"><h1>מילון מונחים</h1><p class="g-hint">לחצו על מונח להרחבה</p>
+    return `<div class="glos"><h1>מילון מונחים</h1><p class="g-hint">סובבו את הקערה באצבע או בעכבר, או לחצו על מונח</p>
       <details class="g-all" open><summary>חיפוש וכל ${glossary().length} המונחים לפי א״ב</summary>
       <label class="vh" for="gsrch">חיפוש במילון</label><input type="search" id="gsrch" class="asrch" placeholder="חיפוש מילה" autocomplete="off">
       <nav class="letters" aria-label="לפי אות">${[...groups.keys()].map(l => `<a href="#L-${l.charCodeAt(0)}">${esc(l)}</a>`).join('')}</nav><p id="gnone" class="anone" aria-live="polite"></p>
