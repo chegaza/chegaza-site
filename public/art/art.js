@@ -34,32 +34,23 @@ window.ChArtPage = (() => {
   const wallWorks = works => [...works, ...(window.ChArtWall || [])];
   const ltr = h => h.replace(/\d+–\d+/g, m => `<bdi dir="ltr">${m}</bdi>`);
   const strip = w => `<span class="astrip"><em>${esc(w.hook || w.headline)}</em><b>${esc(w.titleHe)}</b><span>${ltr(esc([w.artist, w.year].filter(Boolean).join(', ')))}</span><small>${esc(w.collection)} · ${esc(w.license.replace(/ \(.*\)/, ''))}</small></span>`;
-  // כל יצירה מופיעה שלמה, בלי חיתוך: היצירות מתחלקות לשורות מאוזנות, וכל שורה ממלאת את הרוחב בגובה אחיד.
-  function rowsOf(list) {
-    const r = list.map(w => w.img.w / w.img.h), sum = [0]; r.forEach(x => sum.push(sum[sum.length - 1] + x));
-    const n = list.length, k = Math.max(1, Math.min(n, Math.round(sum[n] / 3.3))), best = [[0]], cut = [[]];
-    for (let j = 1; j <= k; j++) { best[j] = []; cut[j] = []; for (let i = j; i <= n; i++) { best[j][i] = Infinity;
-      for (let t = j - 1; t < i; t++) { const c = Math.max(best[j - 1][t] === undefined ? Infinity : best[j - 1][t], sum[i] - sum[t]); if (c < best[j][i]) { best[j][i] = c; cut[j][i] = t; } } } }
-    const w = []; for (let j = k, i = n; j > 0; j--) { const t = cut[j][i]; for (let x = t; x < i; x++) w[x] = r[x] / (sum[i] - sum[t]) * 100; i = t; }
-    return w;
-  }
-  function wall(list) {
-    const width = rowsOf(list);
-    return `<div class="awall">${list.map((w, i) => { const tile = w.img.tile || w.img.web.replace(/\/\d+px-/, '/500px-'), big = w.wide ? 1280 : /\/1280px-/.test(w.img.web) ? 1280 : Math.min(960, w.img.w);
-      return `<a href="${url(w)}" style="--w:${(Math.floor(width[i] * 1000) / 1000).toFixed(3)}%;--r:${(w.img.w / w.img.h).toFixed(5)}"><img src="${esc(w.img.web)}" srcset="${esc(tile)} 500w, ${esc(w.img.web)} ${big}w" sizes="(max-width:700px) 100vw, ${Math.ceil(width[i])}vw" width="${w.img.w}" height="${w.img.h}" alt=""${i > 4 ? ' loading="lazy"' : ''} decoding="async">${strip(w)}</a>`; }).join('')}</div>`;
+  // פסיפס: לכל יצירה נקודת מוקד (f) וצורת משבצת (size). המוקד יושב תמיד בחלק הגלוי, מעל הטקסט.
+  function wall(list, flat) {
+    return `<div class="awall${flat ? ' flat' : ''}">${list.map((w, i) => { const f = w.f || [.5, .4, 1], big = /\/1280px-/.test(w.img.web) ? 1280 : Math.min(960, w.img.w), tile = w.img.tile || w.img.web.replace(/\/\d+px-/, '/500px-'), z = flat ? '' : w.size || '', vw = z === 'big' || z === 'wide' ? [100, 63] : [50, 32];
+      return `<a href="${url(w)}"${z ? ` class="${z}"` : ''} data-s="${w.slug}" style="--r:${(w.img.w / w.img.h).toFixed(4)};--x:${f[0]};--y:${f[1]};--v:${f[2]}"><img src="${esc(w.img.web)}" srcset="${esc(tile)} 500w, ${esc(w.img.web)} ${big}w" sizes="(max-width:700px) ${vw[0]}vw, ${vw[1]}vw" alt=""${i > 3 ? ' loading="lazy"' : ''} decoding="async">${strip(w)}</a>`; }).join('')}</div>`;
   }
   const wallHtml = (works, limit) => wall(wallWorks(works).slice(0, limit || undefined));
   const indexHtml = list => `<div class="artwrap"><h1 class="vh">אמנות</h1>${wallHtml(list)}</div>`;
   function index(host, works) { document.title = 'אמנות · צ׳גזה'; host.innerHTML = indexHtml(visible(works)); }
   // עמוד קצר ליצירה מהקיר: התמונה, הקרדיט, הסיפור והמקורות, ואחריהם עוד חמש יצירות
   function shortHtml(w, works) {
-    const all = wallWorks(works), at = all.findIndex(x => x.slug === w.slug), more = [...all.slice(at + 1), ...all.slice(0, at)].filter(x => !x.wide).slice(0, 5);
+    const all = wallWorks(works), at = all.findIndex(x => x.slug === w.slug), more = [...all.slice(at + 1), ...all.slice(0, at)].filter(x => x.size !== 'wide').slice(0, 5);
     return `<div class="artwrap"><header class="ah"><h1>${esc(w.headline)}</h1></header>
       <figure class="awork"><div class="aimg" style="--ar:${(w.img.w / w.img.h).toFixed(4)}"><img src="${esc(w.img.full)}" width="${w.img.w}" height="${w.img.h}" alt="${esc(w.alt)}" data-zoom="full" fetchpriority="high"></div>
       <figcaption><dl class="acredit">${meta(w).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></figcaption></figure>
       <div class="atext">${w.intro.map(p => `<p>${ref(p)}</p>`).join('')}</div>
       <section class="atext asrc"><h2>מקורות</h2><ol>${w.sources.map((s, i) => `<li id="src-${i + 1}"><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ol></section>
-      <section class="amoreart"><h2>עוד יצירות</h2>${wall(more)}</section></div>`;
+      <section class="amoreart"><h2>עוד יצירות</h2>${wall(more, true)}</section></div>`;
   }
 
   // גוף העמוד כטקסט, משותף לדפדפן ולשרת
