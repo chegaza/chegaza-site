@@ -251,7 +251,7 @@ globalThis.ChRender = (() => {
       <details class="g-all" open><summary>חיפוש וכל ${glossary().length} המונחים לפי א״ב</summary>
       <label class="vh" for="gsrch">חיפוש במילון</label><input type="search" id="gsrch" class="asrch" placeholder="חיפוש מילה" autocomplete="off">
       <nav class="letters" aria-label="לפי אות">${[...groups.keys()].map(l => `<a href="#L-${l.charCodeAt(0)}">${esc(l)}</a>`).join('')}</nav><p id="gnone" class="anone" aria-live="polite"></p>
-      ${[...groups.entries()].map(([l, list]) => `<section class="gl"><h2 id="L-${l.charCodeAt(0)}">${esc(l)}</h2><dl>${list.map(g => `<div class="ge" id="${g.id}" data-q="${esc(bare([g.t, g.o, g.alt].filter(Boolean).join(' ')).toLowerCase())}"><dt>${esc(g.t)}${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}${gFig(g)}</dt><dd><p>${esc(g.d)}</p>${g.more ? `<p class="gm">${g.more.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p>` : ''}${gRefs(g)}</dd></div>`).join('')}</dl></section>`).join('')}</details>
+      ${[...groups.entries()].map(([l, list]) => `<section class="gl"><h2 id="L-${l.charCodeAt(0)}">${esc(l)}</h2><dl>${list.map(g => `<div class="ge" id="${g.id}" data-q="${esc(bare([g.t, g.o, g.alt].filter(Boolean).join(' ')).toLowerCase())}"><dt>${esc(g.t)}${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}${gFig(g)}</dt><dd><p>${esc(g.d)}</p>${g.x ? `<p class="g-x">${esc(g.x)}</p>` : ''}${g.more ? `<p class="gm">${g.more.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p>` : ''}${gRefs(g)}</dd></div>`).join('')}</dl></section>`).join('')}</details>
       <p class="sharebox">חסרה כאן מילה? אפשר לכתוב לנו: <a href="mailto:info@chegaza.com">info@chegaza.com</a></p></div>`;
   }
   const topicList = (D, c) => published(D).filter(a => a.category === c);
