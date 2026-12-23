@@ -23,6 +23,7 @@ window.ChShareImage = (() => {
     x.fillRect(P + 50, 54, max, 6);
     x.fillStyle = ACC; x.font = '600 28px ' + BODY; x.fillText(o.kick || '', R, 112);
     let size = 92, L; do { x.font = `900 ${size}px ${HEAD}`; L = wrap(x, o.title || '', max); if (L.length * size * 1.08 <= 340 && L.every(l => x.measureText(l).width <= max)) break; size -= 4; } while (size > 40);
+    for (let m = max; m > 200; m -= 12) { const t = wrap(x, o.title || '', m); if (t.length > L.length || t.some(l => x.measureText(l).width > m)) break; L = t; } // שורות באורך דומה, בלי מילה בודדת בסוף
     x.fillStyle = INK; const top = 130 + (350 - L.length * size * 1.08) / 2 + size * .82; L.forEach((l, i) => x.fillText(l, R, top + i * size * 1.08));
     x.fillRect(P + 50, 500, max, 2);
     x.font = '900 62px ' + HEAD; x.fillText('צֶ׳גָזָה', R, 566);
