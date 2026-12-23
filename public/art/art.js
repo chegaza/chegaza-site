@@ -15,9 +15,9 @@ window.ChArtPage = (() => {
     return `<button type="button" class="acrop" data-zoom="${i}" style="aspect-ratio:${r.toFixed(4)}" aria-label="הגדלה: ${esc(d.title)}"><img src="${esc(w.img.full)}" alt="${esc(d.title)}: ${esc(d.seen.replace(/\{\d+\}/g, ''))}"${lazy ? ' loading="lazy"' : ''} decoding="async" style="width:${(100 / cw).toFixed(3)}%;left:${(-x / cw * 100).toFixed(3)}%;top:${(-y / ch * 100).toFixed(3)}%"></button>`; };
   const meta = (w) => [
     ['שם היצירה', `${esc(w.titleHe)} <span lang="en" dir="ltr">(${esc(w.titleOrig)})</span>`],
-    ['אמן', `${esc(w.artist)}${w.artistOrig ? ` <span lang="en" dir="ltr">${esc(w.artistOrig)}</span>` : ''}${w.artistDates ? ` (${esc(w.artistDates)})` : ''}`],
-    ['שנה', esc(w.year)], ['טכניקה', esc(w.technique)], ['מידות', esc(w.dims)],
-    ['אוסף', `${esc(w.collection)}${w.accession ? `, מס׳ ${esc(w.accession)}` : ''}${w.creditLine ? `. ${esc(w.creditLine)}` : ''}`],
+    ['אמן', `${esc(w.artist)}${w.artistOrig ? ` <span lang="en" dir="ltr">${esc(w.artistOrig)}</span>` : ''}${w.artistDates ? ` (<bdi dir="ltr">${esc(w.artistDates)}</bdi>)` : ''}`],
+    ['שנה', esc(w.year).replace(/\d+–\d+/g, m => `<bdi dir="ltr">${m}</bdi>`)], ['טכניקה', esc(w.technique)], ['מידות', esc(w.dims)],
+    ['אוסף', `${esc(w.collection)}${w.accession ? `, מס׳ <bdi>${esc(w.accession)}</bdi>` : ''}${w.creditLine ? `. ${esc(w.creditLine)}` : ''}`],
     ['רישיון', `${w.licenseUrl ? `<a href="${esc(w.licenseUrl)}" target="_blank" rel="noopener">${esc(w.license)}</a>` : esc(w.license)}`],
     ['קובץ', w.fileUrl ? `<a href="${esc(w.fileUrl)}" target="_blank" rel="noopener">${esc(w.fileSource || 'למקור')}</a>` : '']
   ].filter(([, v]) => v && v.replace(/<[^>]+>/g, '').trim());
@@ -32,7 +32,8 @@ window.ChArtPage = (() => {
   const DECK = 'יצירות על כישוף ופולקלור שנתקענו מולן. בכל כתבה אנחנו נעמדות מול יצירה אחת ונכנסות לפרטים.';
   // הקיר: תמונות צמודות מקצה לקצה, ועל כל אחת פס דק עם הקרדיט. לחיצה מובילה לעמוד היצירה.
   const wallWorks = works => [...works, ...(window.ChArtWall || [])];
-  const strip = w => `<span class="astrip"><b>${esc(w.titleHe)}</b><span>${esc([w.artist, w.year].filter(Boolean).join(', '))}</span><small>${esc(w.collection)} · ${esc(w.license.replace(/ \(.*\)/, ''))}</small></span>`;
+  const ltr = h => h.replace(/\d+–\d+/g, m => `<bdi dir="ltr">${m}</bdi>`);
+  const strip = w => `<span class="astrip"><b>${esc(w.titleHe)}</b><span>${ltr(esc([w.artist, w.year].filter(Boolean).join(', ')))}</span><small>${esc(w.collection)} · ${esc(w.license.replace(/ \(.*\)/, ''))}</small></span>`;
   function wall(list) {
     // הקיר תמיד נסגר בשורה מלאה: 5 עמודות במחשב, 2 בטלפון. מה שחסר בשורה האחרונה מתרחב.
     const cells = list.reduce((n, w) => n + (w.wide ? 2 : 1), 0), miss = (5 - cells % 5) % 5, singles = list.filter(w => !w.wide), grow = new Set(miss ? singles.slice(-miss) : []), last = cells % 2 ? singles[singles.length - 1] : null;

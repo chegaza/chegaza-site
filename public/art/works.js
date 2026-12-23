@@ -450,7 +450,7 @@ window.ChArtWall = [
   "technique": "איור בכתב יד על נייר",
   "dims": "",
   "collection": "ספריות בודליאן, אוקספורד",
-  "accession": "MS. Bodl. Or. 133, דף 28ב",
+  "accession": "MS. Bodl. Or. 133, fol. 28b",
   "creditLine": "",
   "license": "נחלת הכלל",
   "fileSource": "ויקימדיה קומונס",
