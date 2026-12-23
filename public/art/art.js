@@ -40,8 +40,8 @@ window.ChArtPage = (() => {
       return `<a href="${url(w)}"${z ? ` class="${z}"` : ''} data-s="${w.slug}" style="--r:${(w.img.w / w.img.h).toFixed(4)};--x:${f[0]};--y:${f[1]};--v:${f[2]}"><img src="${esc(w.img.web)}" srcset="${esc(tile)} 500w, ${esc(w.img.web)} ${big}w" sizes="(max-width:700px) ${vw[0]}vw, ${vw[1]}vw" alt=""${i > 3 ? ' loading="lazy"' : ''} decoding="async">${strip(w)}</a>`; }).join('')}</div>`;
   }
   const wallHtml = (works, limit) => wall(wallWorks(works).slice(0, limit || undefined));
-  const indexHtml = list => `<div class="artwrap"><h1 class="vh">אמנות</h1>${wallHtml(list)}</div>`;
-  function index(host, works) { document.title = 'אמנות · צ׳גזה'; host.innerHTML = indexHtml(visible(works)); }
+  const indexHtml = list => `<div class="artwrap"><header class="mush"><h1>מוזיאון המגיה והמיסטיקה</h1><p>אלף שנים של מכשפות, קוסמות, שדים וקמעות באמנות</p></header>${wallHtml(list)}</div>`;
+  function index(host, works) { document.title = 'מוזיאון המגיה והמיסטיקה · צ׳גזה'; host.innerHTML = indexHtml(visible(works)); }
   // עמוד קצר ליצירה מהקיר: התמונה, הקרדיט, הסיפור והמקורות, ואחריהם עוד חמש יצירות
   function shortHtml(w, works) {
     const all = wallWorks(works), at = all.findIndex(x => x.slug === w.slug), more = [...all.slice(at + 1), ...all.slice(0, at)].filter(x => x.size !== 'wide').slice(0, 5);
@@ -79,7 +79,7 @@ window.ChArtPage = (() => {
   }
   function work(host, works, slug, articles) {
     const all = visible(works), w = wallWorks(all).find(x => x.slug === slug);
-    if (!w) { host.innerHTML = '<a class="back" href="/art">למדור האמנות</a><p>היצירה לא נמצאה, או שעוד לא פורסמה.</p>'; return; }
+    if (!w) { host.innerHTML = '<a class="back" href="/art">למוזיאון</a><p>היצירה לא נמצאה, או שעוד לא פורסמה.</p>'; return; }
     document.title = `${w.titleHe}, ${w.artist} · אמנות · צ׳גזה`;
     const md = document.querySelector('meta[name="description"]'); if (md && w.seo) md.setAttribute('content', w.seo);
     const cap = `פרט מתוך ${w.titleHe}, ${w.artist}, ${w.year}`;
