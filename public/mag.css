@@ -166,9 +166,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 .lk button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 .glos>h1{text-align:center;margin-bottom:6px}.g-hint{text-align:center;font:400 16px/1.4 var(--f-body);color:var(--soft);margin:0 0 18px}
 .g-all{border-block:1px solid var(--line);margin-top:36px}.g-all>summary{cursor:pointer;padding:14px 0;min-height:44px;font:600 18px var(--f-body)}.g-all[open]{padding-bottom:20px}
-.bowl{max-width:760px;margin:0 auto 22px}.bowl svg{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:visible}
+.bowl{overflow:hidden;max-width:760px;margin:0 auto 22px}.bowl svg{display:block;width:100%;touch-action:pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;overflow:visible}
 .b-rim{fill:var(--field);stroke:var(--line);stroke-width:2}.b-in{fill:var(--bg);stroke:var(--hair)}.b-eye{fill:none;stroke:var(--hair)}
-.b-w{cursor:pointer;outline:none}.b-w text{font-family:var(--f-head);font-weight:700;fill:var(--ink)}.b-hit{fill:none;stroke:transparent;stroke-width:24;pointer-events:stroke}.b-w:hover text,.b-w:focus-visible text{fill:var(--accent)}.b-w.on .b-hit{stroke:var(--accent)}.b-w.on text{fill:var(--bg)}.b-dot{fill:var(--accent)}
+.bowl svg.live{will-change:transform;cursor:grabbing}.bowl svg.live .b-w{cursor:grabbing}.b-w{cursor:pointer;outline:none}.b-w text{font-family:var(--f-head);font-weight:700;fill:var(--ink)}.b-hit{fill:none;stroke:transparent;stroke-width:24;pointer-events:stroke}.b-w:hover text,.b-w:focus-visible text{fill:var(--accent)}.b-w.on .b-hit{stroke:var(--accent)}.b-w.on text{fill:var(--bg)}.b-dot{fill:var(--accent)}
 .b-out{border-top:3px solid var(--line);padding-top:22px;min-height:300px}
 
 .gf{margin:0!important}.ge dt .gf{margin-top:14px!important}.gf img{width:100%;height:auto;max-height:420px;object-fit:contain;object-position:right top;cursor:zoom-in}.gf.tall{max-width:none}.ap .gf figcaption{font:400 13.5px/1.45 var(--f-body);margin-top:6px}.gf figcaption a{color:inherit}.gs b{font-weight:700}.gs bdi{unicode-bidi:isolate}
