@@ -243,7 +243,8 @@ globalThis.ChRender = (() => {
   const glossary = () => [...(globalThis.ChGlossary || [])].sort((x, y) => bare(x.t).localeCompare(bare(y.t), 'he'));
   const GLOS_DECK = 'קובן, יול, מולד ירח, קמע. מה המילה אומרת, מאיפה היא הגיעה ומי השתמש בה. לכל ערך יש מקור.';
   const gSrc = ([n, u]) => !u ? esc(n) : u[0] === '/' ? `<a href="${esc(u)}">${esc(n)}</a>` : `<a href="${esc(encodeURI(decodeURI(u)))}" target="_blank" rel="noopener">${esc(n)}</a>`;
-  const gFig = g => g.img ? `<figure class="gf${g.img.tall ? ' tall' : ''}"><img src="${esc(g.img.u)}" alt="${esc(g.img.c)}" loading="lazy"><figcaption>${esc(g.img.c)}. ${esc(g.img.p)}. <a href="${esc(g.img.l)}" target="_blank" rel="noopener">לקובץ</a></figcaption></figure>` : '';
+  const gUrl = g => g.img.u[0] === '/' ? g.img.u : '/gimg/' + g.id;
+  const gFig = g => g.img ? `<figure class="gf${g.img.tall ? ' tall' : ''}"><img src="${esc(gUrl(g))}" alt="${esc(g.img.c)}" loading="lazy"><figcaption>${esc(g.img.c)}. ${esc(g.img.p)}. <a href="${esc(g.img.l)}" target="_blank" rel="noopener">לקובץ</a></figcaption></figure>` : '';
   const gRefs = g => `${g.b.length ? `<p class="gs"><b>ספרים:</b> ${g.b.map(b => `<bdi>${esc(b)}</bdi>`).join(' · ')}</p>` : ''}<p class="gs"><b>מקור:</b> ${g.s.map(gSrc).join(' · ')}</p>`;
   function glossaryHtml() {
     const groups = new Map(); for (const g of glossary()) { const l = bare(g.t)[0]; if (!groups.has(l)) groups.set(l, []); groups.get(l).push(g); }
@@ -257,5 +258,5 @@ globalThis.ChRender = (() => {
   const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>המדור הזה עוד מחכה לכתבה הראשונה שלו. בינתיים אפשר לקרוא את <a href="/articles">כל הכתבות</a> או לעיין ב<a href="/rituals">מאגר הטקסים</a>.</p>'}</div>`;
   const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
-  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, gFig, gRefs, GLOS_DECK, MISSING };
+  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, gUrl, gFig, gRefs, GLOS_DECK, MISSING };
 })();

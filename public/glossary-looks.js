@@ -68,7 +68,7 @@ globalThis.ChLooks = (() => {
   /* 4. לוח מודעות: עמוד מודעות קטנות בעיתון ישן */
   function ads(host) {
     const BIG = new Set(['coven', 'evil-eye', 'tarot', 'lilith', 'yule', 'maqlu', 'familiar']), INV = new Set(['molad', 'lilith', 'samhain', 'maqlu']);
-    host.innerHTML = GROUPS.map(([n, ids]) => `<section class="ads"><h2>${esc(n)}</h2><div class="ad-w">${ids.map(id => L[by(id)]).filter(Boolean).map(g => `<details class="ad${BIG.has(g.id) ? ' big' : ''}${INV.has(g.id) ? ' inv' : ''}"><summary>${BIG.has(g.id) && g.img ? `<img src="${esc(g.img.u)}" alt="" loading="lazy">` : ''}<b>${esc(g.t)}</b><span>${esc(first(g.d))}</span></summary><div>${gFig(g)}${g.d.length > first(g.d).length ? `<p>${esc(g.d.slice(first(g.d).length).trim())}</p>` : ''}${more(g) ? `<p class="gm">${more(g)}</p>` : ''}${gRefs(g)}</div></details>`).join('')}</div></section>`).join('') + '<p class="lk-hint">נוגעים במודעה, והיא נפתחת לפירוש המלא.</p>';
+    host.innerHTML = GROUPS.map(([n, ids]) => `<section class="ads"><h2>${esc(n)}</h2><div class="ad-w">${ids.map(id => L[by(id)]).filter(Boolean).map(g => `<details class="ad${BIG.has(g.id) ? ' big' : ''}${INV.has(g.id) ? ' inv' : ''}"><summary>${BIG.has(g.id) && g.img ? `<img src="${esc(ChRender.gUrl(g))}" alt="" loading="lazy">` : ''}<b>${esc(g.t)}</b><span>${esc(first(g.d))}</span></summary><div>${gFig(g)}${g.d.length > first(g.d).length ? `<p>${esc(g.d.slice(first(g.d).length).trim())}</p>` : ''}${more(g) ? `<p class="gm">${more(g)}</p>` : ''}${gRefs(g)}</div></details>`).join('')}</div></section>`).join('') + '<p class="lk-hint">נוגעים במודעה, והיא נפתחת לפירוש המלא.</p>';
   }
 
   const LOOKS = { bowl: ['הקערה', bowl], daf: ['הדף', daf], moon: ['מילה ללילה', moon], ads: ['המודעות', ads], list: ['הרשימה', null] };
