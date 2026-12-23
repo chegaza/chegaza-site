@@ -240,9 +240,9 @@ globalThis.ChRender = (() => {
   function termHtml(D, kind, t, list) { const field = kind === 'goal' ? 'problems' : 'ingredients', rest = ChContent.ritualIndex(rituals(D), field).filter(([x]) => x !== t).sort((x, y) => y[1].length - x[1].length).slice(0, 10);
     return ritHead('', termTitle(kind, t), esc(termDeck(kind, t, list))) + cards(list)
       + (rest.length ? `<div class="rtags"><p><b>${kind === 'goal' ? 'מטרות נוספות' : 'מרכיבים נוספים'}</b>${rest.map(([x]) => `<a href="${kind === 'goal' ? U.goal(x) : U.ingredient(x)}">${esc(x)}</a>`).join('')}</p></div>` : ''); }
-  // עמוד המאגר: כשפים לאור נר (ritual-candle.js) אחרי הכותרת, והרשימה המלאה מתחתיו
+  // עמוד המאגר: ספר הטקסים (ritual-book.js) אחרי הכותרת, והרשימה המלאה מתחתיו
   const NAV = NOTE_NAV('rituals');
-  const ritualsPage = (n, inner) => `<div class="rwh"><h1>מאגר הכשפים והטקסים</h1><p class="g-hint">הזיזו את האור בחושך, ולחצו על חומר כדי לגלות את הכשפים שלו</p></div>${n ? '<div class="wh" id="candle"></div>' : ''}<details class="r-all g-all" open><summary>חיפוש, סינון וכל ${n} הטקסים</summary>${inner}</details><p class="deck">${RIT_DECK}</p>${NOTE}${NAV}`;
+  const ritualsPage = (n, inner) => `<div class="rwh"><h1>מאגר הכשפים והטקסים</h1></div>${n ? '<div class="wh" id="rbook"></div>' : ''}<details class="r-all g-all" open><summary>חיפוש, סינון וכל ${n} הטקסים</summary>${inner}</details><p class="deck">${RIT_DECK}</p>${NOTE}${NAV}`;
   const ritualsHtml = D => { const recs = rituals(D); return ritualsPage(recs.length, cards(recs)); };
   /* ---------- מילון המונחים (glossary.js) ---------- */
   const bare = t => String(t).replace(/[\u0591-\u05C7]/g, '');
