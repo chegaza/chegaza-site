@@ -1,5 +1,6 @@
 // תמונות שיתוף מוכנות, לפי מזהה. תמונה שנוצרה בממשק העריכה גוברת.
 globalThis.ChOg = {
+ "rd_bsisa": "bsisa.jpg",
  "r001": "r001.jpg",
  "rd_raunacht-13-wishes": "raunacht-13-wishes.jpg",
  "rd_sef-indulko": "sef-indulko.jpg",
