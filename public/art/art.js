@@ -23,9 +23,9 @@ window.ChArtPage = (() => {
   ].filter(([, v]) => v && v.replace(/<[^>]+>/g, '').trim());
 
   function zoom(html, cap) {
-    const box = document.createElement('div'); box.className = 'zbox azb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'תמונה מוגדלת');
+    const back = document.activeElement, box = document.createElement('div'), ret = ChModal(box, back); box.className = 'zbox azb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'תמונה מוגדלת');
     box.innerHTML = `<button type="button" aria-label="סגירה">×</button>${html}<p></p>`; box.querySelector('p').textContent = cap || '';
-    const close = () => { box.remove(); document.removeEventListener('keydown', k); }, k = e => { if (e.key === 'Escape') close(); };
+    const close = () => { box.remove(); document.removeEventListener('keydown', k); ret(); }, k = e => { if (e.key === 'Escape') close(); };
     box.addEventListener('click', close); document.addEventListener('keydown', k); document.body.append(box); box.querySelector('button').focus();
   }
 

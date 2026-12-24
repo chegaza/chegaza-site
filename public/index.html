@@ -8,9 +8,9 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='46' fill='%231A1714'/%3E%3Cpath d='M0,-46 A46,46 0 0 1 0,46 A20,46 0 0 0 0,-46Z' fill='%23EFE9DC'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://assets.science.nasa.gov">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/core.css?v=2">
-<link rel="stylesheet" href="/art/art.css?v=23">
-<link rel="stylesheet" href="/mag.css?v=78">
+<link rel="stylesheet" href="/core.css?v=3">
+<link rel="stylesheet" href="/art/art.css?v=24">
+<link rel="stylesheet" href="/mag.css?v=79">
 <style>
 .ap .bd a,.ap figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ap ul.src{font:400 15px/1.6 var(--f-body);padding-inline-start:1.2em;margin:0 0 1.2em}.ap ul.src li{margin-bottom:.45em}.ap .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2em}.ap .tags span{font:500 13px var(--f-body);border:1px solid var(--line,#c9bfae);padding:3px 10px;border-radius:99px}
 .rcls{display:inline-block;font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px;margin-inline-start:10px;vertical-align:middle}
@@ -107,7 +107,7 @@
 <body>
 <a class="skip" href="#main">לתוכן</a>
 <div class="sheet">
-  <div class="util"><span><span id="demoNote"></span></span><div class="acc" role="group" aria-label="צבע הדגשה" id="acc" hidden></div>
+  <div class="util" role="region" aria-label="תצוגה"><span><span id="demoNote"></span></span><div class="acc" role="group" aria-label="צבע הדגשה" id="acc" hidden></div>
     <div class="mode-switch" role="group" aria-label="מצב תצוגה"><button type="button" data-mode-btn="day">יום</button><button type="button" data-mode-btn="night">לילה</button><button type="button" data-mode-btn="auto">אוטומטי</button></div></div>
 
   <header>
@@ -131,18 +131,18 @@
       <form id="nlForm" novalidate><label class="vh" for="nlMail">כתובת מייל</label><input type="email" id="nlMail" placeholder="כתובת מייל" autocomplete="email" required><input type="text" id="nlWeb" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="sbtn">הרשמה לניוזלטר</button></form>
       <p class="snote">בהרשמה מאשרים לקבל דיוור מצ׳גזה. אפשר להסיר את עצמך בכל שלב.</p><p id="nlMsg" class="smsg" aria-live="polite"></p></div>
   </section>
-  <footer><span class="f-n">צֶ׳גָזָה <span lang="en" dir="ltr">Chegaza</span></span><nav aria-label="תחתון"><a href="https://www.instagram.com/chegazamagazine/" target="_blank" rel="noopener">אינסטגרם</a><a href="/articles">כל הכתבות</a><a href="/glossary">מילון מונחים</a><a href="/share">לספר על טקס</a><a href="/workshops">להזמין טקס או סדנה</a><a href="mailto:info@chegaza.com">כתבו לנו</a><a href="/privacy">פרטיות</a></nav><span>מגזין שחי לפי הירח</span></footer>
+  <footer><span class="f-n">צֶ׳גָזָה <span lang="en" dir="ltr">Chegaza</span></span><nav aria-label="תחתון"><a href="https://www.instagram.com/chegazamagazine/" target="_blank" rel="noopener">אינסטגרם</a><a href="/articles">כל הכתבות</a><a href="/glossary">מילון מונחים</a><a href="/share">לספר על טקס</a><a href="/workshops">להזמין טקס או סדנה</a><a href="mailto:info@chegaza.com">כתבו לנו</a><a href="/privacy">פרטיות</a><a href="/accessibility">נגישות</a></nav><span>מגזין שחי לפי הירח</span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
 <script src="/rituals-research.js?v=17"></script>
 <script src="/art/works.js?v=23"></script>
-<script src="/art/art.js?v=25"></script>
+<script src="/art/art.js?v=26"></script>
 <script src="/ingredient-art.js?v=5"></script>
 <script src="/content.js?v=11"></script>
 <script src="/edits.js?v=19"></script>
 <script src="/glossary.js?v=36"></script>
-<script src="/render.js?v=87"></script>
-<script src="/core.js?v=5"></script>
+<script src="/render.js?v=88"></script>
+<script src="/core.js?v=6"></script>
 <script src="/glossary-bowl.js?v=52"></script>
 <script src="/draw.js" defer></script>
 <script>
@@ -254,6 +254,27 @@
       document.querySelectorAll('.glos .gl').forEach(s => { let k = 0; s.querySelectorAll('.ge').forEach(g => { const ok = !v || g.dataset.q.includes(v); g.hidden = !ok; if (ok) k++; }); s.hidden = !k; n += k; });
       document.querySelector('.glos .letters').hidden = !!v; document.getElementById('gnone').textContent = n ? '' : 'המילה הזאת עוד לא במילון.'; });
   }
+  function drawAccess() {
+    hideHome();
+    let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
+    setTitle('הצהרת נגישות · צ׳גזה');
+    host.innerHTML = `<span class="kick">צ׳גזה</span><h1>הצהרת נגישות</h1>
+      <p class="deck">צ׳גזה נבנית כך שכמה שיותר אנשים יוכלו לקרוא בה, גם בעזרת מקלדת, הגדלה או קורא מסך.</p>
+      <div class="bd">
+      <h2>מה נעשה באתר</h2><ul>
+      <li>אפשר להגיע לקישורים, לכפתורים, לטפסים ולתמונות שנפתחות בהגדלה בעזרת המקלדת, והמקום הנוכחי בעמוד מסומן.</li>
+      <li>בתחילת כל עמוד יש קישור שמדלג ישר לתוכן.</li>
+      <li>אפשר לעבור בין תצוגת יום לתצוגת לילה, והצבעים בשתיהן נבחרו כדי שהטקסט יהיה קריא.</li>
+      <li>העמודים בנויים עם כותרות, אזורים ותוויות בשביל קוראי מסך.</li>
+      <li>אפשר להגדיל את הטקסט בדפדפן, והעמוד מסתדר מחדש.</li>
+      <li>מי שביקשו במכשיר שלהם פחות תנועה יראו את האתר כמעט בלי אנימציות.</li></ul>
+      <h2>איך זה נבדק</h2><p>האתר נבדק בכלי אוטומטי לפי הנחיות WCAG 2.0 ברמה AA, שעליהן מבוסס התקן הישראלי 5568, ובבדיקת ניווט במקלדת. הוא עוד לא נבדק על ידי מומחה נגישות מוסמך.</p>
+      <h2>מה עוד לא מושלם</h2><ul>
+      <li>הקערה במילון המונחים היא תצוגה גרפית. אפשר לעבור בין המילים במקלדת, אבל יש בה הרבה תחנות.</li>
+      <li>חלק מהמקורות מובילים לאתרים אחרים, ולצ׳גזה אין שליטה על הנגישות שלהם.</li></ul>
+      <h2>נתקלת בבעיה?</h2><p>אפשר לכתוב ליפעת גיא: <a href="mailto:info@chegaza.com">info@chegaza.com</a>. כדאי לציין באיזה עמוד זה קרה, מה לא עבד, ובאיזה דפדפן או טכנולוגיה מסייעת השתמשת.</p>
+      <p class="snote">עודכן: דצמבר 2026</p></div>`;
+  }
   function drawPrivacy() {
     hideHome();
     let host = document.getElementById('apage'); if (!host) { host = document.createElement('article'); host.id = 'apage'; host.className = 'ap'; document.querySelector('main').prepend(host); }
@@ -266,7 +287,8 @@
       <h2>דיוור</h2><p>בהרשמה לניוזלטר נשמרים כתובת המייל ומועד ההרשמה. מידע ותוכן מצ׳גזה נשלחים אך ורק למי שאישר קבלת תוכן. עדות יכולה להתפרסם גם בלי אישור כזה. המייל של מי שלא אישר משמש רק לשאלות על העדות שלו. בכל מייל של דיוור תהיה אפשרות להסיר את עצמך מהרשימה.</p>
       <h2>שיתוף ואחסון</h2><p>המידע לא נמכר ולא נמסר לאף גורם. הוא מאוחסן אצל Cloudflare, שמספקת לאתר אחסון ותשתית, ועשוי להישמר בשרתים מחוץ לישראל. לצורך התצוגה האתר טוען גופנים מ־Google Fonts, תמונות של יצירות בעיקר מוויקימדיה קומונס, ותמונת ירח מ־NASA. בטעינה כזאת השרתים שלהם מקבלים את כתובת ה־IP של המכשיר, כמו בכל אתר.</p>
       <h2>הגנה מפני הצפה</h2><p>כדי להגביל את מספר השליחות ממכשיר אחד, נשמר לזמן קצר קוד מוצפן שנגזר מכתובת ה־IP. הקוד נמחק אחרי כיממה.</p>
-      <h2>במכשיר שלך</h2><p>האתר שומר בדפדפן את המסר היומי ונתוני הירח, כדי שלא ייטענו כל פעם מחדש. המידע הזה לא נשלח אלינו.</p>
+      <h2>מדידה</h2><p>כדי לדעת אילו עמודים נקראים, האתר משתמש ב־Cloudflare Web Analytics. הכלי מראה נתונים כלליים, כמו מספר הצפיות, המדינה, סוג המכשיר והאתר שממנו הגיעו. הוא לא שומר עוגיות.</p>
+      <h2>במכשיר שלך</h2><p>האתר שומר בדפדפן עותק של התוכן, את המסר היומי ואת הבחירה בין יום ללילה, כדי שלא ייטענו כל פעם מחדש. המידע הזה לא נשלח אלינו.</p>
       <h2>עיון, תיקון ומחיקה</h2><p>בכל שלב אפשר לבקש לראות את המידע שנשמר, לתקן אותו, או למחוק עדות ואת הפרטים שנשלחו איתה: <a href="mailto:info@chegaza.com">info@chegaza.com</a></p>
       <p class="snote">עודכן: דצמבר 2026</p></div>`;
   }
@@ -400,6 +422,7 @@
     if (k === 'workshops') { drawWorkshops(); return; }
     if (k === 'glossary') { drawGlossary(); return; }
     if (k === 'privacy') { drawPrivacy(); return; }
+    if (k === 'accessibility') { drawAccess(); return; }
     if (k === 'art' || k === 'work') { const h = document.getElementById('apage'); if (h && h.dataset.art === location.pathname) return; drawArt(); return; }
     if (k !== 'home') { if (wait) return; if (k === 'item') { drawArticle(LOAD(), ROUTE.id); return; }
       if (k === 'rituals' && document.getElementById('asrch') && drawn) return; drawn = true; drawList(LOAD(), k, ROUTE.term); return; }
@@ -425,15 +448,19 @@
     const im = e.target.closest('.ap figure img'); if (im && im.closest('.artp')) return; if (!im) return;
     const cap = im.closest('figure').querySelector('figcaption, span')?.textContent || im.alt || '';
     const big = im.src.replace(/\/(960|1200|1280)px-/, '/1920px-');
-    const box = document.createElement('div'); box.className = 'zbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'תמונה מוגדלת');
+    const back = document.activeElement, box = document.createElement('div'); box.className = 'zbox'; const ret = ChModal(box, back); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'תמונה מוגדלת');
     box.innerHTML = `<button type="button" aria-label="סגירה">×</button><img alt=""><p></p>`;
     const zi = box.querySelector('img'); zi.src = im.src; zi.alt = im.alt; box.querySelector('p').textContent = cap;
     if (big !== im.src) { const t = new Image(); t.onload = () => { zi.src = big; }; t.src = big; }
-    const close = () => { box.remove(); document.removeEventListener('keydown', esc1); };
+    const close = () => { box.remove(); document.removeEventListener('keydown', esc1); ret(); };
     const esc1 = ev => { if (ev.key === 'Escape') close(); };
     box.addEventListener('click', close); document.addEventListener('keydown', esc1);
     document.body.append(box); box.querySelector('button').focus();
   });
+  // תמונות שנפתחות בהגדלה: גם במקלדת
+  const zoomable = () => document.querySelectorAll('.ap figure img').forEach(im => { if (im.closest('.artp') || im.closest('a,button') || im.getAttribute('role')) return; im.tabIndex = 0; im.setAttribute('role', 'button'); im.setAttribute('aria-label', 'להגדיל: ' + (im.alt || 'תמונה')); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.ap figure img[role=button]')) { e.preventDefault(); e.target.click(); } });
+  new MutationObserver(zoomable).observe(document.querySelector('main'), { childList: true, subtree: true }); zoomable();
   draw(); setInterval(draw, 600000);
   if (ChContent.API) ChContent.fetchRemote().then(() => { fresh = true; draw(); }).catch(() => {});
 }

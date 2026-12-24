@@ -354,3 +354,10 @@ ChAstro.sun = function (date, lat, lon) {
     if (document.visibilityState === 'visible') { applyTheme(); if (moon && Date.now() - moon.fetchedAt > 3600000) loadMoon(); }
   });
 }
+(function () {
+  // חלון קופץ: הפוקוס נשאר בו, וחוזר למקום שממנו נפתח
+  window.ChModal = (box, back) => { box.setAttribute('aria-modal', 'true');
+    box.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...box.querySelectorAll('button,a[href],input')].filter(x => x.offsetParent !== null && !x.disabled); if (!f.length) return;
+      const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
+    return () => { if (back && back.isConnected) back.focus(); }; };
+})();

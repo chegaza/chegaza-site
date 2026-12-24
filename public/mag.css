@@ -181,3 +181,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 /* הצילום של הציור של סרג׳נט כולל שוליים שחורים של הסריקה: חותכים אותם ומגדילים בחזרה לגודל המסגרת */
 img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
 .ap .hero{overflow:hidden}
+/* נגישות: ניגודיות על צבע ההדגשה במצב לילה, ופוקוס על תמונות שנפתחות בהגדלה */
+:root[data-ch=night] .day.now{color:var(--bg)}:root[data-ch=night] .day.now .m-rim{stroke:var(--bg)}
+.ap figure img[role=button]{cursor:zoom-in}

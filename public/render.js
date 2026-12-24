@@ -47,7 +47,7 @@ globalThis.ChRender = (() => {
       if (q.get('c')) return { k: 'topic', term: q.get('c'), old: true };
       return { k: 'home' };
     }
-    const one = { '/rituals': 'rituals', '/rituals/goals': 'goals', '/rituals/ingredients': 'ingredients', '/art': 'art', '/articles': 'articles', '/privacy': 'privacy', '/workshops': 'workshops', '/glossary': 'glossary' }[p]; if (one) return { k: one };
+    const one = { '/rituals': 'rituals', '/rituals/goals': 'goals', '/rituals/ingredients': 'ingredients', '/art': 'art', '/articles': 'articles', '/privacy': 'privacy', '/accessibility': 'accessibility', '/workshops': 'workshops', '/glossary': 'glossary' }[p]; if (one) return { k: one };
     if (p === '/share') return { k: 'share', forId: q.get('for') };
     let m;
     if ((m = p.match(/^\/(?:article|ritual)\/([^/]+)$/))) return { k: 'item', id: m[1] };

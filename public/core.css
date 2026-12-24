@@ -59,8 +59,7 @@ a{color:inherit}
 .fnref{all:unset;cursor:pointer;font-size:.7em;vertical-align:super;color:var(--accent);font-weight:700;padding:0 2px}
 .fnref:focus-visible{outline:2px solid var(--accent)}
 .fnpop{display:block;margin:8px 0;padding:10px 14px;border-inline-start:2px solid var(--accent);font-size:15px;color:var(--soft)}
-.mode-switch{display:inline-flex;align-items:center;gap:2px;opacity:.75;transition:opacity .2s}
-.mode-switch:hover,.mode-switch:focus-within{opacity:1}
+.mode-switch{display:inline-flex;align-items:center;gap:2px}
 .mode-switch button{all:unset;cursor:pointer;font:400 12px var(--f-body);letter-spacing:.04em;padding:0 6px;min-height:32px;display:inline-flex;align-items:center;color:var(--soft)}
 .mode-switch button+button{margin-inline-start:14px;position:relative}.mode-switch button+button::before{content:'·';position:absolute;inset-inline-start:-10px;color:var(--soft);opacity:.6}
 .mode-switch button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}

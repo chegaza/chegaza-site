@@ -52,6 +52,7 @@ function build(route, D, authed) {
     case 'share': return { url: '/share', title: `יש טקס במשפחה? · ${NAME}`, share: 'יש טקס במשפחה?', desc: 'צ׳גזה מתעדת טקסים ומנהגים מתרבויות שונות, כדי שהידע הזה לא ייעלם. כאן אפשר לספר לנו על טקס מהבית.', noindex: !!route.forId, client: true };
     case 'workshops': { const t = 'טקסים וסדנאות על כישוף', d = 'טקס אישי בביקור פרטי, וסדנאות על כישוף ועל ההיסטוריה של המכשפות למסיבות רווקות ולערבי נשים.'; return { url: '/workshops', title: `${t} · ${NAME}`, share: 'טקסים וסדנאות', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(),
       ld: [{ '@type': 'Service', name: 'טקס אישי', serviceType: 'טקס בביקור פרטי', provider: ORG, url: SITE + '/workshops', description: d }, crumbs([[NAME, '/'], ['טקסים וסדנאות', '/workshops']])] }; }
+    case 'accessibility': return { url: '/accessibility', title: `הצהרת נגישות · ${NAME}`, share: 'הצהרת נגישות', desc: 'מה נעשה כדי שהאתר יהיה נגיש, מה עוד לא מושלם, ולמי פונים כשמשהו לא עובד.', client: true };
     case 'privacy': return { url: '/privacy', title: `מדיניות פרטיות · ${NAME}`, share: 'מדיניות פרטיות', desc: 'מה צ׳גזה שומרת, מה מתפרסם, ואיך אפשר לבקש שינוי או מחיקה.', client: true };
   }
   return null;
@@ -79,7 +80,7 @@ function fillShell(shell, p, D) {
 }
 
 function sitemap(D) {
-  const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops'], ['/glossary']];
+  const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops'], ['/glossary'], ['/privacy'], ['/accessibility']];
   const all = R.published(D), rits = R.rituals(D);
   for (const a of all) urls.push([R.link(a), a.date]);
   for (const w of A.pages()) urls.push([R.U.work(w.slug)]);

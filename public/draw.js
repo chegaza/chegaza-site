@@ -32,6 +32,7 @@
   }
   function open() { render(); box.hidden = false; document.documentElement.style.overflow = 'hidden'; $('#dShare').focus(); }
   function close() { box.hidden = true; document.documentElement.style.overflow = ''; $('#msgBtn')?.focus(); }
+  if (window.ChModal) ChModal(box);
   $('#dClose').addEventListener('click', close);
   box.addEventListener('click', e => { if (e.target === box) close(); });
   document.addEventListener('keydown', e => { if (!box.hidden && e.key === 'Escape') close(); });
