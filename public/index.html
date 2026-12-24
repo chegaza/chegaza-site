@@ -6,11 +6,12 @@
 <!--SEO--><title>צ׳גזה · Chegaza – מגזין מיסטיקה, כישוף ומגיה</title>
 <meta name="description" content="צ׳גזה (Chegaza) – מגזין עצמאי על מאגיה, כישוף, פולקלור, אנתרופולוגיה ותרבות, מסודר לפי מחזור הירח."><!--/SEO-->
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='46' fill='%231A1714'/%3E%3Cpath d='M0,-46 A46,46 0 0 1 0,46 A20,46 0 0 0 0,-46Z' fill='%23EFE9DC'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://assets.science.nasa.gov">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://assets.science.nasa.gov">
+<link rel="alternate" type="application/rss+xml" title="צ׳גזה" href="/feed.xml">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Noto+Rashi+Hebrew:wght@500;700&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/core.css?v=2">
 <link rel="stylesheet" href="/art/art.css?v=23">
-<link rel="stylesheet" href="/mag.css?v=78">
+<link rel="stylesheet" href="/mag.css?v=79">
 <style>
 .ap .bd a,.ap figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ap ul.src{font:400 15px/1.6 var(--f-body);padding-inline-start:1.2em;margin:0 0 1.2em}.ap ul.src li{margin-bottom:.45em}.ap .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2em}.ap .tags span{font:500 13px var(--f-body);border:1px solid var(--line,#c9bfae);padding:3px 10px;border-radius:99px}
 .rcls{display:inline-block;font:500 12px var(--f-body);color:var(--accent);border:1px solid var(--accent);padding:2px 9px;border-radius:99px;margin-inline-start:10px;vertical-align:middle}
@@ -131,7 +132,7 @@
       <form id="nlForm" novalidate><label class="vh" for="nlMail">כתובת מייל</label><input type="email" id="nlMail" placeholder="כתובת מייל" autocomplete="email" required><input type="text" id="nlWeb" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="sbtn">הרשמה לניוזלטר</button></form>
       <p class="snote">בהרשמה מאשרים לקבל דיוור מצ׳גזה. אפשר להסיר את עצמך בכל שלב.</p><p id="nlMsg" class="smsg" aria-live="polite"></p></div>
   </section>
-  <footer><span class="f-n">צֶ׳גָזָה <span lang="en" dir="ltr">Chegaza</span></span><nav aria-label="תחתון"><a href="https://www.instagram.com/chegazamagazine/" target="_blank" rel="noopener">אינסטגרם</a><a href="/articles">כל הכתבות</a><a href="/glossary">מילון מונחים</a><a href="/share">לספר על טקס</a><a href="/workshops">להזמין טקס או סדנה</a><a href="mailto:info@chegaza.com">כתבו לנו</a><a href="/privacy">פרטיות</a></nav><span>מגזין שחי לפי הירח</span></footer>
+  <footer><span class="f-n">צֶ׳גָזָה <span lang="en" dir="ltr">Chegaza</span></span><nav aria-label="תחתון"><a href="https://www.instagram.com/chegazamagazine/" target="_blank" rel="noopener">אינסטגרם</a><a href="/articles">כל הכתבות</a><a href="/glossary">מילון מונחים</a><a href="/moon">לוח הירח</a><a href="/share">לספר על טקס</a><a href="/workshops">להזמין טקס או סדנה</a><a href="mailto:info@chegaza.com">כתבו לנו</a><a href="/privacy">פרטיות</a></nav><span>מגזין שחי לפי הירח</span></footer>
 </div>
 <script>window.CHEGZA_API = '/api';</script>
 <script src="/rituals-research.js?v=17"></script>
@@ -141,9 +142,10 @@
 <script src="/content.js?v=11"></script>
 <script src="/edits.js?v=19"></script>
 <script src="/glossary.js?v=36"></script>
-<script src="/render.js?v=87"></script>
-<script src="/core.js?v=5"></script>
-<script src="/glossary-bowl.js?v=52"></script>
+<script src="/render.js?v=88"></script>
+<script src="/astro.js?v=1"></script>
+<script src="/core.js?v=6"></script>
+<script src="/glossary-bowl.js?v=53"></script>
 <script src="/draw.js" defer></script>
 <script>
 {
@@ -396,9 +398,11 @@
   function draw() {
     window.CHEGZA_RELATED = ChRender.published(LOAD()).filter(a => !isRec(a)).slice(0, 3).map(a => [a.title, link(a)]);
     const wait = SSR && !fresh, k = ROUTE.k;
+    // עמודים שהשרת שולח שלמים, עם הקישורים הפנימיים. הדפדפן לא מצייר אותם שוב
+    if (SSR && ['item', 'topic', 'term', 'moon', 'moonyear'].includes(k)) return;
     if (k === 'share') { if (!document.getElementById('apage')?.querySelector('form')) drawShare(); return; }
     if (k === 'workshops') { drawWorkshops(); return; }
-    if (k === 'glossary') { drawGlossary(); return; }
+    if (k === 'glossary' || k === 'term') { drawGlossary(); return; }
     if (k === 'privacy') { drawPrivacy(); return; }
     if (k === 'art' || k === 'work') { const h = document.getElementById('apage'); if (h && h.dataset.art === location.pathname) return; drawArt(); return; }
     if (k !== 'home') { if (wait) return; if (k === 'item') { drawArticle(LOAD(), ROUTE.id); return; }

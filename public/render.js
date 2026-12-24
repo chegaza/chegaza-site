@@ -27,6 +27,7 @@ globalThis.ChRender = (() => {
     goal: t => '/rituals/goal/' + enc(termSlug(t)),
     ingredient: t => '/rituals/ingredient/' + enc(termSlug(ChContent.canon(t))),
     topic: c => '/topic/' + (TOPIC_SLUGS[c] || enc(termSlug(c))),
+    gloss: g => '/glossary/' + g.id,
     fill: a => '/share?for=' + enc(a.id)
   };
   // מהכתובת לסוג העמוד. מכיר גם את הכתובות הישנות (/?a=…), כדי ששום קישור שכבר שותף לא יישבר.
@@ -48,11 +49,14 @@ globalThis.ChRender = (() => {
       return { k: 'home' };
     }
     const one = { '/rituals': 'rituals', '/rituals/goals': 'goals', '/rituals/ingredients': 'ingredients', '/art': 'art', '/articles': 'articles', '/privacy': 'privacy', '/workshops': 'workshops', '/glossary': 'glossary' }[p]; if (one) return { k: one };
+    if (p === '/moon') return { k: 'moon' };
     if (p === '/share') return { k: 'share', forId: q.get('for') };
     let m;
     if ((m = p.match(/^\/(?:article|ritual)\/([^/]+)$/))) return { k: 'item', id: m[1] };
     if ((m = p.match(/^\/artwork\/([^/]+)$/))) return { k: 'work', slug: m[1] };
     if ((m = p.match(/^\/rituals\/(goal|ingredient)\/([^/]+)$/))) return { k: m[1], term: m[2] };
+    if ((m = p.match(/^\/glossary\/([^/]+)$/))) return { k: 'term', id: m[1] };
+    if ((m = p.match(/^\/moon\/(20\d\d)$/))) return { k: 'moonyear', year: +m[1] };
     if ((m = p.match(/^\/topic\/([^/]+)$/))) return { k: 'topic', term: m[1] };
     return { k: 'none' };
   }
@@ -185,7 +189,7 @@ globalThis.ChRender = (() => {
     const w = W[0], art = w && globalThis.ChArtPage ? `<section class="artf artwall"><h2 class="vh">מוזיאון המגיה והמיסטיקה</h2>${ChArtPage.wallHtml(W, 10)}<p class="awf"><a href="/art">לכל היצירות</a></p></section>` : '';
     const grid = more.length ? `<section class="more">${more.map(a => `<a class="sto" href="${link(a)}"><h3>${esc(a.title)}</h3>${picOf(a)}<p class="deck">${esc(a.deck)}</p></a>`).join('')}</section>` : '';
     const pick = [...recs.filter(a => /^(r001|rd_(witch-bottle|raunacht-13-wishes|havdalah-smoke|apple-mirror|sef-indulko|lying-in-circle|ru-ice-hole))$/.test(a.id)), ...recs].filter((a, i, l) => l.indexOf(a) === i).slice(0, 8);
-    const arch = recs.length ? `<section class="arch"><div class="sec-h"><h2>מאגר הטקסים</h2><p>טקסים וכשפים מתועדים, כל אחד עם המקור שלו.</p></div><ul class="ritl">${pick.map(ritRow).join('')}</ul><p class="arch-f"><a href="/rituals">לכל ${recs.length} הטקסים</a><a href="/glossary">מילון מונחים</a><a href="/share">יש טקס במשפחה? לספר לנו</a></p></section>` : '';
+    const arch = recs.length ? `<section class="arch"><div class="sec-h"><h2>מאגר הטקסים</h2><p>טקסים וכשפים מתועדים, כל אחד עם המקור שלו.</p></div><ul class="ritl">${pick.map(ritRow).join('')}</ul><p class="arch-f"><a href="/rituals">לכל ${recs.length} הטקסים</a><a href="/glossary">מילון מונחים</a><a href="/moon">לוח הירח</a><a href="/share">יש טקס במשפחה? לספר לנו</a></p></section>` : '';
     return { front, pages: art + grid + arch };
   }
   // כל הכתבות, עם המדורים שיש בהם משהו לקרוא
@@ -259,12 +263,12 @@ globalThis.ChRender = (() => {
       <details class="g-all" open><summary>חיפוש וכל ${glossary().length} המונחים לפי א״ב</summary>
       <label class="vh" for="gsrch">חיפוש במילון</label><input type="search" id="gsrch" class="asrch" placeholder="חיפוש מילה" autocomplete="off">
       <nav class="letters" aria-label="לפי אות">${[...groups.keys()].map(l => `<a href="#L-${l.charCodeAt(0)}">${esc(l)}</a>`).join('')}</nav><p id="gnone" class="anone" aria-live="polite"></p>
-      ${[...groups.entries()].map(([l, list]) => `<section class="gl"><h2 id="L-${l.charCodeAt(0)}">${esc(l)}</h2><dl>${list.map(g => `<div class="ge" id="${g.id}" data-q="${esc(bare([g.t, g.o, g.alt].filter(Boolean).join(' ')).toLowerCase())}"><dt>${esc(g.t)}${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}${gFig(g)}</dt><dd><p>${esc(g.d)}</p>${g.x ? `<p class="g-x">${esc(g.x)}</p>` : ''}${g.more ? `<p class="gm">${g.more.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p>` : ''}${gRefs(g)}</dd></div>`).join('')}</dl></section>`).join('')}</details>
+      ${[...groups.entries()].map(([l, list]) => `<section class="gl"><h2 id="L-${l.charCodeAt(0)}">${esc(l)}</h2><dl>${list.map(g => `<div class="ge" id="${g.id}" data-q="${esc(bare([g.t, g.o, g.alt].filter(Boolean).join(' ')).toLowerCase())}"><dt><a href="${U.gloss(g)}">${esc(g.t)}</a>${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}${gFig(g)}</dt><dd><p>${esc(g.d)}</p>${g.x ? `<p class="g-x">${esc(g.x)}</p>` : ''}${g.more ? `<p class="gm">${g.more.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p>` : ''}${gRefs(g)}</dd></div>`).join('')}</dl></section>`).join('')}</details>
       <p class="sharebox">חסרה כאן מילה? אפשר לכתוב לנו: <a href="mailto:info@chegaza.com">info@chegaza.com</a></p></div>`;
   }
   const topicList = (D, c) => published(D).filter(a => a.category === c);
   const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>המדור הזה עוד מחכה לכתבה הראשונה שלו. בינתיים אפשר לקרוא את <a href="/articles">כל הכתבות</a> או לעיין ב<a href="/rituals">מאגר הטקסים</a>.</p>'}</div>`;
   const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
-  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, OFF, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, ritualsPage, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, gUrl, gFig, gRefs, MISSING };
+  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, OFF, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, ritualsPage, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, bare, gUrl, gFig, gRefs, MISSING };
 })();

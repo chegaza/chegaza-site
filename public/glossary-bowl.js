@@ -3,7 +3,7 @@ globalThis.ChBowl = (() => {
   const { esc, gFig, gRefs } = ChRender, L = ChRender.glossary(), by = id => L.findIndex(g => g.id === id);
   const bare = t => String(t).replace(/[\u0591-\u05C7]/g, '');
   const more = g => (g.more || []).map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('');
-  const entry = g => `<h2 class="lk-t">${esc(g.t)}${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}</h2>${gFig(g)}<p class="lk-d">${esc(g.d)}</p>${g.x ? `<p class="lk-x">${esc(g.x)}</p>` : ''}${more(g) ? `<p class="gm">${more(g)}</p>` : ''}${gRefs(g)}`;
+  const entry = g => `<h2 class="lk-t">${esc(g.t)}${g.o ? ` <bdi>${esc(g.o)}</bdi>` : ''}</h2>${gFig(g)}<p class="lk-d">${esc(g.d)}</p>${g.x ? `<p class="lk-x">${esc(g.x)}</p>` : ''}${more(g) ? `<p class="gm">${more(g)}</p>` : ''}${gRefs(g)}<p class="gm"><a href="/glossary/${g.id}">${esc(g.t)}: לעמוד המלא</a></p>`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* 1. קערת ההשבעה: כל המילים כתובות בספירלה, כמו בקערות מבבל */

@@ -181,3 +181,18 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{text-underline-offs
 /* הצילום של הציור של סרג׳נט כולל שוליים שחורים של הסריקה: חותכים אותם ומגדילים בחזרה לגודל המסגרת */
 img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
 .ap .hero{overflow:hidden}
+
+/* עמוד מונח, לוח הירח וקישורים פנימיים */
+.ge dt a{color:inherit;text-decoration:none}.ge dt a:hover{color:var(--accent)}
+.ap .bd a.gt{text-decoration-style:dotted;text-decoration-color:var(--accent);text-decoration-thickness:1px}
+.ap.tp>*{max-width:860px;margin-inline:auto}.ap.tp .tlist,.ap.tp table.mt{max-width:860px}.tp h1 bdi{display:block;text-align:right;font:400 21px/1.4 var(--f-body);letter-spacing:0;color:var(--soft);margin-top:10px}
+.tp .tdef{font:500 clamp(22px,2.4vw,27px)/1.5 var(--f-head);margin:0 0 20px}.tp .bd p{margin:0 0 1em}.tp .gf{float:left;width:42%;margin:6px 28px 16px 0!important}
+.tp .gs{font:400 15px/1.5 var(--f-body);color:var(--soft);margin:8px 0 0;clear:none}.tp .gs a{color:inherit}
+.tp h2{font-size:30px;margin:44px 0 12px;clear:both}.tlist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.tlist a{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:4px 24px;padding:13px 0;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}
+.tlist b{font:900 21px/1.25 var(--f-head)}.tlist span{font:400 17px/1.5 var(--f-body);color:var(--soft)}.tlist a:hover b{color:var(--accent)}
+.ap table.mt{width:100%;border-collapse:collapse;font:400 18px/1.45 var(--f-body);border-top:2px solid var(--line);margin:0 0 10px}.mt th{text-align:right;font-weight:600;color:var(--soft);font-size:15px}
+.mt th,.mt td{padding:10px 0 10px 14px;border-bottom:1px solid var(--hair);vertical-align:top}.mt td:first-child{font:700 20px/1.35 var(--f-head)}.mt tr.past td{color:var(--soft)}
+.mnow{font:500 clamp(22px,2.4vw,27px)/1.5 var(--f-head);margin:0 0 8px}.mlinks{display:flex;flex-wrap:wrap;gap:6px 22px;font:600 17px/1.5 var(--f-body);margin:18px 0 0}.mlinks a{color:var(--accent);text-underline-offset:4px}
+.ap .relr{margin-top:56px;border-top:1px solid var(--line);padding-top:26px}
+@media(max-width:700px){.tp .gf{float:none;width:100%;margin:0 0 18px!important}.tp .gf img{max-height:360px;object-position:center top}.tlist a{grid-template-columns:minmax(0,1fr)}.mt th,.mt td{padding-left:8px}.ap table.mt{font-size:16px}}
