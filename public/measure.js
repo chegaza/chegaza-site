@@ -1,6 +1,6 @@
 // מדידת שימוש בלי עוגיות: מקורות תנועה, עמודים ופעולות. נשלח רק שם הפעולה, אף פעם לא מה שנכתב בטפסים.
 (function () {
-  const SITE_ID = ''; // מזהה האתר מ־Umami. כל עוד הוא ריק, שום דבר לא נטען ולא נמדד
+  const SITE_ID = 'c9ba0941-bd4d-4f84-bef9-b6521c924284'; // מזהה האתר ב־Umami
   if (!SITE_ID || location.hostname !== 'chegaza.com') return;
   try { if (localStorage.getItem('umami.disabled')) return; } catch (e) {}
 
