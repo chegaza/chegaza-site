@@ -185,7 +185,7 @@ img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
 /* עמוד מונח, לוח הירח וקישורים פנימיים */
 .ge dt a{color:inherit;text-decoration:none}.ge dt a:hover{color:var(--accent)}
 .ap .bd a.gt{text-decoration-style:dotted;text-decoration-color:var(--accent);text-decoration-thickness:1px}
-.ap.tp>*{max-width:860px;margin-inline:auto}.ap.tp .tlist,.ap.tp table.mt{max-width:860px}.tp h1 bdi{display:block;text-align:right;font:400 21px/1.4 var(--f-body);letter-spacing:0;color:var(--soft);margin-top:10px}
+.ap.tp{max-width:860px}.ap.tp>*{max-width:none;margin-inline:0}.tp h1 bdi{display:block;text-align:right;font:400 21px/1.4 var(--f-body);letter-spacing:0;color:var(--soft);margin-top:10px}
 .tp .tdef{font:500 clamp(22px,2.4vw,27px)/1.5 var(--f-head);margin:0 0 20px}.tp .bd p{margin:0 0 1em}.tp .gf{float:left;width:42%;margin:6px 28px 16px 0!important}
 .tp .gs{font:400 15px/1.5 var(--f-body);color:var(--soft);margin:8px 0 0;clear:none}.tp .gs a{color:inherit}
 .tp h2{font-size:30px;margin:44px 0 12px;clear:both}.tlist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
