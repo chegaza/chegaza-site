@@ -155,7 +155,12 @@ globalThis.ChRender = (() => {
   function merge(d00) {
     const d0 = globalThis.ChEdits ? ChEdits.doc(d00) : d00, d = { ...d0, articles: d0.articles.map(fill).map(a => OFF.has(a.id) ? { ...a, status: 'draft' } : a) }, have = new Set(d.articles.map(a => a.id));
     const extra = (globalThis.ChResearch || []).filter(a => !have.has(a.id)).map(a => ({ ...(globalThis.ChEdits ? ChEdits.article(a) : a), status: 'published' }));
-    return extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
+    const out = extra.length ? { ...d, articles: [...d.articles, ...extra] } : d;
+    // טיוטות כתבות (article-drafts.js) מוצגות רק בתצוגה המקדימה, לא ב־chegaza.com
+    const dr = /^(www\.)?chegaza\.com$/.test(location.hostname) ? [] : (globalThis.ChArticleDrafts || []);
+    if (!dr.length) return out;
+    const ids = new Set(dr.map(x => x.id));
+    return { ...out, articles: [...out.articles.filter(x => !ids.has(x.id)), ...dr] };
   }
   const published = D => D.articles.filter(shown).sort((x, y) => new Date(y.date) - new Date(x.date));
   // ארבע הכתבות הראשונות בעמוד הבית מופיעות גם כשהטקסט שלהן עוד לא מוכן, כמו באתר המקורי
