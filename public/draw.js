@@ -5,10 +5,14 @@
   const today = () => new Date().toLocaleDateString('en-CA');
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const pool = () => (window.CHEGZA_MESSAGES && window.CHEGZA_MESSAGES.length) ? window.CHEGZA_MESSAGES : ['גם לחשים עתיקים נכתבו בטיוטה.'];
+  const pool = () => window.ChEdits ? ChEdits.pool(window.CHEGZA_MESSAGES) : (window.CHEGZA_MESSAGES || ['גם לחשים עתיקים נכתבו בטיוטה.']);
+  // הגרלה אקראית, אחת ליום, בלי חזרות עד שכל המסרים יצאו
   function todayMsg() {
-    const s = get('chegza-msg'); if (s && s.day === today() && s.text) return s.text;
-    const p = pool(), text = p[Math.floor(Math.random() * p.length)]; set('chegza-msg', { day: today(), text }); return text;
+    const p = pool(), s = get('chegza-msg'); if (s && s.day === today() && p.includes(s.text)) return s.text;
+    let seen = (get('chegza-msg-seen') || []).filter(t => p.includes(t)), left = p.filter(t => !seen.includes(t));
+    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = p.length > 1 ? p.filter(t => t !== last) : p; }
+    const text = left[Math.floor(Math.random() * left.length)];
+    set('chegza-msg', { day: today(), text }); set('chegza-msg-seen', [...seen, text]); return text;
   }
   const info = () => ({
     moonSrc: $('.js-moon img')?.getAttribute('src') || '',
