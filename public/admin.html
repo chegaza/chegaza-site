@@ -451,6 +451,7 @@ legend{font:900 19px var(--f-head);padding:0 6px}
       const s = await ChContent.session();
       if (!s.configured) { openGate('האתר עוד לא הוגדר: חסרים סיסמת עריכה או אחסון בלוח הבקרה של Cloudflare.'); return; }
       if (!s.authed) { openGate(); return; }
+      try { localStorage.setItem('umami.disabled', '1'); } catch (e) {} // מי שנכנסת לעריכה לא נספרת במדידה מהמכשיר הזה
       D = ChEdits.doc(await ChContent.fetchRemote()); fillIssue(); renderRows(); renderMsgs(); loadSubs(); loadInq(); loadNl();
     } catch (e) { openGate('אין חיבור לשרת כרגע.'); }
   }

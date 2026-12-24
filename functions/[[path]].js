@@ -8,6 +8,13 @@ const SITE = 'https://chegaza.com', NAME = 'צ׳גזה';
 const HOME_T = 'צ׳גזה · Chegaza – מגזין מיסטיקה, כישוף ומגיה';
 const HOME_D = 'צ׳גזה (Chegaza) – מגזין עצמאי על מאגיה, כישוף, פולקלור, אנתרופולוגיה ותרבות, מסודר לפי מחזור הירח.';
 const R = globalThis.ChRender, C = globalThis.ChContent, A = globalThis.ChArtPage, esc = R.esc;
+// קישורים קצרים לפי ערוץ: ‎/ig או ‎/ig/workshops. מעבירים לעמוד עם סימון המקור
+const CHANNELS = { ig: ['instagram', 'social'], story: ['instagram', 'story'], wa: ['whatsapp', 'message'], fb: ['facebook', 'social'], tt: ['tiktok', 'social'], mail: ['newsletter', 'email'] };
+function channel(url) {
+  const m = url.pathname.match(/^\/(ig|story|wa|fb|tt|mail)(?:\/(.*))?$/); if (!m) return null;
+  const q = new URLSearchParams(url.search), [src, med] = CHANNELS[m[1]]; q.set('utm_source', src); q.set('utm_medium', med);
+  return '/' + (m[2] || '').replace(/^[\/\\]+/, '') + '?' + q;
+}
 const abs = u => /^https?:/.test(u) ? u : SITE + u;
 const cut = (s, n = 158) => { s = String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…'; };
 const ogOf = (key, fallback) => globalThis.ChOg[key] ? `/og/${globalThis.ChOg[key]}` : fallback || '/og/default.jpg';
@@ -93,6 +100,7 @@ export async function onRequest(ctx) {
   const { request, env, next } = ctx, url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
   if (url.hostname === 'www.chegaza.com') return new Response(null, { status: 301, headers: { location: SITE + url.pathname + url.search } });
+  const ch = channel(url); if (ch) return new Response(null, { status: 302, headers: { location: ch, 'cache-control': 'no-store' } });
   const map = url.pathname === '/sitemap.xml', route = map ? { k: 'map' } : R.route(url.pathname, url.search);
   if (route.k === 'none') return next();
   try {
