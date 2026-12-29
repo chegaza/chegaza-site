@@ -59,7 +59,7 @@ function build(route, D, authed) {
     case 'moon': return { ...moonPage(D), cls: 'ap tp', ld: [crumbs([[NAME, '/'], ['לוח הירח', '/moon']])] };
     case 'moonyear': return okYear(route.year) ? { ...moonYear(route.year, D), cls: 'ap tp', ld: [crumbs([[NAME, '/'], ['לוח הירח', '/moon'], [String(route.year), '/moon/' + route.year]])] } : null;
     case 'share': return { url: '/share', title: `יש טקס במשפחה? · ${NAME}`, share: 'יש טקס במשפחה?', desc: 'צ׳גזה מתעדת טקסים ומנהגים מתרבויות שונות, כדי שהידע הזה לא ייעלם. כאן אפשר לספר לנו על טקס מהבית.', noindex: !!route.forId, client: true };
-    case 'workshops': { const t = 'סדנת כישוף למסיבת רווקות ולערב נשים, וטקס אישי', d = 'סדנה על הכישוף העתיק ועל המכשפה שמאחורי האגדה, עם טקס שעושים יחד. למסיבות רווקות, לערבי נשים ולקבוצות. וגם טקס אישי בביקור פרטי.'; return { url: '/workshops', title: `${t} · ${NAME}`, share: 'טקסים וסדנאות', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(),
+    case 'workshops': { const t = 'טקס כלה אלטרנטיבי, סדנת כישוף וטקס אישי', d = 'סדנה על הכישוף העתיק ועל המכשפה שמאחורי האגדה, עם טקס שעושים יחד. לערבי נשים ולקבוצות. וגם טקס כלה אלטרנטיבי במקום מסיבת רווקות, וטקס אישי בביקור פרטי.'; return { url: '/workshops', title: `${t} · ${NAME}`, share: 'טקסים וסדנאות', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(),
       ld: [{ '@type': 'Service', name: 'טקס אישי', serviceType: 'טקס בביקור פרטי', provider: ORG, url: SITE + '/workshops', description: d }, crumbs([[NAME, '/'], ['טקסים וסדנאות', '/workshops']])] }; }
     case 'privacy': return { url: '/privacy', title: `מדיניות פרטיות · ${NAME}`, share: 'מדיניות פרטיות', desc: 'מה צ׳גזה שומרת, מה מתפרסם, ואיך אפשר לבקש שינוי או מחיקה.', client: true };
   }
