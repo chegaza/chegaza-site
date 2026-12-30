@@ -203,3 +203,4 @@ img[src*="Ambre_Gris.JPG"]{clip-path:inset(1.2% 1.7%);transform:scale(1.037)}
 .ap>.lp-o{font-size:32px;margin-top:1.6em;margin-bottom:0;scroll-margin-top:20px}
 .ap>.lp-m{max-width:1080px;margin-block:clamp(26px,3.6vw,46px)}.lp-m h2,.lp-2 h2{font-size:28px;line-height:1.08;margin-bottom:14px}.lp-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-m .go,.lp-2 .go{display:inline-block;margin-top:10px}
 @media(max-width:700px){.ap .lp-h img{aspect-ratio:4/5}.more.lp-m,.more.lp-2{grid-template-columns:minmax(0,1fr)}}
+.ap>.deck:has(+.lp-c){margin-inline:auto}.ap:has(>.lp-m)>h1,.ap:has(>.lp-m)>.deck{max-width:1080px;margin-inline:auto}
