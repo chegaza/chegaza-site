@@ -59,8 +59,11 @@ function build(route, D, authed) {
     case 'moon': return { ...moonPage(D), cls: 'ap tp', ld: [crumbs([[NAME, '/'], ['לוח הירח', '/moon']])] };
     case 'moonyear': return okYear(route.year) ? { ...moonYear(route.year, D), cls: 'ap tp', ld: [crumbs([[NAME, '/'], ['לוח הירח', '/moon'], [String(route.year), '/moon/' + route.year]])] } : null;
     case 'share': return { url: '/share', title: `יש טקס במשפחה? · ${NAME}`, share: 'יש טקס במשפחה?', desc: 'צ׳גזה מתעדת טקסים ומנהגים מתרבויות שונות, כדי שהידע הזה לא ייעלם. כאן אפשר לספר לנו על טקס מהבית.', noindex: !!route.forId, client: true };
-    case 'workshops': { const t = 'אטרקציה למסיבת רווקות: טקס כלה אלטרנטיבי וסדנת כישוף', d = 'מחפשים אטרקציה למסיבת רווקות? טקס כלה אלטרנטיבי עם מכשפה, סביב טקסי כלולות מהעולם העתיק. וגם סדנת כישוף לערב נשים ולקבוצות, וטקס אישי בביקור פרטי.'; return { url: '/workshops', title: `${t} · ${NAME}`, share: 'טקסים וסדנאות', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(),
-      ld: [{ '@type': 'Service', name: 'טקס אישי', serviceType: 'טקס בביקור פרטי', provider: ORG, url: SITE + '/workshops', description: d }, crumbs([[NAME, '/'], ['טקסים וסדנאות', '/workshops']])] }; }
+    case 'workshops': { const service = o => ({ '@type': 'Service', name: o.name, serviceType: o.name, provider: ORG, areaServed: 'IL', url: SITE + '/workshops/' + o.id, description: o.desc, image: o.img.u });
+      if (!route.id) { const d = 'סדנת כישוף לערב נשים ולקבוצות, טקס כלה אלטרנטיבי כאטרקציה למסיבת רווקות, וטקס אישי בביקור פרטי. אפשר להזמין כבר עכשיו.'; return { url: '/workshops', title: `סדנאות כישוף וטקסים להזמנה · ${NAME}`, share: 'להזמין מכשפה', desc: d, img: ogOf('workshops'), body: R.workshopsHtml(), ld: [...R.offers().map(service), crumbs([[NAME, '/'], ['סדנאות וטקסים', '/workshops']])] }; }
+      const o = R.findOffer(route.id); if (!o) return null; const url = '/workshops/' + o.id;
+      return { url, title: `${o.title} · ${NAME}`, share: o.title, desc: o.desc, img: ogOf(o.og), body: R.workshopsHtml(o.id),
+        ld: [service(o), { '@type': 'FAQPage', mainEntity: o.faq.map(([q, x]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: x } })) }, crumbs([[NAME, '/'], ['סדנאות וטקסים', '/workshops'], [o.name, url]])] }; }
     case 'privacy': return { url: '/privacy', title: `מדיניות פרטיות · ${NAME}`, share: 'מדיניות פרטיות', desc: 'מה צ׳גזה שומרת, מה מתפרסם, ואיך אפשר לבקש שינוי או מחיקה.', client: true };
   }
   return null;
@@ -90,7 +93,7 @@ function fillShell(shell, p, D) {
 }
 
 function sitemap(D) {
-  const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops'], ['/glossary'], ['/moon'], ...moonYears().map(y => ['/moon/' + y])];
+  const urls = [['/'], ['/articles'], ['/rituals'], ['/rituals/goals'], ['/rituals/ingredients'], ['/art'], ['/share'], ['/workshops'], ...R.offers().map(o => ['/workshops/' + o.id, '', o.img.u]), ['/glossary'], ['/moon'], ...moonYears().map(y => ['/moon/' + y])];
   const all = R.published(D), rits = R.rituals(D);
   for (const a of all) urls.push([R.link(a), a.date, a.art && a.art.img]);
   for (const w of A.pages()) urls.push([R.U.work(w.slug), '', w.img.web]);

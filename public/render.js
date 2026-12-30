@@ -50,6 +50,7 @@ globalThis.ChRender = (() => {
     }
     const one = { '/rituals': 'rituals', '/rituals/goals': 'goals', '/rituals/ingredients': 'ingredients', '/art': 'art', '/articles': 'articles', '/privacy': 'privacy', '/workshops': 'workshops', '/glossary': 'glossary' }[p]; if (one) return { k: one };
     if (p === '/moon') return { k: 'moon' };
+    const of = p.match(/^\/workshops\/([^/]+)$/); if (of) return { k: 'workshops', id: of[1] };
     if (p === '/share') return { k: 'share', forId: q.get('for') };
     let m;
     if ((m = p.match(/^\/(?:article|ritual)\/([^/]+)$/))) return { k: 'item', id: m[1] };
@@ -200,21 +201,13 @@ globalThis.ChRender = (() => {
     return L.length ? `<section class="next"><h2>עוד לקרוא</h2><div class="more">${L.map(([u, t, i, d]) => `<a class="sto" href="${u}"><h3>${esc(t)}</h3>${i}<p class="deck">${esc(d)}</p></a>`).join('')}</div></section>` : ''; }
 
   /* ---------- טקסים וסדנאות ---------- */
-  const ASK = ['טקס כלה אלטרנטיבי', 'סדנה לערב נשים', 'סדנה לקבוצה אחרת', 'טקס אישי'];
-  const workshopsHtml = () => `<h1>להזמין מכשפה</h1>
-      <p class="deck">סדנת כישוף, טקס כלה אלטרנטיבי וטקס אישי. אפשר להזמין כבר עכשיו.</p>
-      <div class="bd"><h2>סדנת כישוף</h2>
-      <p>ערב עם המכשפה שמאחורי האגדה, זו שהשכנים באו אליה כשאהבה הסתבכה או כשהבית היה זקוק למזל. שומעים את הסיפור שלה, ועושים יחד טקס עתיק. לערבי נשים ולקבוצות.</p>
-      <h2>טקס כלה אלטרנטיבי</h2>
-      <p>אטרקציה אחרת למסיבת רווקות. הכלה והחברות מתנסות בטקס עתיק שילווה אותה לחייה החדשים.</p>
-      <h2>טקס אישי</h2>
-      <p>ביקור פרטי עם טקס שנבחר לרגע שלך: בית חדש, לידה, פרידה או יציאה לדרך.</p>
-      <h2>מי מגיעה</h2>
-      <p>יפעת גיא, חוקרת עצמאית של כישוף ומייסדת צ׳גזה. נכדה לצ׳גזה שקראה באבנים ובצדפים.</p>
-      <p class="snote">הטקסים הם פרקטיקה תרבותית ואישית. אין בהם הבטחה לתוצאה, והם לא מחליפים טיפול רפואי או נפשי.</p>
-      <h2>להזמנה</h2></div>
-      <form id="workForm" class="sform" novalidate>
-      <div class="sf"><label for="w_what">מה מזמינים?</label><select id="w_what">${ASK.map(x => `<option>${x}</option>`).join('')}</select></div>
+  const offers = () => globalThis.ChOffers || [];
+  const findOffer = id => offers().find(o => o.id === id);
+  const ASK = () => [...offers().map(o => o.name), 'משהו אחר'];
+  const WHO = `<h2>מי מגיעה</h2><p>יפעת גיא, חוקרת עצמאית של כישוף ומייסדת צ׳גזה. נכדה לצ׳גזה, מגדת עתידות, שקראה באבנים ובצדפים. היום היא אוספת ומתעדת טקסים מתרבויות שונות ב<a href="/rituals">מאגר של צ׳גזה</a>, כל אחד עם המקור שלו.</p>
+      <p class="snote">הטקסים הם פרקטיקה תרבותית ואישית. אין בהם הבטחה לתוצאה, והם לא מחליפים טיפול רפואי או נפשי.</p>`;
+  const orderForm = sel => `<h2 id="order" class="lp-o">להזמנה</h2><form id="workForm" class="sform" novalidate>
+      <div class="sf"><label for="w_what">מה מזמינים?</label><select id="w_what">${ASK().map(x => `<option${x === sel ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
       <div class="sf"><label for="w_name">שם</label><input type="text" id="w_name" autocomplete="name" required></div>
       <div class="sf"><label for="w_email">מייל</label><input type="email" id="w_email" dir="ltr" autocomplete="email" required></div>
       <div class="sf"><label for="w_msg">כמה מילים</label><small>מתי, איפה, ומה חשוב לדעת. אפשר להשאיר גם טלפון.</small><textarea id="w_msg"></textarea></div>
@@ -222,6 +215,15 @@ globalThis.ChRender = (() => {
       <input type="text" id="w_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit" class="sbtn">שליחה</button><p id="wMsg" class="smsg" aria-live="polite"></p>
       <p class="snote">הפרטים נשמרים רק כדי לחזור אליך. <a href="/privacy">מדיניות הפרטיות</a></p></form>`;
+  const offerCard = o => `<a class="sto" href="/workshops/${o.id}"><h2>${esc(o.name)}</h2>${pic(o.img.u, o.img.alt, o.img.pos)}<p class="deck">${esc(o.card)}</p><span class="go">לכל הפרטים</span></a>`;
+  function workshopsHtml(id) { const o = findOffer(id);
+    if (!o) return `<h1>להזמין מכשפה</h1><p class="deck">סדנת כישוף, טקס כלה אלטרנטיבי וטקס אישי. אפשר להזמין כבר עכשיו.</p>
+      <div class="more lp-m">${offers().map(offerCard).join('')}</div><div class="bd">${WHO}</div>${orderForm()}`;
+    return `<a class="back" href="/workshops">להזמין מכשפה</a><h1>${esc(o.name)}</h1><p class="deck">${esc(o.deck)}</p><p class="lp-c"><a class="lp-b" href="#order">${esc(o.cta)}</a></p>
+      <figure class="lp-h"><img src="${esc(o.img.u)}"${sset(o.img.u, '(max-width:1080px) 94vw, 1080px')} alt="${esc(o.img.alt)}" style="object-position:${o.img.pos}" fetchpriority="high">${capHtml(o.img.cap, o.img.src)}</figure>
+      <div class="bd">${o.intro.map(x => `<p>${esc(x)}</p>`).join('')}<h2>${o.stepsT}</h2><ol class="steps">${o.steps.map(([t, x]) => `<li><b>${esc(t)}.</b> ${esc(x)}</li>`).join('')}</ol>
+      <h2>${o.forT}</h2><p>${esc(o.forP)}</p><h2>שאלות שעולות</h2>${o.faq.map(([q, x]) => `<h3>${esc(q)}</h3><p>${esc(x)}</p>`).join('')}${WHO}</div>${orderForm(o.name)}
+      <section class="next"><h2>אפשר להזמין גם</h2><div class="more lp-2">${offers().filter(x => x !== o).map(offerCard).join('')}</div></section>`; }
 
   /* ---------- כתבה או רשומת טקס ---------- */
   function articleHtml(a, isDraft, D) {
@@ -278,5 +280,5 @@ globalThis.ChRender = (() => {
   const topicHtml = (D, c) => `<a class="back" href="/articles">לכל הכתבות</a><h1>${esc(c)}</h1><div class="arows">${topicList(D, c).map(row).join('') || '<p>המדור הזה עוד מחכה לכתבה הראשונה שלו. בינתיים אפשר לקרוא את <a href="/articles">כל הכתבות</a> או לעיין ב<a href="/rituals">מאגר הטקסים</a>.</p>'}</div>`;
   const MISSING = '<h1>העמוד לא נמצא</h1><p>אולי הכתבה עוד לא פורסמה, או שהכתובת השתנתה. אפשר להמשיך אל <a href="/rituals">מאגר הטקסים</a>.</p>';
 
-  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, OFF, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, ASK, articleHtml, ritHead, RIT_DECK, ritualsPage, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, bare, gUrl, gFig, gRefs, MISSING };
+  return { esc, U, route, slugOf, cleanSlug, termSlug, SLUGS, findItem, findTerm, findTopic, hasText, shown, soon, frontList, OFF, merge, published, rituals, colItems, artBox, cr, link, isRec, REC_F, recNo, termUrl, recCard, iart, bodyHtml, homeHtml, articlesHtml, nextHtml, minutes, picOf, workshopsHtml, offers, findOffer, articleHtml, ritHead, RIT_DECK, ritualsPage, row, goalsHtml, ingredientsHtml, termTitle, termDeck, termHtml, ritualsHtml, topicList, topicHtml, glossary, glossaryHtml, bare, gUrl, gFig, gRefs, MISSING };
 })();
